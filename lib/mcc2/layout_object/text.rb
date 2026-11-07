@@ -4,6 +4,7 @@ module Mcc2
       def initialize(xml_elem: nil, layout_file: nil)
         super
         @go_attributes[GOA_TYP].attr_value = TEXTOBJECT
+        add_position_fields
         add_attr(@go_attributes, GOA_WIDTH, Integer, "")
         add_attr(@go_attributes, GOA_HEIGHT, Integer, "")
         add_attr(@go_attributes, GOA_DATA, String, "")
