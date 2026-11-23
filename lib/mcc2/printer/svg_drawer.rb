@@ -146,19 +146,18 @@ module Mcc2
         end.to_h.freeze
       end
     end
-
-    @@font_map = SvgDrawer.builtin_font_names.dup
-    @@pango_font_map = PangoCairo::FontMap.default
+    SvgDrawer.builtin_font_names
 
     def add_fonts_from_layout(layout_file)
+      @font_map = SvgDrawer.builtin_font_names.dup
       layout_file.sorted_id_list.each do |id|
         go = layout_file.find_graphic_object_by_id(id)
         font = go[GOA_FONT_TYP]
         if font == "from_file"
           font_path = go.layout_file.expand_path(go[GOA_FONT_FILE])
 
-          @@font_map[font_path] ||= begin
-            @@pango_font_map.add_font_file(font_path)
+          @font_map[font_path] ||= begin
+            PangoCairo::FontMap.default.add_font_file(font_path)
             fontinfo_from_file(font_path)
           end
         end
@@ -166,10 +165,10 @@ module Mcc2
     end
 
     def font_map
-      @@font_map
+      @font_map
     end
     def pango_font_map
-      @@pango_font_map
+      PangoCairo::FontMap.default
     end
 
     def flip_flop_mirrors(svg, tra, layout_file, preview, page)
@@ -192,7 +191,6 @@ module Mcc2
 
     def draw(drawing, transform, layout_file, preview, selected_object_ids, row, page_nr, layers: [0])
       add_fonts_from_layout(layout_file)
-      pango_font_map.set_default # for font rendering with libsvg2
 
       flip_flop_mirrors(drawing, transform, layout_file, preview, page_nr) do
         barcode_dpi = layout_file.get_attr_value(S_BARCODE_DPI).to_f
@@ -643,7 +641,8 @@ module Mcc2
     end
 
     def get_font_info(font, obj)
-      font_info = @@font_map[font]
+      raise "add_fonts_from_layout wasn't called" unless font_map
+      font_info = font_map[font]
       unless font_info
         raise Printer::Base::ResourceNotFoundError, I18n.t(:font_not_found, default: "Die Schriftart '%{font}' in Object %{obj} konnte nicht gefunden werden.", font:, obj: obj[GOA_NAME].inspect )
       end

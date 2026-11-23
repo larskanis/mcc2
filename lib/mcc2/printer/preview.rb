@@ -192,6 +192,8 @@ module Mcc2
 
       attr_reader :font_map
 
+      # Attention: This method is called from the render thread.
+      # Be careful accessing instance variables!
       def draw_preview_now(row = nil)
         @font_map = {}
 
