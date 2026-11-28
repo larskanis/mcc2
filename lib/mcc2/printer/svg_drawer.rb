@@ -263,21 +263,23 @@ module Mcc2
                 draw_embedobject(drawing, opos, go, go_width, go_height, data, row ? row["row_number"] : "1", barcode_dpi)
               end
 
-              rec2 = rec.translate(mm(go_width), 0)
-              rec3 = rec.translate(mm(go_width), mm(go_height))
-              rec4 = rec.translate(0, mm(go_height))
-              orec = ObjRectangle.new(rec.vector2d, rec2.vector2d, rec3.vector2d, rec4.vector2d, id)
-              rect_list.add(orec)
+              if go_width && go_height
+                rec2 = rec.translate(mm(go_width), 0)
+                rec3 = rec.translate(mm(go_width), mm(go_height))
+                rec4 = rec.translate(0, mm(go_height))
+                orec = ObjRectangle.new(rec.vector2d, rec2.vector2d, rec3.vector2d, rec4.vector2d, id)
+                rect_list.add(orec)
 
-              # in Vorschau einen Rahmen um das selektierte Objekt zeichnen
-              if preview && selected_object_ids.include?(id)
-                # drawing.fill("none")
-                # drawing.stroke("red")
-                # drawing.stroke_width(1)
-                # cpos = opos.translate(mm(go_width), mm(go_height))
-                # drawing.rectangle(opos.x, opos.y, cpos.x, cpos.y)
-                drawing.rect(x: opos.x, y: opos.y, width: [mm(go_width), 0.5].max, height: [mm(go_height), 0.5].max, fill: "none", stroke: "red", "stroke-width": 1)
-                # body.rect(mm(go_width), mm(go_height)).styles(fill: "none", stroke: "red")
+                # Draw a red bounding box around the object in preview
+                if preview && selected_object_ids.include?(id)
+                  # drawing.fill("none")
+                  # drawing.stroke("red")
+                  # drawing.stroke_width(1)
+                  # cpos = opos.translate(mm(go_width), mm(go_height))
+                  # drawing.rectangle(opos.x, opos.y, cpos.x, cpos.y)
+                  drawing.rect(x: opos.x, y: opos.y, width: [mm(go_width), 0.5].max, height: [mm(go_height), 0.5].max, fill: "none", stroke: "red", "stroke-width": 1)
+                  # body.rect(mm(go_width), mm(go_height)).styles(fill: "none", stroke: "red")
+                end
               end
             end
           end
@@ -326,13 +328,9 @@ module Mcc2
       end
     end
 
+    TextAttrSection = Data.define(:pango_attr, :svg_attrs, :text)
+
     def draw_textobject(drawing, tra, go, go_width, go_height, data)
-      font = go[GOA_FONT_TYP]
-      if font == "from_file"
-        font = go.layout_file.expand_path(go[GOA_FONT_FILE])
-      end
-      fontsize = go[GOA_FONT_HEIGHT].to_f
-      font_color = ["#", go[GOA_FONT_COLOR]].join
       just = go[GOA_JUSTIFICATION]
       if just == S_JUST_RIGHT
         pjust = Pango::Alignment::RIGHT
@@ -345,14 +343,11 @@ module Mcc2
       line_spacing = go[GOA_LINE_SPACING]
 
       if data && !data.empty?
-        font_info = get_font_info(font, go)
         context  = pango_font_map.create_context
         context.resolution = dpi
         context.round_glyph_positions = false
-        layout = Pango::Layout.new(context)
 
-        pango_font = get_pango_font(font_info, pt(fontsize))
-        layout.font_description = pango_font
+        layout = Pango::Layout.new(context)
         layout.width = mm(go_width) * Pango::SCALE if go_width
         layout.height = mm(go_height) * Pango::SCALE if go_height
         layout.wrap = Pango::WrapMode::WORD_CHAR
@@ -360,17 +355,65 @@ module Mcc2
         layout.alignment = pjust
         layout.line_spacing = line_spacing.to_f unless line_spacing.to_s.empty?
         layout.ellipsize = Pango::EllipsizeMode::END if go_width && go_height
-        layout.text = data
+
+        # All text sections with different font
+        sections = []
+        print_text = +""
+        go_style = go
+
+        section_start = print_text.bytesize
+        data.scan(/\{#(\w+)\}|\z/) do
+          match_data = Regexp.last_match
+
+          section_text = data.byteslice(section_start ... match_data.bytebegin(0))
+          font = go_style[GOA_FONT_TYP]
+          if font == "from_file"
+            font = go_style.layout_file.expand_path(go_style[GOA_FONT_FILE])
+          end
+          fontsize = go_style[GOA_FONT_HEIGHT].to_f
+          font_color = "#" + go_style[GOA_FONT_COLOR]
+          font_info = get_font_info(font, go_style)
+          pango_font = get_pango_font(font_info, pt(fontsize))
+          attr_font = Pango::AttrFontDesc.new(pango_font)
+          attr_font.start_index = print_text.bytesize
+          print_text << section_text
+          attr_font.end_index = print_text.bytesize - 1
+
+          svg_attrs = {
+            'fill': font_color,
+            'font-size': pt(fontsize),
+            'font-family': font_info.font_family,
+            'font-weight': font_info.font_weight,
+            'font-style': font_info.font_style,
+            'font-stretch': font_info.font_stretch,
+          }
+
+          sections << TextAttrSection.new(attr_font, svg_attrs, section_text)
+
+          if match_data[1]
+            go_style = @layout_file.find_graphic_object_by_name(match_data[1])
+            raise "object #{match_data[1]} not found" unless go_style
+          else
+            go_style = nil
+          end
+
+          section_start = match_data.byteend(0) + 1
+        end
+
+        # Create an attribute list to handle all styles programmatically
+        attr_list = Pango::AttrList.new
+        sections.each do |sec|
+          attr_list.insert(sec.pango_attr)
+        end
+        # Assign the configured attribute list and the text to the layout
+        layout.attributes = attr_list
+        layout.text = print_text
+
         # do layouting ...
         new_width, new_height = layout.pixel_size.map{|px| px_to_mm(px) }
 
-        drawing.text_(fill: font_color,
-                      'text-anchor': just,
-                      'font-size': pt(fontsize),
-                      'font-family': font_info.font_family,
-                      'font-weight': font_info.font_weight,
-                      'font-style': font_info.font_style,
-                      'font-stretch': font_info.font_stretch,
+        section_idx = -1
+        drawing.text_('text-anchor': just,
                       'xml:space': "preserve") do
 
           # iterate all characters of the text box
@@ -385,12 +428,19 @@ module Mcc2
 
             run = iter.run_readonly
             current_byte_index = iter.index
-            # for justified text the signle cluster positions matter
+
+            next_sec = sections[section_idx + 1]
+            if next_sec && next_sec.pango_attr.start_index <= current_byte_index
+              section_idx += 1
+            end
+            section = sections[section_idx]
+
+            # for justified text the single cluster positions matter
             if just_block ? iter.next_cluster : iter.next_run
               next_byte_index = iter.index
-              cluster_text = data.byteslice(current_byte_index...next_byte_index)
+              cluster_text = print_text.byteslice(current_byte_index...next_byte_index)
             else
-              cluster_text = data.byteslice(current_byte_index .. -1)
+              cluster_text = print_text.byteslice(current_byte_index .. -1)
             end
 
             if run
@@ -414,7 +464,7 @@ module Mcc2
               end
             end
 
-            drawing.tspan(cluster_text, x: tra.x + line_x + mm(jtx), y: tra.y + line_y_baseline, **(overflow || {}))
+            drawing.tspan(cluster_text, x: tra.x + line_x + mm(jtx), y: tra.y + line_y_baseline, **section.svg_attrs, **(overflow || {}))
 
             break unless next_byte_index
           end

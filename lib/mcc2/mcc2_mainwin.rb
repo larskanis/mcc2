@@ -228,7 +228,6 @@ class MainWindow
                 w_mcmd_textstyle.y = 23
                 w_mcmd_textstyle.width = 123
                 w_mcmd_textstyle.height = 21
-                w_mcmd_textstyle.accelText = I18n.t("mcmd_textstyle_accelText", scope: "mainWindow", default: "Ctrl+S")
                 w_mcmd_textstyle.text = I18n.t("mcmd_textstyle_text", scope: "mainWindow", default: "_Textstil")
                 w_mcmd_textstyle.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }

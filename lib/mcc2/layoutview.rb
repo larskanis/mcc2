@@ -511,13 +511,13 @@ module Mcc2
 
         obj = @layout_file.find_graphic_object_by_id(@selected_object_ids.last)
 
+        @lf.tabitem_object.shown = true
+        # Daten-Attribute
+        @lf.textfield_name.text = obj[GOA_NAME]
+
         # allgemeine Attribute auslesen
         if [BARCODEOBJECT, TEXTOBJECT, PICTUREOBJECT, EMBEDOBJECT, BOXOBJECT].include?(obj[GOA_TYP])
-          @lf.tabitem_object.shown = true
           @lf.tabitem_posit.shown = true
-
-          # Daten-Attribute
-          @lf.textfield_name.text = obj[GOA_NAME]
 
           # Positionsattribute
           @lf.textfield_x.text = obj[GOA_X]
@@ -528,8 +528,6 @@ module Mcc2
           @lf.textfield_rotation.text = obj[GOA_ROTATION]
           @lf.spinner_seiten_nr.value = obj[GOA_PAGE_NR].to_i + 1
           @lf.spinner_layer.value = obj[GOA_LAYER].to_i
-          #      @lf.iconlist_justify.connect(SEL_CHANGED){iconlist_justify_exit } # todo
-
           @lf.checkbutton_printlist.state = !(obj[GOA_PRINTLIST] == "false" || obj[GOA_PRINTLIST] == "0")
         end
 

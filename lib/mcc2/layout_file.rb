@@ -396,6 +396,14 @@ PRINT 1
       LayoutObject::Graphic.get_object_by_typ(typ, xml_elem: go, layout_file: self)
     end
 
+    def find_graphic_object_by_name(obj_name)
+      go = @xml_doc.at_xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}[#{GOA_NAME}='#{obj_name}']")
+      return unless go
+
+      typ = go.at_xpath(GOA_TYP).content
+      LayoutObject::Graphic.get_object_by_typ(typ, xml_elem: go, layout_file: self)
+    end
+
     def magstripe_object
       ms_node = @xml_doc.at_xpath("//#{S_ROOT}//#{S_MAGSTRIPEPARAMS}")
       LayoutObject::Magstripe.new(ms_node)
