@@ -364,40 +364,43 @@ module Mcc2
         section_start = print_text.bytesize
         data.scan(/\{#(\w+)\}|\z/) do
           match_data = Regexp.last_match
+          break if section_start > data.bytesize
 
           section_text = data.byteslice(section_start ... match_data.bytebegin(0))
-          font = go_style[GOA_FONT_TYP]
-          if font == "from_file"
-            font = go_style.layout_file.expand_path(go_style[GOA_FONT_FILE])
+          if section_text && !section_text.empty?
+            font = go_style[GOA_FONT_TYP]
+            if font == "from_file"
+              font = go_style.layout_file.expand_path(go_style[GOA_FONT_FILE])
+            end
+            fontsize = go_style[GOA_FONT_HEIGHT].to_f
+            font_color = "#" + go_style[GOA_FONT_COLOR]
+            font_info = get_font_info(font, go_style)
+            pango_font = get_pango_font(font_info, pt(fontsize))
+
+            attr_font = Pango::AttrFontDesc.new(pango_font)
+            attr_font.start_index = print_text.bytesize
+            print_text << section_text
+            attr_font.end_index = print_text.bytesize # exclusive end index!
+
+            svg_attrs = {
+              'fill': font_color,
+              'font-size': pt(fontsize),
+              'font-family': font_info.font_family,
+              'font-weight': font_info.font_weight,
+              'font-style': font_info.font_style,
+              'font-stretch': font_info.font_stretch,
+            }
+
+            sections << TextAttrSection.new(attr_font, svg_attrs, section_text)
           end
-          fontsize = go_style[GOA_FONT_HEIGHT].to_f
-          font_color = "#" + go_style[GOA_FONT_COLOR]
-          font_info = get_font_info(font, go_style)
-          pango_font = get_pango_font(font_info, pt(fontsize))
-          attr_font = Pango::AttrFontDesc.new(pango_font)
-          attr_font.start_index = print_text.bytesize
-          print_text << section_text
-          attr_font.end_index = print_text.bytesize - 1
-
-          svg_attrs = {
-            'fill': font_color,
-            'font-size': pt(fontsize),
-            'font-family': font_info.font_family,
-            'font-weight': font_info.font_weight,
-            'font-style': font_info.font_style,
-            'font-stretch': font_info.font_stretch,
-          }
-
-          sections << TextAttrSection.new(attr_font, svg_attrs, section_text)
 
           if match_data[1]
             go_style = @layout_file.find_graphic_object_by_name(match_data[1])
             raise "object #{match_data[1]} not found" unless go_style
+            section_start = match_data.byteend(0) # no + 1 needed; byteend is already after '}'
           else
-            go_style = nil
+            break
           end
-
-          section_start = match_data.byteend(0) + 1
         end
 
         # Create an attribute list to handle all styles programmatically
@@ -405,68 +408,56 @@ module Mcc2
         sections.each do |sec|
           attr_list.insert(sec.pango_attr)
         end
-        # Assign the configured attribute list and the text to the layout
         layout.attributes = attr_list
         layout.text = print_text
 
-        # do layouting ...
-        new_width, new_height = layout.pixel_size.map{|px| px_to_mm(px) }
+        new_width, new_height = layout.pixel_size.map { |px| px_to_mm(px) }
 
-        section_idx = -1
-        drawing.text_('text-anchor': just,
-                      'xml:space': "preserve") do
+        jtx = 0.0
+        if !go_width
+          if just == S_JUST_RIGHT
+            jtx = -new_width
+          elsif just == S_JUST_MID
+            jtx = -new_width / 2.0
+          end
+        end
 
-          # iterate all characters of the text box
+        section_idx = 0
+        drawing.text_('xml:space': "preserve") do
           iter = layout.iter
           loop do
-
-            # Pango layout coordinates are absolute from the top-left of the layout
-            _ink_rect, logical_rect = iter.cluster_extents
-            line_x = logical_rect.x.to_f / Pango::SCALE
-            # Use the logical rectangle for reliable SVG positioning coordinates
-            line_y_baseline = iter.baseline.to_f / Pango::SCALE
-
-            run = iter.run_readonly
             current_byte_index = iter.index
+            break if current_byte_index >= print_text.bytesize
 
-            next_sec = sections[section_idx + 1]
-            if next_sec && next_sec.pango_attr.start_index <= current_byte_index
+            pos = layout.index_to_pos(current_byte_index)
+            line_x = pos.x.to_f / Pango::SCALE
+            line_y_baseline = iter.baseline.to_f / Pango::SCALE
+            run = iter.run_readonly
+
+            while sections[section_idx + 1] &&
+                  sections[section_idx + 1].pango_attr.start_index <= current_byte_index
               section_idx += 1
             end
             section = sections[section_idx]
 
-            # for justified text the single cluster positions matter
-            if just_block ? iter.next_cluster : iter.next_run
-              next_byte_index = iter.index
-              cluster_text = print_text.byteslice(current_byte_index...next_byte_index)
-            else
-              cluster_text = print_text.byteslice(current_byte_index .. -1)
-            end
+            has_next = just_block ? iter.next_cluster : iter.next_run
+            next_byte_index = has_next ? iter.index : print_text.bytesize
+            cluster_text = print_text.byteslice(current_byte_index...next_byte_index)
 
-            if run
-              pango_item = run.item
-              if pango_item.analysis.flags & Pango::ANALYSIS_FLAG_IS_ELLIPSIS != 0
-                overflow = {fill: "red"}
+            if cluster_text && !cluster_text.empty? && cluster_text != "\n"
+              if run && (run.item.analysis.flags & Pango::ANALYSIS_FLAG_IS_ELLIPSIS != 0)
+                overflow = { fill: "red" }
               end
+
+              drawing.tspan( cluster_text,
+                x: tra.x + line_x + mm(jtx),
+                y: tra.y + line_y_baseline,
+                **section.svg_attrs,
+                **(overflow || {})
+              )
             end
 
-            jtx = 0.0
-            if !go_width
-              if just == S_JUST_RIGHT
-                jtx = -new_width
-                new_width = -new_width
-              elsif just == S_JUST_MID
-                jtx = -new_width / 2.0
-                new_width = new_width / 2.0
-              else
-                jtx = 0.0
-                new_width = new_width
-              end
-            end
-
-            drawing.tspan(cluster_text, x: tra.x + line_x + mm(jtx), y: tra.y + line_y_baseline, **section.svg_attrs, **(overflow || {}))
-
-            break unless next_byte_index
+            break unless has_next
           end
         end
 
