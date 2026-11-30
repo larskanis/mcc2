@@ -247,6 +247,7 @@ module Mcc2
         Folgende Ersetzungszeichen können verwendet werden:
         %D  - Pfad der aktuellen Layoutdatei
         %F  - Name der aktuellen Layoutdatei ohne ".mcc2"
+        %f  - Name der aktuellen Layoutdatei ohne jegliche Dateierweiterungen
         ~   - Benutzerverzeichnis
         relativer Pfad - aktuelles Verzeichnis in dem MCC2 gestartet wurde
       EOT

@@ -361,6 +361,7 @@ en:
     The following replacement characters can be used:
     %D - Path of the current layout file
     %F - ​​Name of the current layout file without ".mcc2"
+    %f - Name of the current layout file, excluding any file extensions
     ~  - User directory
     relative path - current directory in which MCC2 was started
   font_not_found: The font '%{font}' in Object %{obj} could not be found.
