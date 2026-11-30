@@ -358,7 +358,7 @@ module Mcc2
         go_style = go
 
         section_start = print_text.bytesize
-        data.scan(/\{#(\w+)\}|\z/) do
+        data.scan(/\{#(\w*)\}|\z/) do
           match_data = Regexp.last_match
           break if section_start > data.bytesize
 
@@ -391,8 +391,12 @@ module Mcc2
           end
 
           if match_data[1]
-            go_style = @layout_file.find_graphic_object_by_name(match_data[1])
-            raise "object #{match_data[1]} not found" unless go_style
+            if match_data[1].empty?
+              go_style = go
+            else
+              go_style = @layout_file.find_graphic_object_by_name(match_data[1])
+              raise "object #{match_data[1]} not found" unless go_style
+            end
             section_start = match_data.byteend(0) # no + 1 needed; byteend is already after '}'
           else
             break
