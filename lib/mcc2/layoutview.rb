@@ -22,7 +22,7 @@ module Mcc2
       @lf.splitter_layoutview.reparent parent, nil
       @lf.dialogbox_layoutview.close
       columns = I18n.t(:columns_object_list, default:
-             [[["Name", 130],
+             [[["Name", 160],
                ["Typ", 100],
                ]])
       columns.each do |name, width|
@@ -814,6 +814,15 @@ module Mcc2
       draw_preview(true)
     end
 
+    OBJTYP_TO_IMAGE = {
+      TEXTOBJECT => "insert-text",
+      TEXTSTYLE => "font-x-generic",
+      BARCODEOBJECT => "measure",
+      PICTUREOBJECT => "insert-image",
+      BOXOBJECT => "draw-rectangle",
+      EMBEDOBJECT => "libreoffice-oasis-master-document",
+    }
+
     # füllt die Objektliste des Layout-Dialogs mit den Name der graphischen Objekte
     def fill_objectlist
       # Objekt-Liste leeren
@@ -824,7 +833,7 @@ module Mcc2
         # Array mit sortierten Objekt-ID's holen
         @layout_file.sorted_id_list.each do |id|
           go = @layout_file.find_graphic_object_by_id(id)
-          @lf.iconlist_objects.appendItem([go[GOA_NAME], go[GOA_TYP]].join("\t"), nil, nil, id)
+          @lf.iconlist_objects.appendItem([go[GOA_NAME], go[GOA_TYP]].join("\t"), nil, loadImage("mcc2/images/#{OBJTYP_TO_IMAGE[go[GOA_TYP]]}.png"), id)
         end
       end
     end
