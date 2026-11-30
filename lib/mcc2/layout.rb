@@ -40,6 +40,11 @@ module Mcc2
           tabbook.connect(SEL_COMMAND) do |sender, sel, event|
             @layoutview.layoutview_tab_activated(event == 0)
             @printerview.printerview_tab_activated(event == 1)
+            if event == 2
+              # reload data when switching to dataview, because placeholder "%C" could have changed
+              close_dataman
+              open_dataman
+            end
             @dataview.dataview_tab_activated(event == 2)
           end
           FX::TabItem.new(tabbook) do |tabitem_layoutview|

@@ -658,6 +658,8 @@ module Mcc2
     end
 
     def draw_embedobject(drawing, tra, go, go_width, go_height, data, row_number, barcode_dpi)
+      # Attention: keep this in sync with LayoutFile#count_pages
+
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
         # kein Layout angegeben -> dieses Objekt ignorieren
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)

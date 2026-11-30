@@ -701,6 +701,7 @@ PRINT 1
       encoding = "iso-8859-1" if /latin1/i.match?(encoding)
 
       if datamantyp == DATABASE
+        datasource = expand_non_path(datasource)
         DataMan::Database.new(datasource)
       elsif datamantyp == CSV
         datasource = expand_path(datasource)
@@ -709,6 +710,7 @@ PRINT 1
         datasource = expand_path(datasource)
         DataMan::DBF.new(datasource, encoding)
       elsif datamantyp == NONE
+        datasource = expand_non_path(datasource)
         DataMan::None.new(datasource)
       else
         raise "invalid type of datasource #{datamantyp.inspect}"
@@ -730,6 +732,41 @@ PRINT 1
 
     def set_binary_attr(attr, bindata)
       set_attr_value(attr, bindata.unpack1("H*"))
+    end
+
+    def count_pages
+      embed_objs = sorted_graphic_object_list.select{|go| go.is_a?(LayoutObject::Embed) }
+      max_pages = embed_objs.any? ? 0 : 1
+      embed_objs.each do |go|
+        data = go[GOA_DATA]
+
+        # Attention: keep this in sync with SvgDrawer#draw_embedobject
+        if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
+          # kein Layout angegeben -> dieses Objekt ignorieren
+        elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
+          layout_file = LayoutFile.load_from_xml(path, go.layout_file.xpath_changes)
+
+          obj_w = layout_file.get_attr_value(S_WIDTH).to_f
+          obj_h = layout_file.get_attr_value(S_HEIGHT).to_f
+
+          go_width = go[GOA_WIDTH].to_f
+          go_height = go[GOA_HEIGHT].to_f
+          num_w = (go_width / obj_w).round
+          num_h = (go_height / obj_h).round
+          num_up = num_h * num_w
+
+          dataman = layout_file.build_dataman_instance
+          num_pages = (dataman.rows.size + num_up - 1) / num_up
+          max_pages = [num_pages, max_pages].max
+        end
+      end
+      # Avoid deny of service by too many records
+      [9999, max_pages].min
+    end
+
+    def expand_non_path(path)
+      cp = nil; path = path.gsub("%C"){ cp ||= count_pages }
+      path
     end
 
     def expand_path(path)

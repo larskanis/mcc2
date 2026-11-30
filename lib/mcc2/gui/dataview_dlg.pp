@@ -157,7 +157,8 @@
                   "textFieldTextStyle="=>0,
                   "tipText="=>
                    "Hier wird die Datendatei angegeben.\n" +
-                   "Bei statischem Layout kann hier die Anzahl der Seiten angegeben werden.\n" +
+                   "Bei statischem Layout kann hier die Anzahl der Seiten angegeben werden\n" +
+                   "oder %C für eine automatische Ermittlung der Seitenzahl.\n" +
                    "\n",
                   "width="=>401,
                   "x="=>71,
@@ -500,23 +501,23 @@
              :sub=>[]}]}]}]}],
  :names=>
   {"arrowbutton"=>1,
-   "button"=>215,
+   "button"=>221,
    "checkbutton"=>20,
    "combobox"=>2,
-   "fx::dialogbox"=>22,
+   "fx::dialogbox"=>23,
    "horizontalframe"=>65,
-   "iconlist"=>22,
-   "label"=>236,
+   "iconlist"=>23,
+   "label"=>239,
    "listbox"=>3,
-   "matrix"=>32,
+   "matrix"=>34,
    "packer"=>56,
    "radiobutton"=>4,
    "radiomutex"=>1,
    "spinner"=>2,
-   "splitter"=>35,
+   "splitter"=>36,
    "tabbook"=>1,
    "tabitem"=>7,
    "text"=>1,
-   "textfield"=>80,
-   "verticalframe"=>46},
+   "textfield"=>82,
+   "verticalframe"=>47},
  :type=>"dlg"}

@@ -73,7 +73,8 @@ en:
     label_selected_text: ''
     textfield_datasource_tipText: |+
       The data file is specified here.
-      For a static layout, the number of pages can be specified here.
+      For a static layout, the number of pages can be specified here,
+      or %C can be used for an automatic determination of the page count.
 
     textfield_search_tipText: |-
       By entering a character string, all displayed fields
