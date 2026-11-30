@@ -29,6 +29,9 @@ module Mcc2
         @lf.iconlist_objects.appendHeader(name, nil, width * $gui_scale)
       end
 
+      @default_back_color = @lf.textfield_data.backColor
+      @default_text_color = @lf.textfield_data.textColor
+
       @lf.splitter_layoutview.setSplit(0, 250 * $gui_scale)
       @lf.splitter12.setSplit(0, 70 * $gui_scale)
 
@@ -54,6 +57,11 @@ module Mcc2
       @lf.textfield_data_non_text.connect(SEL_COMMAND) { |sender, sel, event| textfield_exit(sender, GOA_DATA) }
       @lf.textfield_data.connect(SEL_CHANGED) { |sender, sel, event| textfield_exit(sender, GOA_DATA) }
       @lf.textfield_sample_data.connect(SEL_CHANGED) { |sender, sel, event| textfield_exit(sender, GOA_SAMPLE_DATA) }
+      @lf.checkbutton_data_from_sample.connect(SEL_COMMAND) do
+        enable_fxtext( @lf.textfield_data, !@lf.checkbutton_data_from_sample.checked?)
+        enable_fxtext( @lf.textfield_data_non_text, !@lf.checkbutton_data_from_sample.checked?)
+        obj_attr_changed(GOA_DATA_FROM_SAMPLE, @lf.checkbutton_data_from_sample.state)
+      end
 
       # die Font-Attribute
       @lf.textfield_text_color.connect(SEL_COMMAND) { |sender, sel, event| textfield_exit(sender, GOA_FONT_COLOR) }
@@ -72,8 +80,6 @@ module Mcc2
       @lf.textfield_width.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_WIDTH) }
       @lf.textfield_height.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_HEIGHT) }
       @lf.textfield_rotation.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_ROTATION) }
-
-      # die Checkbox, ob der Inhalt des Feldes in der Liste des Druckdialogs mit angezeigt werden soll
 
       # die Textfelder für die allgemeine Layoutoptionen
       @lf.textfield_x_offset.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_X_OFFSET) }
@@ -225,6 +231,17 @@ module Mcc2
 
       fill_objectlist
       object_selection_changed
+    end
+
+    def enable_fxtext(fxtext, enabled=true)
+      fxtext.enabled = enabled
+      if enabled
+        fxtext.backColor = @default_back_color
+        fxtext.textColor = @default_text_color
+      else
+        fxtext.backColor = @parent.backColor # Match the parent window's gray background (baseColor)
+        fxtext.textColor = FXRGB(128, 128, 128) # Muted gray text
+      end
     end
 
     # erzeugt Textfelder für die Eingabe der Chip-Parameter
@@ -558,6 +575,9 @@ module Mcc2
           @lf.textfield_sample_data.text = obj[GOA_SAMPLE_DATA]
           @lf.textfield_data.text = obj[GOA_DATA]
           @lf.textfield_data_non_text.text = obj[GOA_DATA]
+          @lf.checkbutton_data_from_sample.state = obj[GOA_DATA_FROM_SAMPLE] == S_TRUE
+          enable_fxtext( @lf.textfield_data, !@lf.checkbutton_data_from_sample.checked?)
+          enable_fxtext( @lf.textfield_data_non_text, !@lf.checkbutton_data_from_sample.checked?)
         end
 
         # Attribute, die Barcode und Texte haben

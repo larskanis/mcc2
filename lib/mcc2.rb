@@ -126,6 +126,7 @@ module Mcc2
   GOA_BARCODE_OPTION_3 = "barcode_option_3"
   GOA_DATA = "data"
   GOA_SAMPLE_DATA = "sample_data"
+  GOA_DATA_FROM_SAMPLE = "data_from_sample"
   GOA_IMAGE_PAGE = "image_page"
 
   GOA_FILL_COLOR = "fill_color"

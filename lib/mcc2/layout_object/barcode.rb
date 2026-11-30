@@ -9,6 +9,7 @@ module Mcc2
         add_attr(@go_attributes, GOA_HEIGHT, Integer, 15)
         add_attr(@go_attributes, GOA_DATA, String, "")
         add_attr(@go_attributes, GOA_SAMPLE_DATA, String, "123456789012")
+        add_attr(@go_attributes, GOA_DATA_FROM_SAMPLE, String, S_TRUE)
         add_attr(@go_attributes, GOA_BARCODE_TYP, String, "EAN13")
         add_attr(@go_attributes, GOA_BARCODE_HEIGHT, Integer, 0)
         add_attr(@go_attributes, GOA_BARCODE_OPTIMIZED, String, true)

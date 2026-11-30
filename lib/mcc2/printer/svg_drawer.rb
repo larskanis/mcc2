@@ -238,7 +238,7 @@ module Mcc2
             if !go[GOA_DATA]
               data = nil
             elsif row && (row.keys - DataMan.meta_headers).any?
-              data = DataMan.replace_variables(go[GOA_DATA], row)
+              data = DataMan.replace_variables(go[GOA_DATA_FROM_SAMPLE] == S_TRUE ? go[GOA_SAMPLE_DATA] : go[GOA_DATA], row)
             elsif go[GOA_DATA]
               data_nosub = go[GOA_DATA].to_s
               data = go[GOA_SAMPLE_DATA].to_s

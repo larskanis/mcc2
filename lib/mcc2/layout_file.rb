@@ -14,7 +14,7 @@ module Mcc2
     class InvalidFileVersion < Error
     end
 
-    FILE_VERSION_RANGE = 1..4
+    FILE_VERSION_RANGE = 1..5
 
     attr_accessor :attributes
     attr_accessor :filename
@@ -336,14 +336,12 @@ PRINT 1
 
       ensure_magsripe_attrs
 
-      # ................................................................................................................................
       # die Einstellungen der graphischen Objekte auslesen
-
       # kontrollieren, ob alle Nodes der GraphicObjects existieren, ansonsten anlegen und als 'changed' markieren
       @xml_doc.xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}").each do |go_struct|
         typ = go_struct.at_xpath(GOA_TYP).content
         go = LayoutObject::Graphic.get_object_by_typ(typ)
-        go.go_attributes.each_pair do |go_attrname, go_attr|
+        go.go_attributes.each_pair do |_go_attrname, go_attr|
           element = go_struct.at_xpath(go_attr.attr_name)
           unless element
             n = Nokogiri::XML::Node.new(go_attr.attr_name, @xml_doc)
@@ -353,14 +351,20 @@ PRINT 1
           end
         end
       end
+
+      # Older files don't have the GOA_DATA_FROM_SAMPLE attribute
+      if filever < 5
+        # Set the GOA_DATA_FROM_SAMPLE attribute when it should be used
+        sorted_id_list.each do |id|
+          go = find_graphic_object_by_id(id)
+          set_object_by_ids([id], GOA_DATA_FROM_SAMPLE, go[GOA_DATA] == go[GOA_SAMPLE_DATA] ? S_TRUE : S_FALSE)
+        end
+      end
     end
 
     def ensure_magsripe_attrs
-      # ................................................................................................................................
       # die Magnetstreifen-Einstellungen auslesen
-
       # kontrollieren, ob alle Nodes des Magstripes existieren, ansonsten anlegen und als 'changed' markieren
-      # todo
       node_lay = @xml_doc.at_xpath("//#{S_ROOT}")
       node_ms = node_lay.at_xpath("//#{S_ROOT}//#{S_MAGSTRIPEPARAMS}")
       unless node_ms
@@ -443,6 +447,7 @@ PRINT 1
 
         # When multiple objects are selected -> ignore attributes not available for this object
         next if !node && obj_ids.size > 1
+        raise "object id: #{obj_id.inspect} attr: #{attr.inspect} not found" unless node
 
         value = value.to_s
         if node.content != value

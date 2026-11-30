@@ -7,7 +7,7 @@ module Mcc2
       def initialize(xml_elem: nil, layout_file: nil)
         @go_attributes = {}
         add_attr(@go_attributes, GOA_ID, Integer, 0)
-        add_attr(@go_attributes, GOA_NAME, String, GRAPHICOBJECT) # bekommen erst einmal alle den gleichen Namen, können später durch den Anwender geändert werden
+        add_attr(@go_attributes, GOA_NAME, String, GRAPHICOBJECT)
         add_attr(@go_attributes, GOA_TYP, String, GRAPHICOBJECT)
 
         @xml_elem = xml_elem

@@ -9,6 +9,7 @@ module Mcc2
         add_attr(@go_attributes, GOA_HEIGHT, Float, 20)
         add_attr(@go_attributes, GOA_DATA, String, "")
         add_attr(@go_attributes, GOA_SAMPLE_DATA, String, "%D/")
+        add_attr(@go_attributes, GOA_DATA_FROM_SAMPLE, String, S_TRUE)
       end
     end
   end
