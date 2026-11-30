@@ -209,6 +209,10 @@ en:
     menubutton_enhanced_data_text_edit_tipText: |-
       Inserts a data field
       from the selected data source at the cursor position
+    menubutton_insert_style_into_data_text: ''
+    menubutton_insert_style_into_data_tipText: Applies the selected text style to the highlighted text.
+    menubutton_insert_style_into_sample_data_text: ''
+    menubutton_insert_style_into_sample_data_tipText: Applies the selected text style to the highlighted text.
     menubutton_sample_data_text: ''
     menubutton_sample_data_tipText: |-
       Selecting a file
@@ -408,6 +412,7 @@ en:
     mcmd_save_text: _Save
     mcmd_text_accelText: Ctrl+T
     mcmd_text_text: _Text
+    mcmd_textstyle_text: _Text style
     mcmd_vertical_text: _Vertical
     menutitle_datei_text: _File
     menutitle_edit_text: _Edit

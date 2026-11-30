@@ -209,6 +209,10 @@ rs:
     menubutton_enhanced_data_text_edit_tipText: |-
       Убацује поље података
       из изабраног извора података на позицију курсора
+    menubutton_insert_style_into_data_text: ''
+    menubutton_insert_style_into_data_tipText: Примењује изабрани стил текста на означени текст.
+    menubutton_insert_style_into_sample_data_text: ''
+    menubutton_insert_style_into_sample_data_tipText: Примењује изабрани стил текста на означени текст.
     menubutton_sample_data_text: ''
     menubutton_sample_data_tipText: |-
       Избор датотеке
@@ -408,6 +412,7 @@ rs:
     mcmd_save_text: Сачувај
     mcmd_text_accelText: Ctrl+T
     mcmd_text_text: _Текст
+    mcmd_textstyle_text: _Стил текста
     mcmd_vertical_text: _Векторац
     menutitle_datei_text: _Датотека
     menutitle_edit_text: Уреди
