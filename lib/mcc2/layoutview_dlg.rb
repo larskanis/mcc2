@@ -15,8 +15,8 @@ class Dialogbox_layoutview
         w_dialogbox_layoutview.wdg_name = "dialogbox_layoutview"
         w_dialogbox_layoutview.layoutHints = 768
         w_dialogbox_layoutview.shown = true
-        w_dialogbox_layoutview.x = 1676
-        w_dialogbox_layoutview.y = 405
+        w_dialogbox_layoutview.x = 1920
+        w_dialogbox_layoutview.y = 368
         w_dialogbox_layoutview.width = 480
         w_dialogbox_layoutview.height = 644
         w_dialogbox_layoutview.title = I18n.t("dialogbox_layoutview_title", scope: "dialogbox_layoutview", default: "Entwurfsansicht")
@@ -218,7 +218,7 @@ class Dialogbox_layoutview
               w_tabbook_objectattributes.y = 2
               w_tabbook_objectattributes.width = 476
               w_tabbook_objectattributes.height = 482
-              w_tabbook_objectattributes.current = 5
+              w_tabbook_objectattributes.current = 3
               w_tabbook_objectattributes.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               FX::TabItem.new(@tabbook_objectattributes) { |w_tabitem_allgemein|
                 @tabitem_allgemein = w_tabitem_allgemein
@@ -764,8 +764,8 @@ class Dialogbox_layoutview
                 @tabitem_object = w_tabitem_object
                 w_tabitem_object.wdg_name = "tabitem_object"
                 w_tabitem_object.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                w_tabitem_object.x = 186
-                w_tabitem_object.y = 6
+                w_tabitem_object.x = 184
+                w_tabitem_object.y = 4
                 w_tabitem_object.width = 43
                 w_tabitem_object.height = 24
                 w_tabitem_object.text = I18n.t("tabitem_object_text", scope: "dialogbox_layoutview", default: "Objekt")
@@ -776,7 +776,6 @@ class Dialogbox_layoutview
                 @verticalframe_object = w_verticalframe_object
                 w_verticalframe_object.wdg_name = "verticalframe_object"
                 w_verticalframe_object.frameStyle = 16384
-                w_verticalframe_object.shown = false
                 w_verticalframe_object.x = 4
                 w_verticalframe_object.y = 26
                 w_verticalframe_object.width = 468
@@ -791,7 +790,7 @@ class Dialogbox_layoutview
                   w_matrix1.width = 464
                   w_matrix1.height = 448
                   w_matrix1.numColumns = 3
-                  w_matrix1.numRows = 5
+                  w_matrix1.numRows = 4
                   w_matrix1.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   FX::Label.new(@matrix1) { |w_label_name|
                     @label_name = w_label_name
@@ -809,9 +808,9 @@ class Dialogbox_layoutview
                     w_textfield_name.wdg_name = "textfield_name"
                     w_textfield_name.layoutHints = 1025
                     w_textfield_name.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                    w_textfield_name.x = 127
+                    w_textfield_name.x = 82
                     w_textfield_name.y = 4
-                    w_textfield_name.width = 310
+                    w_textfield_name.width = 355
                     w_textfield_name.height = 22
                     w_textfield_name.numColumns = 10
                     w_textfield_name.tipText = I18n.t("textfield_name_tipText", scope: "dialogbox_layoutview", default: "Der Name ist nur für die Anzeige in der Objektliste und bei bestimmten Aktionen notwendig, sollte aber dennoch in einen aussagekräftigen Namen geändert werden.")
@@ -845,10 +844,10 @@ class Dialogbox_layoutview
                     w_verticalframe44.wdg_name = "verticalframe44"
                     w_verticalframe44.frameStyle = 4096
                     w_verticalframe44.layoutHints = 3075
-                    w_verticalframe44.x = 127
+                    w_verticalframe44.x = 82
                     w_verticalframe44.y = 30
-                    w_verticalframe44.width = 310
-                    w_verticalframe44.height = 180
+                    w_verticalframe44.width = 355
+                    w_verticalframe44.height = 54
                     w_verticalframe44.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                     FX::Text.new(@verticalframe44) { |w_textfield_data|
                       @textfield_data = w_textfield_data
@@ -856,26 +855,49 @@ class Dialogbox_layoutview
                       w_textfield_data.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                       w_textfield_data.x = 1
                       w_textfield_data.y = 1
-                      w_textfield_data.width = 308
-                      w_textfield_data.height = 178
+                      w_textfield_data.width = 353
+                      w_textfield_data.height = 52
                       w_textfield_data.tipText = I18n.t("textfield_data_tipText", scope: "dialogbox_layoutview", default: "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\nIn diesem Feld können mehrerer Zeilen eingegeben werden.\nPlatzhalter aus einer Datenquelle werden nach der Syntax\n{feldname[anfang,laenge]} gebildet.")
                     }
                   }
-                  FX::MenuButton.new(@matrix1) { |w_menubutton_enhanced_data_text_edit|
-                    @menubutton_enhanced_data_text_edit = w_menubutton_enhanced_data_text_edit
-                    w_menubutton_enhanced_data_text_edit.wdg_name = "menubutton_enhanced_data_text_edit"
-                    w_menubutton_enhanced_data_text_edit.layoutHints = 2
-                    w_menubutton_enhanced_data_text_edit.x = 441
-                    w_menubutton_enhanced_data_text_edit.y = 30
-                    w_menubutton_enhanced_data_text_edit.width = 19
-                    w_menubutton_enhanced_data_text_edit.height = 13
-                    w_menubutton_enhanced_data_text_edit.text = I18n.t("menubutton_enhanced_data_text_edit_text", scope: "dialogbox_layoutview", default: "")
-                    w_menubutton_enhanced_data_text_edit.tipText = I18n.t("menubutton_enhanced_data_text_edit_tipText", scope: "dialogbox_layoutview", default: "Fügt an der Cusor-Position ein Datenfeld\naus der ausgewälten Datenquelle ein")
-                    FX::MenuPane.new(@menubutton_enhanced_data_text_edit) { |w_menupane_enhanced_data_text_edit|
-                      @menupane_enhanced_data_text_edit = w_menupane_enhanced_data_text_edit
-                      w_menupane_enhanced_data_text_edit.wdg_name = "menupane_enhanced_data_text_edit"
-                      w_menupane_enhanced_data_text_edit.x = 1639
-                      w_menupane_enhanced_data_text_edit.y = 1388
+                  FX::VerticalFrame.new(@matrix1) { |w_verticalframe464|
+                    @verticalframe464 = w_verticalframe464
+                    w_verticalframe464.wdg_name = "verticalframe464"
+                    w_verticalframe464.x = 441
+                    w_verticalframe464.y = 30
+                    w_verticalframe464.width = 19
+                    w_verticalframe464.height = 54
+                    FX::MenuButton.new(@verticalframe464) { |w_menubutton_enhanced_data_text_edit|
+                      @menubutton_enhanced_data_text_edit = w_menubutton_enhanced_data_text_edit
+                      w_menubutton_enhanced_data_text_edit.wdg_name = "menubutton_enhanced_data_text_edit"
+                      w_menubutton_enhanced_data_text_edit.layoutHints = 2
+                      w_menubutton_enhanced_data_text_edit.width = 19
+                      w_menubutton_enhanced_data_text_edit.height = 13
+                      w_menubutton_enhanced_data_text_edit.text = I18n.t("menubutton_enhanced_data_text_edit_text", scope: "dialogbox_layoutview", default: "")
+                      w_menubutton_enhanced_data_text_edit.tipText = I18n.t("menubutton_enhanced_data_text_edit_tipText", scope: "dialogbox_layoutview", default: "Fügt an der Cusor-Position ein Datenfeld\naus der ausgewälten Datenquelle ein")
+                      FX::MenuPane.new(@menubutton_enhanced_data_text_edit) { |w_menupane_enhanced_data_text_edit|
+                        @menupane_enhanced_data_text_edit = w_menupane_enhanced_data_text_edit
+                        w_menupane_enhanced_data_text_edit.wdg_name = "menupane_enhanced_data_text_edit"
+                        w_menupane_enhanced_data_text_edit.x = 2369
+                        w_menupane_enhanced_data_text_edit.y = 599
+                      }
+                    }
+                    FX::MenuButton.new(@verticalframe464) { |w_menubutton_insert_style_into_data|
+                      @menubutton_insert_style_into_data = w_menubutton_insert_style_into_data
+                      w_menubutton_insert_style_into_data.wdg_name = "menubutton_insert_style_into_data"
+                      w_menubutton_insert_style_into_data.layoutHints = 2
+                      w_menubutton_insert_style_into_data.img = "mcc2/images/font-x-generic.png"
+                      w_menubutton_insert_style_into_data.y = 13
+                      w_menubutton_insert_style_into_data.width = 19
+                      w_menubutton_insert_style_into_data.height = 13
+                      w_menubutton_insert_style_into_data.text = I18n.t("menubutton_insert_style_into_data_text", scope: "dialogbox_layoutview", default: "")
+                      w_menubutton_insert_style_into_data.tipText = I18n.t("menubutton_insert_style_into_data_tipText", scope: "dialogbox_layoutview", default: "Fügt um den markierten Text den ausgewählten Textstil ein.")
+                      FX::MenuPane.new(@menubutton_insert_style_into_data) { |w_menupane72|
+                        @menupane72 = w_menupane72
+                        w_menupane72.wdg_name = "menupane72"
+                        w_menupane72.x = 2369
+                        w_menupane72.y = 612
+                      }
                     }
                   }
                   FX::Label.new(@matrix1) { |w_label_textfield|
@@ -883,7 +905,7 @@ class Dialogbox_layoutview
                     w_label_textfield.wdg_name = "label_textfield"
                     w_label_textfield.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_label_textfield.x = 4
-                    w_label_textfield.y = 214
+                    w_label_textfield.y = 88
                     w_label_textfield.width = 35
                     w_label_textfield.height = 20
                     w_label_textfield.text = I18n.t("label_textfield_text", scope: "dialogbox_layoutview", default: "Daten")
@@ -892,30 +914,34 @@ class Dialogbox_layoutview
                   FX::TextField.new(@matrix1) { |w_textfield_data_non_text|
                     @textfield_data_non_text = w_textfield_data_non_text
                     w_textfield_data_non_text.wdg_name = "textfield_data_non_text"
-                    w_textfield_data_non_text.layoutHints = 1025
-                    w_textfield_data_non_text.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                    w_textfield_data_non_text.x = 127
-                    w_textfield_data_non_text.y = 214
-                    w_textfield_data_non_text.width = 310
-                    w_textfield_data_non_text.height = 22
+                    w_textfield_data_non_text.layoutHints = 3075
+                    w_textfield_data_non_text.x = 82
+                    w_textfield_data_non_text.y = 88
+                    w_textfield_data_non_text.width = 355
+                    w_textfield_data_non_text.height = 24
                     w_textfield_data_non_text.numColumns = 10
                     w_textfield_data_non_text.tipText = I18n.t("textfield_data_non_text_tipText", scope: "dialogbox_layoutview", default: "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\nIn diesem Feld kann nur 1 Zeile eingegeben werden.\nPlatzhalter aus einer Datenquelle werden nach der Syntax\n{feldname[anfang,laenge]} gebildet.")
-                    w_textfield_data_non_text.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
-                  FX::MenuButton.new(@matrix1) { |w_menubutton_enhanced_data_edit|
-                    @menubutton_enhanced_data_edit = w_menubutton_enhanced_data_edit
-                    w_menubutton_enhanced_data_edit.wdg_name = "menubutton_enhanced_data_edit"
-                    w_menubutton_enhanced_data_edit.x = 441
-                    w_menubutton_enhanced_data_edit.y = 214
-                    w_menubutton_enhanced_data_edit.width = 19
-                    w_menubutton_enhanced_data_edit.height = 13
-                    w_menubutton_enhanced_data_edit.text = I18n.t("menubutton_enhanced_data_edit_text", scope: "dialogbox_layoutview", default: "")
-                    w_menubutton_enhanced_data_edit.tipText = I18n.t("menubutton_enhanced_data_edit_tipText", scope: "dialogbox_layoutview", default: "Fügt an der Cusor-Position ein Datenfeld\naus der ausgewälten Datenquelle ein")
-                    FX::MenuPane.new(@menubutton_enhanced_data_edit) { |w_menupane3|
-                      @menupane3 = w_menupane3
-                      w_menupane3.wdg_name = "menupane3"
-                      w_menupane3.x = 1639
-                      w_menupane3.y = 1388
+                  FX::VerticalFrame.new(@matrix1) { |w_verticalframe476|
+                    @verticalframe476 = w_verticalframe476
+                    w_verticalframe476.wdg_name = "verticalframe476"
+                    w_verticalframe476.x = 441
+                    w_verticalframe476.y = 88
+                    w_verticalframe476.width = 19
+                    w_verticalframe476.height = 24
+                    FX::MenuButton.new(@verticalframe476) { |w_menubutton_enhanced_data_edit|
+                      @menubutton_enhanced_data_edit = w_menubutton_enhanced_data_edit
+                      w_menubutton_enhanced_data_edit.wdg_name = "menubutton_enhanced_data_edit"
+                      w_menubutton_enhanced_data_edit.width = 19
+                      w_menubutton_enhanced_data_edit.height = 13
+                      w_menubutton_enhanced_data_edit.text = I18n.t("menubutton_enhanced_data_edit_text", scope: "dialogbox_layoutview", default: "")
+                      w_menubutton_enhanced_data_edit.tipText = I18n.t("menubutton_enhanced_data_edit_tipText", scope: "dialogbox_layoutview", default: "Fügt an der Cusor-Position ein Datenfeld\naus der ausgewälten Datenquelle ein")
+                      FX::MenuPane.new(@menubutton_enhanced_data_edit) { |w_menupane63|
+                        @menupane63 = w_menupane63
+                        w_menupane63.wdg_name = "menupane63"
+                        w_menupane63.x = 2369
+                        w_menupane63.y = 657
+                      }
                     }
                   }
                   FX::Label.new(@matrix1) { |w_label_sample_data|
@@ -924,7 +950,7 @@ class Dialogbox_layoutview
                     w_label_sample_data.layoutHints = 2
                     w_label_sample_data.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_label_sample_data.x = 4
-                    w_label_sample_data.y = 240
+                    w_label_sample_data.y = 116
                     w_label_sample_data.width = 74
                     w_label_sample_data.height = 20
                     w_label_sample_data.text = I18n.t("label_sample_data_text", scope: "dialogbox_layoutview", default: "Beispieldaten")
@@ -935,10 +961,10 @@ class Dialogbox_layoutview
                     w_verticalframe267.wdg_name = "verticalframe267"
                     w_verticalframe267.frameStyle = 4096
                     w_verticalframe267.layoutHints = 3075
-                    w_verticalframe267.x = 127
-                    w_verticalframe267.y = 240
-                    w_verticalframe267.width = 310
-                    w_verticalframe267.height = 180
+                    w_verticalframe267.x = 82
+                    w_verticalframe267.y = 116
+                    w_verticalframe267.width = 355
+                    w_verticalframe267.height = 54
                     w_verticalframe267.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                     FX::Text.new(@verticalframe267) { |w_textfield_sample_data|
                       @textfield_sample_data = w_textfield_sample_data
@@ -946,51 +972,49 @@ class Dialogbox_layoutview
                       w_textfield_sample_data.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                       w_textfield_sample_data.x = 1
                       w_textfield_sample_data.y = 1
-                      w_textfield_sample_data.width = 308
-                      w_textfield_sample_data.height = 178
+                      w_textfield_sample_data.width = 353
+                      w_textfield_sample_data.height = 52
                       w_textfield_sample_data.tipText = I18n.t("textfield_sample_data_tipText", scope: "dialogbox_layoutview", default: "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\nIn diesem Feld können mehrerer Zeilen eingegeben werden.\nPlatzhalter aus einer Datenquelle werden nach der Syntax\n{feldname[anfang,laenge]} gebildet.")
                     }
                   }
-                  FX::MenuButton.new(@matrix1) { |w_menubutton_sample_data|
-                    @menubutton_sample_data = w_menubutton_sample_data
-                    w_menubutton_sample_data.wdg_name = "menubutton_sample_data"
-                    w_menubutton_sample_data.layoutHints = 2
-                    w_menubutton_sample_data.x = 441
-                    w_menubutton_sample_data.y = 240
-                    w_menubutton_sample_data.width = 19
-                    w_menubutton_sample_data.height = 13
-                    w_menubutton_sample_data.text = I18n.t("menubutton_sample_data_text", scope: "dialogbox_layoutview", default: "")
-                    w_menubutton_sample_data.tipText = I18n.t("menubutton_sample_data_tipText", scope: "dialogbox_layoutview", default: "Auswahl einer Datei\n(nur bei Bild-Objekten)")
-                    FX::MenuPane.new(@menubutton_sample_data) { |w_menupane4|
-                      @menupane4 = w_menupane4
-                      w_menupane4.wdg_name = "menupane4"
-                      w_menupane4.x = 1639
-                      w_menupane4.y = 1388
+                  FX::VerticalFrame.new(@matrix1) { |w_verticalframe489|
+                    @verticalframe489 = w_verticalframe489
+                    w_verticalframe489.wdg_name = "verticalframe489"
+                    w_verticalframe489.x = 441
+                    w_verticalframe489.y = 116
+                    w_verticalframe489.width = 19
+                    w_verticalframe489.height = 54
+                    FX::MenuButton.new(@verticalframe489) { |w_menubutton_sample_data|
+                      @menubutton_sample_data = w_menubutton_sample_data
+                      w_menubutton_sample_data.wdg_name = "menubutton_sample_data"
+                      w_menubutton_sample_data.layoutHints = 2
+                      w_menubutton_sample_data.width = 19
+                      w_menubutton_sample_data.height = 13
+                      w_menubutton_sample_data.text = I18n.t("menubutton_sample_data_text", scope: "dialogbox_layoutview", default: "")
+                      w_menubutton_sample_data.tipText = I18n.t("menubutton_sample_data_tipText", scope: "dialogbox_layoutview", default: "Auswahl einer Datei\n(nur bei Bild-Objekten)")
+                      FX::MenuPane.new(@menubutton_sample_data) { |w_menupane70|
+                        @menupane70 = w_menupane70
+                        w_menupane70.wdg_name = "menupane70"
+                        w_menupane70.x = 1639
+                        w_menupane70.y = 1388
+                      }
                     }
-                  }
-                  FX::Label.new(@matrix1) { |w_label_printlist|
-                    @label_printlist = w_label_printlist
-                    w_label_printlist.wdg_name = "label_printlist"
-                    w_label_printlist.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                    w_label_printlist.x = 4
-                    w_label_printlist.y = 424
-                    w_label_printlist.width = 119
-                    w_label_printlist.height = 20
-                    w_label_printlist.text = I18n.t("label_printlist_text", scope: "dialogbox_layoutview", default: "in Druckliste anzeigen")
-                    w_label_printlist.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
-                  }
-                  FX::CheckButton.new(@matrix1) { |w_checkbutton_printlist|
-                    @checkbutton_printlist = w_checkbutton_printlist
-                    w_checkbutton_printlist.wdg_name = "checkbutton_printlist"
-                    w_checkbutton_printlist.layoutHints = 1
-                    w_checkbutton_printlist.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                    w_checkbutton_printlist.x = 127
-                    w_checkbutton_printlist.y = 424
-                    w_checkbutton_printlist.width = 17
-                    w_checkbutton_printlist.height = 17
-                    w_checkbutton_printlist.text = I18n.t("checkbutton_printlist_text", scope: "dialogbox_layoutview", default: "")
-                    w_checkbutton_printlist.tipText = I18n.t("checkbutton_printlist_tipText", scope: "dialogbox_layoutview", default: "Dieser Button ist momentan ohne Funktion.")
-                    w_checkbutton_printlist.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
+                    FX::MenuButton.new(@verticalframe489) { |w_menubutton_insert_style_into_sample_data|
+                      @menubutton_insert_style_into_sample_data = w_menubutton_insert_style_into_sample_data
+                      w_menubutton_insert_style_into_sample_data.wdg_name = "menubutton_insert_style_into_sample_data"
+                      w_menubutton_insert_style_into_sample_data.layoutHints = 2
+                      w_menubutton_insert_style_into_sample_data.img = "mcc2/images/font-x-generic.png"
+                      w_menubutton_insert_style_into_sample_data.y = 13
+                      w_menubutton_insert_style_into_sample_data.width = 19
+                      w_menubutton_insert_style_into_sample_data.height = 13
+                      w_menubutton_insert_style_into_sample_data.text = I18n.t("menubutton_insert_style_into_sample_data_text", scope: "dialogbox_layoutview", default: "")
+                      w_menubutton_insert_style_into_sample_data.tipText = I18n.t("menubutton_insert_style_into_sample_data_tipText", scope: "dialogbox_layoutview", default: "Fügt um den markierten Text den ausgewählten Textstil ein.")
+                      FX::MenuPane.new(@menubutton_insert_style_into_sample_data) { |w_menupane73|
+                        @menupane73 = w_menupane73
+                        w_menupane73.wdg_name = "menupane73"
+                        w_menupane73.shown = true
+                      }
+                    }
                   }
                 }
               }
@@ -998,7 +1022,7 @@ class Dialogbox_layoutview
                 @tabitem_posit = w_tabitem_posit
                 w_tabitem_posit.wdg_name = "tabitem_posit"
                 w_tabitem_posit.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                w_tabitem_posit.x = 229
+                w_tabitem_posit.x = 226
                 w_tabitem_posit.y = 6
                 w_tabitem_posit.width = 51
                 w_tabitem_posit.height = 24
@@ -1248,8 +1272,8 @@ class Dialogbox_layoutview
                 @tabitem_font = w_tabitem_font
                 w_tabitem_font.wdg_name = "tabitem_font"
                 w_tabitem_font.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                w_tabitem_font.x = 278
-                w_tabitem_font.y = 4
+                w_tabitem_font.x = 277
+                w_tabitem_font.y = 6
                 w_tabitem_font.width = 42
                 w_tabitem_font.height = 24
                 w_tabitem_font.text = I18n.t("tabitem_font_text", scope: "dialogbox_layoutview", default: "Schrift")
@@ -1260,6 +1284,7 @@ class Dialogbox_layoutview
                 @matrix133 = w_matrix133
                 w_matrix133.wdg_name = "matrix133"
                 w_matrix133.matrixStyle = 131072
+                w_matrix133.shown = false
                 w_matrix133.x = 4
                 w_matrix133.y = 26
                 w_matrix133.width = 468
@@ -1834,7 +1859,7 @@ class Dialogbox_layoutview
                     w_label_box_corner_radius_mm.width = 24
                     w_label_box_corner_radius_mm.height = 20
                     w_label_box_corner_radius_mm.text = I18n.t("label_box_corner_radius_mm_text", scope: "dialogbox_layoutview", default: "mm")
-                    w_label_box_corner_radius_mm.tipText = I18n.t("label_box_corner_radius_mm_tipText", scope: "dialogbox_layoutview", default: "Barcode nicht skalieren, sondern\nauf Druckerauflösung anpassen.\nIn der Vorschau erfolgt die Anpassung\nauf die DPI-Angabe über der Vorschau.\nEinschalten für bessere Lesbarkeit.\n")
+                    w_label_box_corner_radius_mm.tipText = I18n.t("label_box_corner_radius_mm_tipText", scope: "dialogbox_layoutview", default: "Fügt um den markierten Text den ausgewählten Textstil ein.")
                   }
                 }
               }
@@ -1923,19 +1948,24 @@ class Dialogbox_layoutview
   attr_reader :label_textblock
   attr_reader :verticalframe44
   attr_reader :textfield_data
+  attr_reader :verticalframe464
   attr_reader :menubutton_enhanced_data_text_edit
   attr_reader :menupane_enhanced_data_text_edit
+  attr_reader :menubutton_insert_style_into_data
+  attr_reader :menupane72
   attr_reader :label_textfield
   attr_reader :textfield_data_non_text
+  attr_reader :verticalframe476
   attr_reader :menubutton_enhanced_data_edit
-  attr_reader :menupane3
+  attr_reader :menupane63
   attr_reader :label_sample_data
   attr_reader :verticalframe267
   attr_reader :textfield_sample_data
+  attr_reader :verticalframe489
   attr_reader :menubutton_sample_data
-  attr_reader :menupane4
-  attr_reader :label_printlist
-  attr_reader :checkbutton_printlist
+  attr_reader :menupane70
+  attr_reader :menubutton_insert_style_into_sample_data
+  attr_reader :menupane73
   attr_reader :tabitem_posit
   attr_reader :verticalframe_posit
   attr_reader :matrix2

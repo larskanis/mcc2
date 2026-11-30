@@ -140,8 +140,6 @@ rs:
     checkbutton_justify_text: Обострано поравнат
     checkbutton_magstripe_text: ''
     checkbutton_magstripe_tipText: Активирајте ово поље ако се на картици персонализује магнетна трака.
-    checkbutton_printlist_text: ''
-    checkbutton_printlist_tipText: Оvo dugme trenutno nema funkciju.
     dialogbox_layoutview_title: Приказ нацрта
     label_barcode_height_text: "     Висина:"
     label_barcode_option_1_text: 'Опција 1:'

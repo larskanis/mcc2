@@ -14,8 +14,8 @@ class MainWindow
         @mainWindow = w_mainWindow
         w_mainWindow.wdg_name = "mainWindow"
         w_mainWindow.shown = true
-        w_mainWindow.x = 885
-        w_mainWindow.y = 1134
+        w_mainWindow.x = 507
+        w_mainWindow.y = 1172
         w_mainWindow.width = 340
         w_mainWindow.height = 246
         FX::MenuBar.new(@mainWindow) { |w_menubar|
@@ -144,8 +144,6 @@ class MainWindow
               w_menupane_edit.wdg_name = "menupane_edit"
               w_menupane_edit.x = 935
               w_menupane_edit.y = 1156
-              w_menupane_edit.width = 156
-              w_menupane_edit.height = 67
               w_menupane_edit.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               FX::MenuCommand.new(@menupane_edit) { |w_mcmd_cut|
                 @mcmd_cut = w_mcmd_cut
@@ -154,7 +152,7 @@ class MainWindow
                 w_mcmd_cut.img = "mcc2/images/cut.png"
                 w_mcmd_cut.x = 2
                 w_mcmd_cut.y = 2
-                w_mcmd_cut.width = 152
+                w_mcmd_cut.width = 0
                 w_mcmd_cut.height = 21
                 w_mcmd_cut.accelText = I18n.t("mcmd_cut_accelText", scope: "mainWindow", default: "Ctrl+X")
                 w_mcmd_cut.text = I18n.t("mcmd_cut_text", scope: "mainWindow", default: "_Ausschneiden")
@@ -167,7 +165,7 @@ class MainWindow
                 w_mcmd_copy.img = "mcc2/images/copy.png"
                 w_mcmd_copy.x = 2
                 w_mcmd_copy.y = 23
-                w_mcmd_copy.width = 152
+                w_mcmd_copy.width = 0
                 w_mcmd_copy.height = 21
                 w_mcmd_copy.accelText = I18n.t("mcmd_copy_accelText", scope: "mainWindow", default: "Ctrl+C")
                 w_mcmd_copy.text = I18n.t("mcmd_copy_text", scope: "mainWindow", default: "_Kopieren")
@@ -180,7 +178,7 @@ class MainWindow
                 w_mcmd_paste.img = "mcc2/images/paste.png"
                 w_mcmd_paste.x = 2
                 w_mcmd_paste.y = 44
-                w_mcmd_paste.width = 152
+                w_mcmd_paste.width = 0
                 w_mcmd_paste.height = 21
                 w_mcmd_paste.accelText = I18n.t("mcmd_paste_accelText", scope: "mainWindow", default: "Ctrl+V")
                 w_mcmd_paste.text = I18n.t("mcmd_paste_text", scope: "mainWindow", default: "_Einfügen")
@@ -223,7 +221,7 @@ class MainWindow
                 @mcmd_textstyle = w_mcmd_textstyle
                 w_mcmd_textstyle.wdg_name = "mcmd_textstyle"
                 w_mcmd_textstyle.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                w_mcmd_textstyle.img = "mcc2/images/insert-text.png"
+                w_mcmd_textstyle.img = "mcc2/images/font-x-generic.png"
                 w_mcmd_textstyle.x = 2
                 w_mcmd_textstyle.y = 23
                 w_mcmd_textstyle.width = 123
@@ -298,8 +296,6 @@ class MainWindow
               w_menupane_language.wdg_name = "menupane_language"
               w_menupane_language.x = 1104
               w_menupane_language.y = 1156
-              w_menupane_language.width = 89
-              w_menupane_language.height = 67
               w_menupane_language.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               FX::MenuCommand.new(@menupane_language) { |w_mcmd_de|
                 @mcmd_de = w_mcmd_de
@@ -308,7 +304,7 @@ class MainWindow
                 w_mcmd_de.img = "mcc2/images/country_de.png"
                 w_mcmd_de.x = 2
                 w_mcmd_de.y = 2
-                w_mcmd_de.width = 85
+                w_mcmd_de.width = 0
                 w_mcmd_de.height = 21
                 w_mcmd_de.text = I18n.t("mcmd_de_text", scope: "mainWindow", default: "_Deutsch")
                 w_mcmd_de.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
@@ -320,7 +316,7 @@ class MainWindow
                 w_mcmd_en.img = "mcc2/images/country_gb.png"
                 w_mcmd_en.x = 2
                 w_mcmd_en.y = 23
-                w_mcmd_en.width = 85
+                w_mcmd_en.width = 0
                 w_mcmd_en.height = 21
                 w_mcmd_en.text = I18n.t("mcmd_en_text", scope: "mainWindow", default: "_English")
                 w_mcmd_en.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
@@ -332,7 +328,7 @@ class MainWindow
                 w_mcmd_rs.img = "mcc2/images/country_rs.png"
                 w_mcmd_rs.x = 2
                 w_mcmd_rs.y = 44
-                w_mcmd_rs.width = 85
+                w_mcmd_rs.width = 0
                 w_mcmd_rs.height = 21
                 w_mcmd_rs.text = I18n.t("mcmd_rs_text", scope: "mainWindow", default: "_српски")
                 w_mcmd_rs.shadowColor = Fox::FXRGBA(128, 128, 128, 255)

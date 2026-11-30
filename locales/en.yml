@@ -140,8 +140,6 @@ en:
     checkbutton_justify_text: justify
     checkbutton_magstripe_text: ''
     checkbutton_magstripe_tipText: Activate this box if the magnetic stripe on the card is to be personalized.
-    checkbutton_printlist_text: ''
-    checkbutton_printlist_tipText: This button currently has no function.
     dialogbox_layoutview_title: Draft view
     label_barcode_height_text: "     Height:"
     label_barcode_option_1_text: 'Option 1:'

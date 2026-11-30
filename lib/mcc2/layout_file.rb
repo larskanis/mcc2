@@ -498,6 +498,14 @@ PRINT 1
       @xml_doc.xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}").size.times.to_a
     end
 
+    def sorted_graphic_object_list
+      return enum_for(:sorted_graphic_object_list) unless block_given?
+      @xml_doc.xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}").each do |go|
+        typ = go.at_xpath(GOA_TYP).content
+        yield LayoutObject::Graphic.get_object_by_typ(typ, xml_elem: go, layout_file: self)
+      end
+    end
+
     # Reindex the objects according to the passed array of obj_ids
     def reorder_id_list(obj_ids)
       # Die ID's im XML entsprechend des ARRAY-Indexes über die alte ID setzen (ist automatisch eine Re-Indizierung zum Entfernen von Löschern.

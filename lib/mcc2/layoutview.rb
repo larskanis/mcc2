@@ -74,7 +74,6 @@ module Mcc2
       @lf.textfield_rotation.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_ROTATION) }
 
       # die Checkbox, ob der Inhalt des Feldes in der Liste des Druckdialogs mit angezeigt werden soll
-      @lf.checkbutton_printlist.connect(SEL_COMMAND) { obj_attr_changed(GOA_PRINTLIST, @lf.checkbutton_printlist.state) }
 
       # die Textfelder für die allgemeine Layoutoptionen
       @lf.textfield_x_offset.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_X_OFFSET) }
@@ -117,6 +116,8 @@ module Mcc2
       # der Button auf den Objektattributen, mit dem die Daten erweitert bearbeitet werden können (Variablen aus der Datenquelle verwenden usw.)
       @lf.menubutton_enhanced_data_edit.connect(SEL_LEFTBUTTONPRESS) { enhanced_data_edit(@lf.menubutton_enhanced_data_edit, @lf.textfield_data_non_text) }
       @lf.menubutton_enhanced_data_text_edit.connect(SEL_LEFTBUTTONPRESS) { enhanced_data_edit(@lf.menubutton_enhanced_data_text_edit, @lf.textfield_data) }
+      @lf.menubutton_insert_style_into_data.connect(SEL_LEFTBUTTONPRESS) { data_edit_text_style(@lf.menubutton_insert_style_into_data, @lf.textfield_data) }
+      @lf.menubutton_insert_style_into_sample_data.connect(SEL_LEFTBUTTONPRESS) { data_edit_text_style(@lf.menubutton_insert_style_into_sample_data, @lf.textfield_sample_data) }
 
       @lf.menubutton_sample_data.connect(SEL_LEFTBUTTONPRESS) { button_sample_data }
       @layout.add_tipText_to_filedialog_for_textfield(@lf.textfield_sample_data)
@@ -308,6 +309,28 @@ module Mcc2
         menupane.resize(menupane.getDefaultWidth, menupane.getDefaultHeight)
         menubutton.handle(menubutton, Fox.FXSEL(Fox::SEL_COMMAND, Fox::FXMenuButton::ID_POST), nil)
       end
+    end
+
+    def data_edit_text_style(menubutton, textfield)
+      menupane = menubutton.menu
+      menupane.each_child { |ch| menupane.removeChild(ch) }
+      styles = @layout_file.sorted_graphic_object_list.select{|go| go.is_a?(LayoutObject::TextStyle) }
+      styles.each do |style|
+        col = style[GOA_NAME]
+        FXMenuCommand.new(menupane, col).connect(SEL_COMMAND) do
+          text = textfield.text
+          if textfield.hasSelection?
+            text.bytesplice(textfield.selEndPos, 0, "{#}")
+            text.bytesplice(textfield.selStartPos, 0, "{##{col}}")
+          else
+            text.bytesplice(textfield.cursorPos, 0, "{##{col}}")
+          end
+          textfield.setText(text, true)
+        end
+      end
+      menupane.create
+      menupane.resize(menupane.getDefaultWidth, menupane.getDefaultHeight)
+      menubutton.handle(menubutton, Fox.FXSEL(Fox::SEL_COMMAND, Fox::FXMenuButton::ID_POST), nil)
     end
 
     def button_sample_data
@@ -528,7 +551,6 @@ module Mcc2
           @lf.textfield_rotation.text = obj[GOA_ROTATION]
           @lf.spinner_seiten_nr.value = obj[GOA_PAGE_NR].to_i + 1
           @lf.spinner_layer.value = obj[GOA_LAYER].to_i
-          @lf.checkbutton_printlist.state = !(obj[GOA_PRINTLIST] == "false" || obj[GOA_PRINTLIST] == "0")
         end
 
         # Typ-spezifische Attribute auslesen
@@ -562,13 +584,18 @@ module Mcc2
 
         # Attribute, die nur Texte haben
         if obj[GOA_TYP] == TEXTOBJECT
+          @lf.radiomutex_justify.shown = true
           @lf.checkbutton_justify.shown = true
+          @lf.textfield_line_spacing.shown = true
           @lf.checkbutton_justify.setCheck(obj[GOA_JUSTIFICATION_BLOCK] == "true")
 
           data_block_shown
         end
 
         if obj[GOA_TYP] == TEXTSTYLE
+          @lf.radiomutex_justify.shown = false
+          @lf.checkbutton_justify.shown = false
+          @lf.textfield_line_spacing.shown = false
           @lf.textfield_text_color.text = obj[GOA_FONT_COLOR]
           @lf.tabitem_box.recalc
           no_data_shown
@@ -576,7 +603,9 @@ module Mcc2
 
         # Attribute, die nur Barcodes haben
         if obj[GOA_TYP] == BARCODEOBJECT
+          @lf.radiomutex_justify.shown = true
           @lf.checkbutton_justify.shown = false
+          @lf.textfield_line_spacing.shown = false
           @lf.tabitem_barcode.shown = true
           [1, 2, 3].each do |optx|
             @lf.send("spinner_barcode_option_#{optx}").value = obj[Mcc2.const_get("GOA_BARCODE_OPTION_#{optx}")].to_i

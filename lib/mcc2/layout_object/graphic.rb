@@ -20,7 +20,6 @@ module Mcc2
         add_attr(@go_attributes, GOA_ROTATION, Integer, 0)
         add_attr(@go_attributes, GOA_PAGE_NR, Integer, 0)
         add_attr(@go_attributes, GOA_LAYER, Integer, 0)
-        add_attr(@go_attributes, GOA_PRINTLIST, String, "false")
       end
 
       def add_attr(dest, attr_name, attr_typ, attr_default_value)
