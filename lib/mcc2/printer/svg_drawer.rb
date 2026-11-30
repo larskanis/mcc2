@@ -250,7 +250,7 @@ module Mcc2
               opos = rec.inverse
 
               # die Objekt-spezifischen Attribute ermitteln
-              go_width, go_height = if typ == TEXTOBJECT
+              go_dx, go_dy, go_width, go_height = if typ == TEXTOBJECT
                 draw_textobject(drawing, opos, go, go_width, go_height, data.empty? ? data_nosub : data)
               elsif typ == PICTUREOBJECT
                 draw_pictureobject(drawing, opos, go, go_width, go_height, data)
@@ -264,6 +264,8 @@ module Mcc2
               end
 
               if go_width && go_height
+                opos = opos.translate(mm(go_dx), mm(go_dy))
+                rec = rec.translate(mm(go_dx), mm(go_dy))
                 rec2 = rec.translate(mm(go_width), 0)
                 rec3 = rec.translate(mm(go_width), mm(go_height))
                 rec4 = rec.translate(0, mm(go_height))
@@ -272,13 +274,7 @@ module Mcc2
 
                 # Draw a red bounding box around the object in preview
                 if preview && selected_object_ids.include?(id)
-                  # drawing.fill("none")
-                  # drawing.stroke("red")
-                  # drawing.stroke_width(1)
-                  # cpos = opos.translate(mm(go_width), mm(go_height))
-                  # drawing.rectangle(opos.x, opos.y, cpos.x, cpos.y)
                   drawing.rect(x: opos.x, y: opos.y, width: [mm(go_width), 0.5].max, height: [mm(go_height), 0.5].max, fill: "none", stroke: "red", "stroke-width": 1)
-                  # body.rect(mm(go_width), mm(go_height)).styles(fill: "none", stroke: "red")
                 end
               end
             end
@@ -461,9 +457,9 @@ module Mcc2
           end
         end
 
-        return go_width || new_width, go_height || new_height
+        return jtx, 0, go_width || new_width, go_height || new_height
       end
-      return 1, 1
+      return 0, 0, 1, 1
     end
 
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)
@@ -519,7 +515,7 @@ module Mcc2
         raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "Das Bild '%{path}' konnte nicht gefunden werden.", path: )
       end
 
-      return go_width, go_height
+      return 0, 0, go_width, go_height
     end
 
     BARCODE_ALIAS = {
@@ -630,7 +626,7 @@ module Mcc2
           end
         end
       end
-      return go_width, go_height
+      return 0, 0, go_width, go_height
     end
 
     def barcode_mm_to_px(l, barcode_dpi)
@@ -654,7 +650,7 @@ module Mcc2
         x: tra.x, y: tra.y, width: mm(go_width).round, height: mm(go_height).round,
         rx: mm(corner_radius), ry: mm(corner_radius))
 
-      return go_width, go_height
+      return 0, 0, go_width, go_height
     end
 
     def draw_embedobject(drawing, tra, go, go_width, go_height, data, row_number, barcode_dpi)
@@ -693,7 +689,7 @@ module Mcc2
       else
         raise Printer::Base::ResourceNotFoundError, I18n.t(:embedded_object_not_found, default: "Das Layout '%{path}' konnte nicht gefunden werden.", path: )
       end
-      return go_width, go_height
+      return 0, 0, go_width, go_height
     end
 
     def get_font_info(font, obj)
