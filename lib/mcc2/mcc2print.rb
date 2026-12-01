@@ -25,6 +25,7 @@ module Mcc2
       rows.each do |row|
         printer.print_card(lf, row)
       end
+      printer.close
     end
 
     def add_xpath_value(param)
