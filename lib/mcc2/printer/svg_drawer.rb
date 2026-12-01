@@ -240,7 +240,7 @@ module Mcc2
             typ = go[GOA_TYP]
 
             if go[GOA_DATA]
-              data = DataMan.replace_variables(go[GOA_DATA_FROM_SAMPLE] == S_TRUE || !row ? go[GOA_SAMPLE_DATA] : go[GOA_DATA], row)
+              data = DataMan.replace_variables(go[GOA_DATA_FROM_SAMPLE] == S_TRUE || !row || (row.keys - DataMan.meta_headers).empty? ? go[GOA_SAMPLE_DATA] : go[GOA_DATA], row)
             end
 
             rec = tra.translate(mm(x).round, mm(y).round).rotate(rotation)
