@@ -245,4 +245,23 @@ module Mcc2
   LAYOUT_DEFAULT_Y_OFFSET = 0.0
 
   CHIPPARAM_FIELD_COUNT = 23
+
+  # compatibility with ruby < 3.4:
+  module CompatMatchDataByteOffsets
+    refine MatchData do
+      unless method_defined?(:bytebegin)
+        def bytebegin(n = 0)
+          offset = self.begin(n)
+          offset && string[0, offset].bytesize
+        end
+      end
+
+      unless method_defined?(:byteend)
+        def byteend(n = 0)
+          offset = self.end(n)
+          offset && string[0, offset].bytesize
+        end
+      end
+    end
+  end
 end

@@ -2,6 +2,8 @@ require "i18n"
 require "ttfunk"
 require "pango"
 
+using Mcc2::CompatMatchDataByteOffsets
+
 module Mcc2
   module Printer
   module SvgDrawer
