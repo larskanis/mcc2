@@ -55,24 +55,27 @@ module Mcc2
       VALID_DATASOURCES.include?(datasource)
     end
 
-    # ersetzt die Felder in data, welche dem Muster {feldname[pos,anz]} entsprechen, durch ihren Inhalt
-    # === Paramter
-    # +data+::   die im Layut definierten Daten für dieses Objekt
-    # +row+::    ein Datensatz im FasteCSV-Format
+    # replace variable reference of kind of "{varname[1,10]}" with the row data
+    #
+    # +data+::   content of GOA_DATA or GOA_SAMPLE_DATA or other field
+    # +row+::    a record as Hash object
     def self.replace_variables(data, row)
-      return data unless row # die unveränderten Daten zurückgeben, wenn kein Datensatz übergeben wurde
-      pattern = /\{ *([-\._\w]*)\[ *(\d{1,5}) *, *(\d{1,5}) *\] *\}/
-          data.gsub(pattern) {
-            feld = $1
-          von = $2.to_i
-          anz = $3.to_i
-          vardata = row[feld].to_s[von, anz].strip
-          if row.to_hash.has_key?(feld)
-          vardata
-          else
-          $& # die unveränderten Daten zurückgeben, wenn kein passendes Feld im Datensatz gefunden wurde
-          end
-          }
+      data.gsub(/\{ *([-\._\w]*)\[ *(\d{1,5}) *, *(\d{1,5}) *\] *(?:\|(.*))?}/) do
+        field = $1
+        from = $2.to_i
+        len = $3.to_i
+        default = $4
+        match = $&
+
+        if row && row.to_hash.has_key?(field)
+          row[field].to_s[from, len]
+        elsif !row && default
+          default
+        else
+          # return the unmodified matched string, if there's no row or no such data field in row
+          match
+        end
+      end
     end
 
     def self.meta_headers

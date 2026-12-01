@@ -235,13 +235,8 @@ module Mcc2
             rotation = go[GOA_ROTATION].to_f
             typ = go[GOA_TYP]
 
-            if !go[GOA_DATA]
-              data = nil
-            elsif row && (row.keys - DataMan.meta_headers).any?
-              data = DataMan.replace_variables(go[GOA_DATA_FROM_SAMPLE] == S_TRUE ? go[GOA_SAMPLE_DATA] : go[GOA_DATA], row)
-            elsif go[GOA_DATA]
-              data_nosub = go[GOA_DATA].to_s
-              data = go[GOA_SAMPLE_DATA].to_s
+            if go[GOA_DATA]
+              data = DataMan.replace_variables(go[GOA_DATA_FROM_SAMPLE] == S_TRUE || !row ? go[GOA_SAMPLE_DATA] : go[GOA_DATA], row)
             end
 
             rec = tra.translate(mm(x).round, mm(y).round).rotate(rotation)
@@ -251,7 +246,7 @@ module Mcc2
 
               # die Objekt-spezifischen Attribute ermitteln
               go_dx, go_dy, go_width, go_height = if typ == TEXTOBJECT
-                draw_textobject(drawing, opos, go, go_width, go_height, data.empty? ? data_nosub : data)
+                draw_textobject(drawing, opos, go, go_width, go_height, data)
               elsif typ == PICTUREOBJECT
                 draw_pictureobject(drawing, opos, go, go_width, go_height, data)
               elsif typ == BARCODEOBJECT

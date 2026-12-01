@@ -354,10 +354,16 @@ PRINT 1
 
       # Older files don't have the GOA_DATA_FROM_SAMPLE attribute
       if filever < 5
-        # Set the GOA_DATA_FROM_SAMPLE attribute when it should be used
         sorted_id_list.each do |id|
           go = find_graphic_object_by_id(id)
+          # Set the GOA_DATA_FROM_SAMPLE attribute when it should be used
           set_object_by_ids([id], GOA_DATA_FROM_SAMPLE, go[GOA_DATA] == go[GOA_SAMPLE_DATA] ? S_TRUE : S_FALSE)
+
+          # Migrate text objects with empty sample data to use new GOA_DATA_FROM_SAMPLE attribute
+          if go[GOA_TYP] == TEXTOBJECT && go[GOA_SAMPLE_DATA].empty?
+            set_object_by_ids([id], GOA_SAMPLE_DATA, go[GOA_DATA])
+            set_object_by_ids([id], GOA_DATA_FROM_SAMPLE, S_TRUE)
+          end
         end
       end
     end
