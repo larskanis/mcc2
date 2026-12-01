@@ -132,6 +132,7 @@ en:
     checkbutton_contact_tipText: Activate this check box if a contact chip is to be personalized on the card.
     checkbutton_contactless_text: ''
     checkbutton_contactless_tipText: 'Activate this box if a contactless chip is to be personalized for the card. '
+    checkbutton_data_from_sample_text: Use sample data for printing
     checkbutton_duplex_text: ''
     checkbutton_duplex_tipText: Activate this box if the card is to be personalized in duplex.
     checkbutton_flip_back_text: mirror X

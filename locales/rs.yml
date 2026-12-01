@@ -132,6 +132,7 @@ rs:
     checkbutton_contact_tipText: Активирајте ово поље за потврду ако на картици треба персонализовати контактни чип.
     checkbutton_contactless_text: ''
     checkbutton_contactless_tipText: 'Активирајте ово поље ако се бесконтактни чип персонализује за картицу. '
+    checkbutton_data_from_sample_text: Користите пробне податке за штампање
     checkbutton_duplex_text: ''
     checkbutton_duplex_tipText: Активирајте ово поље ако се картица персонализује обострано.
     checkbutton_flip_back_text: огледало X
