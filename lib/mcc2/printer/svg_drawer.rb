@@ -477,6 +477,7 @@ module Mcc2
           # use view DPI for vector-graphics (PDF)
           img.density = self_dpi
         }[image_page]
+        raise "image page #{image_page + 1} not found in file #{path.inspect}" unless go_image
 
         # workaround: ImageMagick uses wrong colors when inserting into RVG
         if defined?(Magick::ColorSeparationMatteType)

@@ -640,6 +640,9 @@ module Mcc2
         # Attribute, die nur Bilder haben
         if obj[GOA_TYP] == PICTUREOBJECT
           data_shown
+          @lf.spinner_image_page.enable
+        else
+          @lf.spinner_image_page.disable
         end
 
         if obj[GOA_TYP] == BOXOBJECT
