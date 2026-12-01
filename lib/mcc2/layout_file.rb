@@ -356,6 +356,8 @@ PRINT 1
       if filever < 5
         sorted_id_list.each do |id|
           go = find_graphic_object_by_id(id)
+          next unless go.go_attributes.has_key?(GOA_DATA_FROM_SAMPLE)
+
           # Set the GOA_DATA_FROM_SAMPLE attribute when it should be used
           set_object_by_ids([id], GOA_DATA_FROM_SAMPLE, go[GOA_DATA] == go[GOA_SAMPLE_DATA] ? S_TRUE : S_FALSE)
 
