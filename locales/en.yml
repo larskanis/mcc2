@@ -260,7 +260,9 @@ en:
       Placeholders from a data source are formed according to the syntax
       {fieldname[start,length]}.
     textfield_fontsize_tipText: Here the font size is set in points. It is also possible to specify real numbers (using a period as the decimal separator).
-    textfield_height_tipText: This value is the height of the object. Currently, it only has an effect on images.
+    textfield_height_tipText: |-
+      This value indicates the height of the object in mm.
+      The value can be set from a data source using, for example: {posx[0,9]|10}
     textfield_line_spacing_tipText: |
       This is where the line spacing is set.
       You can also enter real numbers (using a decimal point).
@@ -275,11 +277,19 @@ en:
       Placeholders from a data source are formed according to the syntax
       {fieldname[start,length]}.
     textfield_text_color_tipText: Here, the font color can be entered as a hexadecimal value. To select a color, use the button on the right.
-    textfield_width_tipText: This value specifies the width of the object. For text fields, this value currently only has an effect if the alignment is set to center or right.
+    textfield_width_tipText: |-
+      The maximum width of the object.
+      For text, this can be left blank if automatic line wrapping is not desired.
+      The value can be set from a data source, for example: {objw[0,9]|30}
     textfield_x_offset_tipText: This value shifts the entire print image along the X-axis.
-    textfield_x_tipText: This value indicates the distance of the object from the left side of the map.
+    textfield_x_tipText: |-
+      This value indicates the object's distance from the left side of the card, in mm.
+      The value can be set from a data source using, for example: {posx[0,9]|10}
     textfield_y_offset_tipText: This value shifts the entire print image along the Y-axis.
-    textfield_y_tipText: This value specifies the distance of the object from the top edge of the map. For text fields, this value refers to the bottom edge of the text.
+    textfield_y_tipText: |-
+      This value indicates the distance of the object from the top edge of the map, measured in mm.
+      For text fields, this value is measured from the top edge of the text.
+      The value can be set from a data source, for example: {posy[0,9]|5}
   dialogbox_printerview:
     button_cab_cancel_jobs_text: Reset printer
     button_cab_extended_info_text: Extended Status Query

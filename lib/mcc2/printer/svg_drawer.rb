@@ -228,11 +228,13 @@ module Mcc2
           if go[GOA_PAGE_NR].to_i == page_nr && (layers == :all || layers.include?(go[GOA_LAYER].to_i))
 
             # die allgemeinen Attribute ermitteln
-            x = go[GOA_X].to_f
-            y = go[GOA_Y].to_f
-            go_width = go[GOA_WIDTH].to_f unless go[GOA_WIDTH].to_s.empty?
-            go_height = go[GOA_HEIGHT].to_f unless go[GOA_HEIGHT].to_s.empty?
-            rotation = go[GOA_ROTATION].to_f
+            x = DataMan.replace_variables(go[GOA_X], row).to_f
+            y = DataMan.replace_variables(go[GOA_Y], row).to_f
+            gos_width = DataMan.replace_variables(go[GOA_WIDTH].to_s, row)
+            go_width = gos_width.to_f unless gos_width.to_s.empty?
+            gos_height = DataMan.replace_variables(go[GOA_HEIGHT].to_s, row)
+            go_height = gos_height.to_f unless gos_height.empty?
+            rotation = DataMan.replace_variables(go[GOA_ROTATION], row).to_f
             typ = go[GOA_TYP]
 
             if go[GOA_DATA]

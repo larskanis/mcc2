@@ -218,7 +218,7 @@ class Dialogbox_layoutview
               w_tabbook_objectattributes.y = 2
               w_tabbook_objectattributes.width = 476
               w_tabbook_objectattributes.height = 482
-              w_tabbook_objectattributes.current = 3
+              w_tabbook_objectattributes.current = 4
               w_tabbook_objectattributes.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               FX::TabItem.new(@tabbook_objectattributes) { |w_tabitem_allgemein|
                 @tabitem_allgemein = w_tabitem_allgemein
@@ -764,8 +764,8 @@ class Dialogbox_layoutview
                 @tabitem_object = w_tabitem_object
                 w_tabitem_object.wdg_name = "tabitem_object"
                 w_tabitem_object.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                w_tabitem_object.x = 184
-                w_tabitem_object.y = 4
+                w_tabitem_object.x = 186
+                w_tabitem_object.y = 6
                 w_tabitem_object.width = 43
                 w_tabitem_object.height = 24
                 w_tabitem_object.text = I18n.t("tabitem_object_text", scope: "dialogbox_layoutview", default: "Objekt")
@@ -776,6 +776,7 @@ class Dialogbox_layoutview
                 @verticalframe_object = w_verticalframe_object
                 w_verticalframe_object.wdg_name = "verticalframe_object"
                 w_verticalframe_object.frameStyle = 16384
+                w_verticalframe_object.shown = false
                 w_verticalframe_object.x = 4
                 w_verticalframe_object.y = 26
                 w_verticalframe_object.width = 468
@@ -1056,8 +1057,8 @@ class Dialogbox_layoutview
                 @tabitem_posit = w_tabitem_posit
                 w_tabitem_posit.wdg_name = "tabitem_posit"
                 w_tabitem_posit.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
-                w_tabitem_posit.x = 226
-                w_tabitem_posit.y = 6
+                w_tabitem_posit.x = 227
+                w_tabitem_posit.y = 4
                 w_tabitem_posit.width = 51
                 w_tabitem_posit.height = 24
                 w_tabitem_posit.text = I18n.t("tabitem_posit_text", scope: "dialogbox_layoutview", default: "Position")
@@ -1068,7 +1069,6 @@ class Dialogbox_layoutview
                 @verticalframe_posit = w_verticalframe_posit
                 w_verticalframe_posit.wdg_name = "verticalframe_posit"
                 w_verticalframe_posit.frameStyle = 16384
-                w_verticalframe_posit.shown = false
                 w_verticalframe_posit.x = 4
                 w_verticalframe_posit.y = 26
                 w_verticalframe_posit.width = 468
@@ -1100,28 +1100,26 @@ class Dialogbox_layoutview
                     @textfield_x = w_textfield_x
                     w_textfield_x.wdg_name = "textfield_x"
                     w_textfield_x.layoutHints = 1025
-                    w_textfield_x.textFieldTextStyle = 2097152
                     w_textfield_x.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_textfield_x.x = 75
                     w_textfield_x.y = 4
                     w_textfield_x.width = 66
                     w_textfield_x.height = 22
                     w_textfield_x.numColumns = 10
-                    w_textfield_x.tipText = I18n.t("textfield_x_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert bezeichnet den Abstand des Objekts von der linken Kartenseite.")
+                    w_textfield_x.tipText = I18n.t("textfield_x_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert bezeichnet den Abstand des Objekts von der linken Kartenseite in mm.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {posx[0,9]|10}\n")
                     w_textfield_x.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix2) { |w_textfield_y|
                     @textfield_y = w_textfield_y
                     w_textfield_y.wdg_name = "textfield_y"
                     w_textfield_y.layoutHints = 1025
-                    w_textfield_y.textFieldTextStyle = 2097152
                     w_textfield_y.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_textfield_y.x = 145
                     w_textfield_y.y = 4
                     w_textfield_y.width = 66
                     w_textfield_y.height = 22
                     w_textfield_y.numColumns = 10
-                    w_textfield_y.tipText = I18n.t("textfield_y_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert bezeichnet den Abstand des Objekts von der Oberkannte der Karte. Bei Textfeldern ist dieser Wert bezogen auf die Unterkante des Textes.")
+                    w_textfield_y.tipText = I18n.t("textfield_y_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert bezeichnet den Abstand des Objekts von der Oberkannte der Karte in mm.\nBei Textfeldern ist dieser Wert bezogen auf die Oberkante des Textes.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {posy[0,9]|5}\n")
                     w_textfield_y.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_posit_mm|
@@ -1151,28 +1149,26 @@ class Dialogbox_layoutview
                     @textfield_width = w_textfield_width
                     w_textfield_width.wdg_name = "textfield_width"
                     w_textfield_width.layoutHints = 1025
-                    w_textfield_width.textFieldTextStyle = 2097152
                     w_textfield_width.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_textfield_width.x = 75
                     w_textfield_width.y = 30
                     w_textfield_width.width = 66
                     w_textfield_width.height = 22
                     w_textfield_width.numColumns = 10
-                    w_textfield_width.tipText = I18n.t("textfield_width_tipText", scope: "dialogbox_layoutview", default: "Die Breite des Objektes.\nKann bei Text leer gelassen werden, wenn kein automatischer Umbruch gewünscht ist.\n")
+                    w_textfield_width.tipText = I18n.t("textfield_width_tipText", scope: "dialogbox_layoutview", default: "Die maximale Breite des Objektes.\nKann bei Text leer gelassen werden, wenn kein automatischer Umbruch gewünscht ist.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {objw[0,9]|30}\n\n")
                     w_textfield_width.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix2) { |w_textfield_height|
                     @textfield_height = w_textfield_height
                     w_textfield_height.wdg_name = "textfield_height"
                     w_textfield_height.layoutHints = 1025
-                    w_textfield_height.textFieldTextStyle = 2097152
                     w_textfield_height.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_textfield_height.x = 145
                     w_textfield_height.y = 30
                     w_textfield_height.width = 66
                     w_textfield_height.height = 22
                     w_textfield_height.numColumns = 10
-                    w_textfield_height.tipText = I18n.t("textfield_height_tipText", scope: "dialogbox_layoutview", default: "Höhe des Objekts.\nKann bei Text leer gelassen werden, damit der Text nach unten nicht begrenz wird.")
+                    w_textfield_height.tipText = I18n.t("textfield_height_tipText", scope: "dialogbox_layoutview", default: "Maximale Höhe des Objekts.\nKann bei Text leer gelassen werden, damit der Text nach unten nicht begrenz wird.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {objh[0,9]|20}\n")
                     w_textfield_height.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_size_empty|
@@ -1196,12 +1192,12 @@ class Dialogbox_layoutview
                     w_label_rotation.width = 51
                     w_label_rotation.height = 20
                     w_label_rotation.text = I18n.t("label_rotation_text", scope: "dialogbox_layoutview", default: "Drehung")
+                    w_label_rotation.tipText = I18n.t("label_rotation_tipText", scope: "dialogbox_layoutview", default: "Drehung des Objekts in Grad (0 ... 360)\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {angle[0,9]|90}\n")
                     w_label_rotation.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix2) { |w_textfield_rotation|
                     @textfield_rotation = w_textfield_rotation
                     w_textfield_rotation.wdg_name = "textfield_rotation"
-                    w_textfield_rotation.textFieldTextStyle = 2097152
                     w_textfield_rotation.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_textfield_rotation.x = 75
                     w_textfield_rotation.y = 56
