@@ -4,6 +4,7 @@ require "mcc2/printerview_dlg"
 module Mcc2
   class Printerview < Dialogbox_printerview
     include Fox
+    include FxHelpers
 
     PrinterDescription = Struct.new :human_name, :class_name, :tab_idx
     PrinterDescriptions = [
@@ -34,10 +35,14 @@ module Mcc2
       # Button für das Auswählen einer Datenquelle an Textfeld knüpfen
       @layout.connect_filebutton_to_textfield(@button_file_save_as, @textfield_file_save_as,
         filepatterns: ["JPEG 24 Bit (*.jpeg)", "Portable Netork Graphics 24 Bit (*.png)", "TIFF (*.tiff)"])
-
       @spinner_file_dpi.connect(SEL_COMMAND) {
         changed_attributes if @layout_file.set_attr_value(S_FILEPRINTER_DPI, @spinner_file_dpi.value.to_s)
       }
+      @textfield_file_page_label.connect(SEL_COMMAND) {
+        changed_attributes if @layout_file.set_attr_value(S_FILEPRINTER_PAGE_LABEL, @textfield_file_page_label.text)
+      }
+      @menubutton_file_page_label.connect(SEL_LEFTBUTTONPRESS) { variable_insertion_button_clicked(@menubutton_file_page_label, @textfield_file_page_label) }
+
       @combobox_linux_printer.connect(SEL_COMMAND) do
         prname = @combobox_linux_printer.getItemData(@combobox_linux_printer.currentItem)
         linux_cups_printer_changed(prname)
@@ -554,6 +559,7 @@ module Mcc2
 
       @textfield_file_save_as.text = @layout_file.get_attr_value(S_FILEPRINTER_SAVE_AS)
       @spinner_file_dpi.value = @layout_file.get_attr_value(S_FILEPRINTER_DPI).to_i
+      @textfield_file_page_label.text = @layout_file.get_attr_value(S_FILEPRINTER_PAGE_LABEL)
 
       @textfield_cab_host.text = @layout_file.get_attr_value(S_CABPRINTER_HOST)
       @spinner_cab_port.value = @layout_file.get_attr_value(S_CABPRINTER_PORT).to_i

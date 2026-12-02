@@ -60,6 +60,8 @@ module Mcc2
         documentName = @layout_file.get_attr_value(S_FILEPRINTER_SAVE_AS).gsub("%i", @image_idx.to_s).gsub("%p", page_nr.to_s).gsub("%d", row_idx.to_s)
         documentName = @layout_file.expand_path(documentName)
         fileext = File.extname(documentName).downcase
+        page_label_var = @layout_file.get_attr_value(S_FILEPRINTER_PAGE_LABEL)
+        page_label = DataMan.replace_variables(page_label_var, row)
 
         change_context = @last_documentName != documentName
         if @context
@@ -116,6 +118,9 @@ module Mcc2
         if @context.target.is_a?(Cairo::PDFSurface)
           # TODO where comes the factor 0.8 from?
           svg_attrs = {width: "#{page_width*0.8}mm", height: "#{page_height*0.8}mm"}
+          # Add the page label with a postfix " " to bypass cairos numerification in split_label():
+          # https://gitlab.freedesktop.org/cairo/cairo/-/blob/master/src/cairo-pdf-interchange.c?ref_type=heads#L1426
+          @context.target.set_page_label(page_label+" ") unless page_label.empty?
         end
         svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}", **(svg_attrs || {})) do |svg|
           tra = Transformation.new

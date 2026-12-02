@@ -3,6 +3,7 @@ module Mcc2
   autoload :Dataview, "mcc2/dataview"
   autoload :FXSelectionDialog, "mcc2/fxselection_dialog"
   autoload :FxColoredItem, "mcc2/fx_colored_item"
+  autoload :FxHelpers, "mcc2/fx_helpers"
   autoload :GeneratePreview, "mcc2/generate_preview"
   autoload :LayoutFile, "mcc2/layout_file"
   autoload :Layout, "mcc2/layout"
@@ -175,6 +176,7 @@ module Mcc2
 
   S_FILEPRINTER_SAVE_AS = "fileprinter_save_as"
   S_FILEPRINTER_DPI = "fileprinter_dpi"
+  S_FILEPRINTER_PAGE_LABEL = "fileprinter_page_label"
 
   S_LINUX_CUPS_PRINTER = "linux_cups_printer"
   S_LINUX_CUPS_DPI = "linux_cups_dpi"

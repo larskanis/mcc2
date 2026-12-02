@@ -58,6 +58,7 @@ module Mcc2
       add_attr(S_PRINTERTYPE, String, "FilePrinter")
       add_attr(S_FILEPRINTER_SAVE_AS, String, "./mcc2_%d_%p.jpeg")
       add_attr(S_FILEPRINTER_DPI, Integer, 300)
+      add_attr(S_FILEPRINTER_PAGE_LABEL, String, "")
       add_attr(S_LINUX_CUPS_PRINTER, String, "")
       add_attr(S_LINUX_CUPS_OPTIONS, String, '{"print-scaling":"none"}')
       add_attr(S_LINUX_CUPS_DPI, Integer, 200)

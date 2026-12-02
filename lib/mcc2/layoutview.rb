@@ -3,6 +3,7 @@ module Mcc2
 
   class Layoutview
     include Fox
+    include FxHelpers
 
     JobSetupObjID = -1
     DRAG_TYPE_NAME = "application/x-mcc2+xml"
@@ -120,8 +121,8 @@ module Mcc2
       @lf.checkbutton_flop_back.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_BACK_FLOP) }
 
       # der Button auf den Objektattributen, mit dem die Daten erweitert bearbeitet werden können (Variablen aus der Datenquelle verwenden usw.)
-      @lf.menubutton_enhanced_data_edit.connect(SEL_LEFTBUTTONPRESS) { enhanced_data_edit(@lf.menubutton_enhanced_data_edit, @lf.textfield_data_non_text) }
-      @lf.menubutton_enhanced_data_text_edit.connect(SEL_LEFTBUTTONPRESS) { enhanced_data_edit(@lf.menubutton_enhanced_data_text_edit, @lf.textfield_data) }
+      @lf.menubutton_enhanced_data_edit.connect(SEL_LEFTBUTTONPRESS) { variable_insertion_button_clicked(@lf.menubutton_enhanced_data_edit, @lf.textfield_data_non_text) }
+      @lf.menubutton_enhanced_data_text_edit.connect(SEL_LEFTBUTTONPRESS) { variable_insertion_button_clicked(@lf.menubutton_enhanced_data_text_edit, @lf.textfield_data) }
       @lf.menubutton_insert_style_into_data.connect(SEL_LEFTBUTTONPRESS) { data_edit_text_style(@lf.menubutton_insert_style_into_data, @lf.textfield_data) }
       @lf.menubutton_insert_style_into_sample_data.connect(SEL_LEFTBUTTONPRESS) { data_edit_text_style(@lf.menubutton_insert_style_into_sample_data, @lf.textfield_sample_data) }
 
@@ -306,26 +307,6 @@ module Mcc2
       @lf.textfield_spur3.text = mag_attrs[S_MSSPUR3]
 
       draw_preview(true)
-    end
-
-    def enhanced_data_edit(menubutton, textfield)
-      if (dm = @layout.dataman)
-        menupane = menubutton.menu
-        menupane.each_child { |ch| menupane.removeChild(ch) }
-        [dm.data_headers, dm.meta_headers].each_with_index do |headers, idx|
-          FXMenuSeparator.new(menupane) if idx > 0
-          headers.each do |col|
-            FXMenuCommand.new(menupane, col).connect(SEL_COMMAND) do
-              text = textfield.text
-              text.bytesplice(textfield.cursorPos, 0, "{#{col}[0,999]}")
-              textfield.setText(text, true)
-            end
-          end
-        end
-        menupane.create
-        menupane.resize(menupane.getDefaultWidth, menupane.getDefaultHeight)
-        menubutton.handle(menubutton, Fox.FXSEL(Fox::SEL_COMMAND, Fox::FXMenuButton::ID_POST), nil)
-      end
     end
 
     def data_edit_text_style(menubutton, textfield)
