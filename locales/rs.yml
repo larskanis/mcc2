@@ -188,6 +188,9 @@ rs:
     label_rotation_degree_text: "° "
     label_rotation_empty_text: ''
     label_rotation_text: Ротација
+    label_rotation_tipText: |
+      Ротација објекта у степенима (0 ... 360)
+      Вредност се може подесити из извора података, на пример: {angle[0,9]|90}
     label_sample_data_text: Узорци података
     label_seiten_nr_text: Страница
     label_size_empty_text: мм
@@ -332,6 +335,7 @@ rs:
     label_epl_device_text: Датотека уређаја
     label_epl_page_commands_text: Број команда за штампање по излазној страници
     label_epl_resolution_text: Резолуција
+    label_file_page_label_text: Назив странице
     label_fileprinter_dpi_text: дпи
     label_fileprinter_resolution_text: Резолуција
     label_fileprinter_save_as_text: Сачувај као
@@ -347,6 +351,8 @@ rs:
     label_zebra_command_text: Команда
     label_zebra_commands_text: Команde за штампач
     label_zebra_printer_text: Штампач
+    menubutton_file_page_label_text: ""
+    menubutton_file_page_label_tipText: Уметни променљиву
     tabitem_cab_printer_text: такси
     tabitem_cx320_text: CX320
     tabitem_epl_text: ЕПЛ
@@ -355,6 +361,9 @@ rs:
     tabitem_linux_cups_text: Линукс-ЦУПС
     tabitem_ttp343_text: ТСЦ ТТП 34X M
     tabitem_zebra_printer_text: Зебра
+    textfield_file_page_label_tipText: |-
+      Назив PDF странице, онако како је приказан у прегледачу PDF-а за одговарајућу страницу.
+      Треба да остане празан или да садржи променљиву из података.
     textfield_file_save_as_tipText: |-
       Место складишта генерисаних датотека
       %d – Број записа
