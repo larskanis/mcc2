@@ -190,13 +190,9 @@ module Mcc2
         end
       end
 
-      attr_reader :font_map
-
       # Attention: This method is called from the render thread.
       # Be careful accessing instance variables!
       def draw_preview_now(row = nil)
-        @font_map = {}
-
         # allgemeine Einstellungen des Image vornehmen
         layout_width_mm = @layout_file.get_attr_value(S_WIDTH).to_f
         layout_height_mm = @layout_file.get_attr_value(S_HEIGHT).to_f
