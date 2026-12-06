@@ -151,7 +151,7 @@ module Mcc2
     SvgDrawer.builtin_font_names
 
     def add_fonts_from_layout(layout_file)
-      @font_map = SvgDrawer.builtin_font_names.dup
+      @font_map ||= SvgDrawer.builtin_font_names.dup
       layout_file.sorted_id_list.each do |id|
         go = layout_file.find_graphic_object_by_id(id)
         font = go[GOA_FONT_TYP]
