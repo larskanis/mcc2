@@ -5,6 +5,7 @@ require "rubygems"
 require "fox16"
 require "fox16/colors"
 require "fox16/responder"
+require "fox16/undolist"
 require "libguib16"
 require "optparse"
 require "i18n"
@@ -70,6 +71,13 @@ module Mcc2
       connect_with_accel(@mcmd_cut) { clipboard_action(:cut) }
       connect_with_accel(@mcmd_copy) { clipboard_action(:copy) }
       connect_with_accel(@mcmd_paste) { clipboard_action(:paste) }
+
+      # connect_with_accel(@mcmd_undo) { layout_undo }
+      # connect_with_accel(@mcmd_redo) { layout_redo }
+      @mcmd_undo.target = @mdiclient
+      @mcmd_undo.selector = FXUndoList::ID_UNDO
+      @mcmd_redo.target = @mdiclient
+      @mcmd_redo.selector = FXUndoList::ID_REDO
 
       connect_with_accel(@mcmd_text) { new_object(TEXTOBJECT) }
       connect_with_accel(@mcmd_barcode) { new_object(BARCODEOBJECT) }

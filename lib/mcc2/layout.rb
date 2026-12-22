@@ -28,6 +28,19 @@ module Mcc2
       # avoid warnings to uninit values
       @preview = nil
 
+      @undo_list = FXUndoList.new
+      # forward events from MDIClient to @undolist
+      [SEL_COMMAND, SEL_UPDATE].each do |msg_type|
+        @parent.connect(msg_type) do |sender, sel, ptr|
+          case FXSELID(sel)
+          when FXUndoList::ID_UNDO, FXUndoList::ID_REDO
+            @undo_list.handle(sender, sel, ptr)
+          else
+            0 # return 0 so unhandled messages continue routing normally
+          end
+        end
+      end
+
       close_dataman
 
       FXSplitter.new(parent) do |splitter1|
@@ -203,7 +216,9 @@ module Mcc2
     end
 
     def add_object(typ)
-      @layoutview.manage_objects(ADD, typ)
+      commit_change("Add #{typ}") do
+        @layoutview.manage_objects(ADD, typ)
+      end
     end
 
     def move_selected(x, y, modifier)
@@ -292,6 +307,27 @@ module Mcc2
          }
         combobox.setCurrentItem(idx, notify)
       end
+    end
+
+    def commit_change(label)
+      old_xml = @layout_file.to_state
+      yield
+      new_xml = @layout_file.to_state
+      return if new_xml == old_xml
+
+      cmd = LayoutChange.new(self, old_xml, new_xml, label: label)
+      @undo_list.add(cmd)
+      @undo_list.trimSize(5 * 1024 * 1024)
+    end
+
+    def current_xml_state
+      @layout_file.to_state
+    end
+
+    def apply_xml_state(xml_string)
+      @layout_file.apply_state(xml_string)
+      @layoutview.selected_object_ids = []
+      draw_preview(true)
     end
   end
 end

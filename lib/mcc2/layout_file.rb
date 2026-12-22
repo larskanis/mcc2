@@ -163,6 +163,17 @@ PRINT 1
       changed!
     end
 
+    # For storing in undo list
+    def to_state
+      @xml_doc.to_xml(indent: 2)
+    end
+
+    # For restore from undo list
+    def apply_state(xml_string)
+      @xml_doc = Nokogiri::XML(xml_string)
+      changed!
+    end
+
     # lädt das XML-File und initialisiert die entsprechenden Variablen und Objekte
     # ==== Parameter
     # +filename+:: der NAme des XML-Files in welchem die Layout-Spezifikation gespeichert werden soll
@@ -171,7 +182,11 @@ PRINT 1
 
       @filename = filename
       @changed = false
-      @xml_doc = File.open(filename) { |fd| Nokogiri::XML(fd) }
+      @xml_doc = File.open(filename) do |fd|
+        Nokogiri::XML(fd) do |config|
+          config.noblanks
+        end
+      end
 
       apply_xpath_changes(xpath_changes)
 

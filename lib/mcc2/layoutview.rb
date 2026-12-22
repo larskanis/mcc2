@@ -151,9 +151,9 @@ module Mcc2
 
       # die Checkbuttons für das Löschen und Kopieren von Graphik-Objekten
       @lf.button_copy.enabled = false
-      @lf.button_copy.connect(SEL_COMMAND) { manage_objects(COPY) }
+      @lf.button_copy.connect(SEL_COMMAND) { @layout.commit_change("Copy object") { manage_objects(COPY) } }
       @lf.button_delete.enabled = false
-      @lf.button_delete.connect(SEL_COMMAND) { manage_objects(DELETE) }
+      @lf.button_delete.connect(SEL_COMMAND) { @layout.commit_change("Delete object") { manage_objects(DELETE) } }
       @lf.button_move_up.connect(SEL_COMMAND) {|sender, sel, event| move_selected(0, -1) }
       @lf.button_move_down.connect(SEL_COMMAND) {|sender, sel, event| move_selected(0, 1) }
       @lf.button_move_left.connect(SEL_COMMAND) {|sender, sel, event| move_selected(-1, 0) }

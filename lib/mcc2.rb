@@ -7,6 +7,7 @@ module Mcc2
   autoload :GeneratePreview, "mcc2/generate_preview"
   autoload :LayoutFile, "mcc2/layout_file"
   autoload :Layout, "mcc2/layout"
+  autoload :LayoutChange, "mcc2/layout_change"
   autoload :Layoutview, "mcc2/layoutview"
   autoload :Locales, "mcc2/locales"
   autoload :Mcc2Gui, "mcc2/mcc2gui"
