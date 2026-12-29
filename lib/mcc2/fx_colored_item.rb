@@ -13,11 +13,19 @@ module Mcc2
     SIDE_SPACING = 4              # Left or right spacing between items
     DETAIL_TEXT_SPACING = 2       # Spacing between text and icon in detail icon mode
 
-    def draw(list, dc, x, y, w, h)
+    def draw(list, _dc, x, y, w, h)
       color = on_color_requested&.call(list, self)
 
       # For unknown reason a seperate FXDC is required in order to see any drawings.
-      dc = Fox::FXDCWindow.new list
+      # Use the block form to end the DC immediately, since an open DC locks limited system resources.
+      Fox::FXDCWindow.new(list) do |dc|
+        draw_details(list, dc, color, x, y, h)
+      end
+    end
+
+    private
+
+    def draw_details(list, dc, color, x, y, h)
       dc.font = list.font
 
       header = list.header
@@ -79,8 +87,6 @@ module Mcc2
         end
       end
     end
-
-    private
 
     def text_width_bigger_than?(font, text, max_size)
       # work around of int16 limitation to getTextWidth return value
