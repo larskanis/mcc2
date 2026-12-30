@@ -16,21 +16,29 @@ module Mcc2
     def draw(list, _dc, x, y, w, h)
       color = on_color_requested&.call(list, self)
 
-      # For unknown reason a seperate FXDC is required in order to see any drawings.
+      # A seperate FXDCWindow is required in order to see any drawings, since fxruby passes the given DC as an abstract FXDC.
       # Use the block form to end the DC immediately, since an open DC locks limited system resources.
       Fox::FXDCWindow.new(list) do |dc|
-        draw_details(list, dc, color, x, y, h)
+        draw_details(list, dc, color, x, y, w, h)
       end
     end
 
     private
 
-    def draw_details(list, dc, color, x, y, h)
+    def draw_details(list, dc, color, x, y, w, h)
       dc.font = list.font
 
       header = list.header
       font = list.font
       return if header.numItems == 0
+
+      # The list clears the exposed area only, but the text is drawn unclipped.
+      # So clear the whole item, to not draw the antialiased text on top of the old one.
+      # On X11 the clipping of the list is still active for fillRectangle, but not for drawText,
+      # so that it must be reset before.
+      dc.clearClipRectangle
+      dc.foreground = list.backColor
+      dc.fillRectangle(x, y, [header.totalSize, w - x].max, h)
 
       iw = 0
       if selected?
