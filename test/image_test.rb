@@ -6,6 +6,7 @@ require "cairo"
 require "gdk_pixbuf2"
 require "poppler"
 require "rmagick"
+require "zlib"
 
 class ImageTest < Minitest::Test
   include Mcc2
@@ -166,6 +167,73 @@ class ImageTest < Minitest::Test
     File.write(fname, "%PDF-1.7\nbroken")
     err = assert_raises(Printer::Base::PrintError) { print_image(fname) }
     assert_includes err.message, fname
+  end
+
+  SVG_CONTENT = '<rect width="20" height="20" fill="red"/><rect x="20" width="20" height="20" fill="blue"/>'
+
+  def write_svg(attrs, content = SVG_CONTENT, filename: "image.svg")
+    File.join(@dir, filename).tap do |fname|
+      File.write(fname, %(<?xml version="1.0"?>\n<!-- comment -->\n<svg xmlns="http://www.w3.org/2000/svg" #{attrs}>#{content}</svg>))
+    end
+  end
+
+  def test_svg_sizes
+    ['width="40" height="20"', 'width="40mm" height="20mm" viewBox="0 0 40 20"', 'viewBox="0 0 40 20"',
+     'width="100%" height="100%" viewBox="0 0 40 20"', ""].each do |attrs|
+      assert_image print_image(write_svg(attrs)), 200, 100
+    end
+  end
+
+  def test_svg_with_offset_and_without_size
+    # The extents are 40x20 including the empty space in the upper left corner
+    svg = write_svg("", '<rect x="10" y="10" width="30" height="10" fill="red"/>')
+    out = print_image(svg)
+    assert_pixel [0, 0, 0, 0], out, 45, 75
+    assert_pixel [255, 0, 0, 255], out, 55, 55
+    assert_pixel [255, 0, 0, 255], out, 195, 95
+  end
+
+  def test_svg_with_small_viewbox
+    svg = write_svg('viewBox="0 0 0.4 0.2"', '<rect width="0.2" height="0.2" fill="red"/><rect x="0.2" width="0.2" height="0.2" fill="blue"/>')
+    assert_image print_image(svg), 200, 100
+  end
+
+  def test_svgz
+    fname = File.join(@dir, "image.svgz")
+    Zlib::GzipWriter.open(fname) { |gz| gz.write(File.binread(write_svg('width="40" height="20"'))) }
+    assert_image print_image(fname), 200, 100
+  end
+
+  def test_svg_without_object_size
+    # 96 pixels are 1 inch, which is 254 pixels of the printer
+    out = print_image(write_svg('width="96" height="48" viewBox="0 0 40 20"'), width: 0, height: 0)
+    assert_image out, 254, 127
+  end
+
+  def test_svg_is_sharp
+    mask = '<mask id="m"><rect width="20" height="20" fill="white"/></mask>'
+    svg = write_svg('width="40" height="20"', %(#{mask}<g mask="url(#m)"><rect width="40" height="20" fill="red"/></g>))
+    [write_svg('width="40" height="20"', filename: "plain.svg"), svg].each do |fname|
+      out = print_image(fname, width: 80, height: 40)
+      assert_pixel [255, 0, 0, 255], out, 397, 200
+      assert_pixel (fname == svg ? [0, 0, 0, 0] : BLUE), out, 403, 200
+    end
+  end
+
+  def test_svg_is_vector_in_pdf
+    svg = write_svg('width="40" height="20"')
+    print_images([{image: svg}, {image: svg, y: 20}], filename: "out.pdf")
+    refute_includes File.binread(File.join(@dir, "out.pdf")), "/Subtype /Image"
+  end
+
+  def test_broken_svg
+    fname = File.join(@dir, "broken.svg")
+    ['<svg xmlns="http://www.w3.org/2000/svg" width="40"><rect', '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"/>'].each do |content|
+      File.write(fname, content)
+      err = assert_raises(Printer::Base::PrintError) { print_image(fname) }
+      assert_includes err.message, fname
+    end
+    assert_raises(Printer::Base::PrintError) { print_image(write_svg('width="40" height="20"'), page: 2) }
   end
 
   def write_per_rmagick(filename, &block)

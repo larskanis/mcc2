@@ -11,7 +11,7 @@ module Mcc2
     #
     # This way images are loaded only once for several pages and there's no size limit per librsvg.
     # In PDF files each image is stored only once, JPEG images are stored in their original compression
-    # and PDF images retain text and vector graphics.
+    # and PDF and SVG images retain text and vector graphics.
     module CairoImages
       # Attribute of the SVG element with the index of the image to be drawn
       PLACEHOLDER = "data-mcc2-image"
@@ -24,6 +24,11 @@ module Mcc2
 
       # librsvg rejects attribute values above 10 MB, which is exceeded by the base64 encoding of larger files
       MAX_RSVG_IMAGE_SIZE = 7_000_000
+
+      # Size of the longer side of SVG images on the recording surface
+      #
+      # It determines the resolution of masks and filters, which are always drawn as bitmaps per librsvg.
+      SVG_IMAGE_SIZE = 2000
 
       # Draw a page to the cairo context
       #
@@ -154,11 +159,13 @@ module Mcc2
         # The PDF header is not necessarily at the beginning
         if data.byteslice(0, 1024).include?("%PDF-")
           load_pdf_page(path, image_page)
+        elsif svg_image?(data)
+          load_svg(path, image_page)
         else
           load_bitmap(path, data, image_page)
         end
       rescue GLib::ErrorInfo => err
-        raise Base::PrintError, I18n.t(:image_not_loaded, default: "The image '%{path}' could not be loaded: %{e}", path: path, e: err.message)
+        raise_image_not_loaded(path, err.message)
       end
 
       def load_pdf_page(path, image_page)
@@ -174,6 +181,50 @@ module Mcc2
         surface = Cairo::RecordingSurface.new(0, 0, width, height, Cairo::CONTENT_COLOR_ALPHA)
         Cairo::Context.new(surface) { |context| page.render(context) }
         CairoImage.new(surface, width, height, pt(width), pt(height))
+      end
+
+      # Is it a SVG document, optionally compressed per gzip?
+      def svg_image?(data)
+        data.start_with?("\x1F\x8B".b) || data.match?(/\A(\xEF\xBB\xBF)?\s*<(.*<)?(\w+:)?svg[\s>]/mn)
+      end
+
+      def load_svg(path, image_page)
+        raise_page_not_found(path, image_page) if image_page > 0
+
+        handle = RSVG::Handle.new(path: File.expand_path(path))
+        handle.set_dpi(96)
+        width, height = svg_size(handle)
+        raise_image_not_loaded(path, "#{width}x#{height}") unless width > 0 && height > 0
+
+        scale = SVG_IMAGE_SIZE / [width, height].max.to_f
+        surface = Cairo::RecordingSurface.new(0, 0, width * scale, height * scale, Cairo::CONTENT_COLOR_ALPHA)
+        Cairo::Context.new(surface) do |context|
+          context.scale(scale, scale)
+          handle.render_document(context, svg_viewport(width, height))
+        end
+        # A pixel in SVG is 1/96 inch
+        CairoImage.new(surface, width * scale, height * scale, pt(width * 0.75), pt(height * 0.75))
+      end
+
+      # Returns width and height in pixels
+      def svg_size(handle)
+        found, width, height = handle.intrinsic_size_in_pixels
+        return [width, height] if found
+
+        # Without an absolute size use the viewBox or the extents of all objects
+        *, has_viewbox, viewbox = handle.intrinsic_dimensions
+        return [viewbox.width, viewbox.height] if has_viewbox
+
+        _, ink = handle.get_geometry_for_layer(nil, svg_viewport(1000, 1000))
+        [ink.x + ink.width, ink.y + ink.height]
+      end
+
+      def svg_viewport(width, height)
+        Rsvg::Rectangle.new.tap do |rect|
+          rect.x = rect.y = 0.0
+          rect.width = width.to_f
+          rect.height = height.to_f
+        end
       end
 
       def load_bitmap(path, data, image_page)
@@ -196,6 +247,10 @@ module Mcc2
           Cairo::ImageSurface.from_png(StringIO.new(pixbuf.save("png", compression: "1")))
         end
         CairoImage.new(surface, width, height, width, height)
+      end
+
+      def raise_image_not_loaded(path, reason)
+        raise Base::PrintError, I18n.t(:image_not_loaded, default: "The image '%{path}' could not be loaded: %{e}", path: path, e: reason)
       end
 
       def raise_page_not_found(path, image_page)
