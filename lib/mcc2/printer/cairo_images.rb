@@ -10,7 +10,7 @@ module Mcc2
     # Draw images directly to a cairo surface instead of embedding them into the SVG document
     #
     # This way images are loaded only once for several pages and there's no size limit per librsvg.
-    # In PDF files each image is stored only once, JPEG images are stored in their original compression
+    # In PDF and SVG files each image is stored only once, JPEG images are stored in their original compression
     # and PDF and SVG images retain text and vector graphics.
     module CairoImages
       # Attribute of the SVG element with the index of the image to be drawn
@@ -37,8 +37,8 @@ module Mcc2
       # The block has to draw the page to the yielded SVG builder.
       def draw_page(context, image_width, image_height, page_size: nil, origin: 0)
         @cairo_images = []
-        # PDF surfaces write the JPEG data only, so that there's no need to decode the image
-        @use_jpeg_data = context.target.is_a?(Cairo::PDFSurface)
+        # PDF and SVG surfaces write the JPEG data only, so that there's no need to decode the image
+        @use_jpeg_data = [Cairo::PDFSurface, Cairo::SVGSurface].any? { |klass| context.target.is_a?(klass) }
         svg_data = svg_builder(viewBox: "#{origin} #{origin} #{image_width} #{image_height}") { |svg| yield svg }
 
         # Same as the default of preserveAspectRatio in SVG
@@ -236,9 +236,9 @@ module Mcc2
         width, height = pixbuf.width, pixbuf.height
         surface = if data.start_with?("\x89PNG".b)
           Cairo::ImageSurface.from_png(StringIO.new(data))
-        elsif @use_jpeg_data && jpeg_for_cairo?(data)
+        elsif @use_jpeg_data && (jpeg_data = jpeg_for_cairo(data))
           Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, width, height).tap do |sf|
-            sf.set_mime_data(Cairo::MimeType::JPEG, data)
+            sf.set_mime_data(Cairo::MimeType::JPEG, jpeg_data)
           end
         elsif data.start_with?("\xFF\xD8".b) && data.bytesize <= MAX_RSVG_IMAGE_SIZE
           # This is faster than the conversion to PNG
@@ -266,12 +266,17 @@ module Mcc2
         surface
       end
 
-      # Is it a baseline or progressive JPEG image with 8 bit grayscale or RGB colors?
+      # Returns the JPEG data to be stored in the output file or nil if the image must be decoded
       #
-      # CMYK images can not be passed through, since cairo ignores that their colors are usually inverted.
-      def jpeg_for_cairo?(data)
-        return false unless data.start_with?("\xFF\xD8".b)
+      # Only baseline or progressive images with 8 bit grayscale or RGB colors can be passed through.
+      # CMYK images can not, since cairo ignores that their colors are usually inverted.
+      #
+      # EXIF and XMP metadata is removed, since it can contain private data like the GPS position.
+      # Moreover web browsers would rotate the image in SVG files per EXIF orientation, which is ignored otherwise.
+      def jpeg_for_cairo(data)
+        return unless data.start_with?("\xFF\xD8".b)
 
+        result = data.byteslice(0, 2)
         pos = 2
         while data.getbyte(pos) == 0xff
           marker = data.getbyte(pos + 1)
@@ -280,15 +285,17 @@ module Mcc2
             next
           end
           length = data.byteslice(pos + 2, 2).unpack1("n")
-          return false unless length
+          return unless length
 
           # Start Of Frame, but not DHT, JPG and DAC
           if (0xc0..0xcf).cover?(marker) && ![0xc4, 0xc8, 0xcc].include?(marker)
-            return marker <= 0xc2 && data.getbyte(pos + 4) == 8 && [1, 3].include?(data.getbyte(pos + 9))
+            supported = marker <= 0xc2 && data.getbyte(pos + 4) == 8 && [1, 3].include?(data.getbyte(pos + 9))
+            return supported ? result << data.byteslice(pos..) : nil
           end
+          result << data.byteslice(pos, 2 + length) unless marker == 0xe1 # APP1 = EXIF and XMP
           pos += 2 + length
         end
-        false
+        nil
       end
     end
   end

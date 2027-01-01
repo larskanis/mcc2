@@ -345,6 +345,57 @@ class ImageTest < Minitest::Test
     assert_equal 1, File.binread(File.join(@dir, "out.pdf")).scan("/Subtype /Image").size
   end
 
+  # Add EXIF data with a rotation by 90 degree
+  def add_exif(jpeg)
+    data = File.binread(jpeg)
+    exif = "Exif\0\0MM\0*".b + [8, 1, 0x112, 3, 1, 6, 0, 0].pack("NnnnNnnN")
+    File.join(@dir, "exif.jpg").tap do |fname|
+      File.binwrite(fname, data[0, 2] + "\xFF\xE1".b + [exif.bytesize + 2].pack("n") + exif + data[2..])
+      assert_equal "6", GdkPixbuf::Pixbuf.new(file: fname).get_option("orientation")
+    end
+  end
+
+  def svg_images(filename = "out.svg")
+    File.read(File.join(@dir, filename)).scan(/href="data:([^;]+);base64,([^"]+)"/).map { |type, data| [type, data.unpack1("m")] }
+  end
+
+  def render_svg(filename = "out.svg")
+    png = File.join(@dir, "svg.png")
+    Cairo::ImageSurface.new(Cairo::FORMAT_ARGB32, 800, 500) do |surface|
+      Cairo::Context.new(surface) { |cr| cr.render_rsvg_handle(RSVG::Handle.new(path: File.join(@dir, filename))) }
+      surface.write_to_png(png)
+    end
+    GdkPixbuf::Pixbuf.new(file: png)
+  end
+
+  def test_svg_output
+    jpeg = convert("jpeg")
+    {@png => "image/png", jpeg => "image/jpeg", add_exif(jpeg) => "image/jpeg"}.each do |image, type|
+      print_images([{image: image}, {image: image, y: 20}], filename: "out.svg")
+      assert_equal [type], svg_images.map(&:first), image
+      assert_image render_svg, 200, 100
+    end
+  end
+
+  def test_jpeg_metadata_is_removed
+    jpeg = add_exif(convert("jpeg"))
+    print_images([{image: jpeg}], filename: "out.svg")
+    refute_includes svg_images[0][1], "Exif"
+    print_images([{image: jpeg}], filename: "out.pdf")
+    pdf = File.binread(File.join(@dir, "out.pdf"))
+    assert_includes pdf, "DCTDecode"
+    refute_includes pdf, "Exif"
+  end
+
+  def test_svg_output_decodes_cmyk_jpeg
+    fname = File.join(@dir, "cmyk.jpg")
+    image = Magick::Image.read(@png).first
+    image.colorspace = Magick::CMYKColorspace
+    image.write(fname)
+    print_images([{image: fname}], filename: "out.svg")
+    assert_equal ["image/png"], svg_images.map(&:first)
+  end
+
   def test_pdf_output_decodes_cmyk_jpeg
     # Cairo would write inverted colors, if the JPEG data is used
     fname = File.join(@dir, "cmyk.jpg")
