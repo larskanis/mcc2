@@ -104,11 +104,41 @@ class UndoTest < Minitest::Test
     assert_undoable do
       @view.manage_objects(DELETE)
       assert_empty @view.selected_object_ids
-      assert_empty @layout.instance_variable_get(:@preview).instance_variable_get(:@selected_object_ids)
+      assert_empty preview_selection
       refute @lf.button_delete.enabled?
     end
     assert_equal [1, 2], @view.selected_object_ids
     assert_equal @layout.layout_file.sorted_id_list.size + 1, @lf.iconlist_objects.numItems
+  end
+
+  def preview_selection
+    @layout.instance_variable_get(:@preview).instance_variable_get(:@selected_object_ids)
+  end
+
+  def test_cut_and_paste_update_selection_of_preview
+    select(1, 2)
+    assert_undoable do
+      @view.clipboard_action(:cut)
+      assert_empty @view.selected_object_ids
+      assert_empty preview_selection
+      refute @lf.button_delete.enabled?
+    end
+    assert_equal [1, 2], preview_selection
+
+    @layout.redo
+    select(0)
+    assert_undoable do
+      @view.clipboard_action(:paste)
+      assert_equal [1, 2], @view.selected_object_ids
+      assert_equal [1, 2], preview_selection
+    end
+  end
+
+  def test_cut_of_job_settings_does_nothing
+    select(Layoutview::JobSetupObjID)
+    @view.clipboard_action(:cut)
+    assert_equal [Layoutview::JobSetupObjID], @view.selected_object_ids
+    assert_equal 0, @list.undoCount
   end
 
   def test_delete_without_graphic_object_does_nothing
