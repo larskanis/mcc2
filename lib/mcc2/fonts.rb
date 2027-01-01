@@ -17,10 +17,30 @@ module Mcc2
     # Font families with identical character widths, so that they can replace each other without changing the layout
     SAME_WIDTH = ["Arial", "Liberation Sans", "Arimo", "Nimbus Sans"].freeze
 
+    @font_maps = {}.compare_by_identity
+    @font_maps_mutex = Mutex.new
+
+    # The font map of Pango for the current thread
+    #
+    # Always use this method instead of PangoCairo::FontMap.default .
+    # Pango keeps one font map per thread and returns the same one each time, but the Ruby object of it is not
+    # protected from the garbage collector. So it could be returned, although it's about to be freed, which crashed.
+    # Therefore keep a reference until the thread has ended and nobody else uses the font map.
+    def self.pango_font_map
+      font_map = PangoCairo::FontMap.default
+      @font_maps_mutex.synchronize do
+        unless @font_maps.key?(font_map)
+          @font_maps.delete_if { |fm, _| fm.ref_count == 1 }
+          @font_maps[font_map] = true
+        end
+      end
+      font_map
+    end
+
     # Hash of all installed fonts with the font name as key and the FontInfo as value
     def self.installed
       @installed ||= begin
-        fm = PangoCairo::FontMap.default
+        fm = pango_font_map
         fm.families.flat_map do |f|
           f.faces.map do |ff|
             [ff.describe.to_s, FontInfo.new(f.name, ff.describe.weight.to_i, ff.describe.style.nick, ff.describe.stretch.nick)]
