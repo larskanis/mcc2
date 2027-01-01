@@ -18,6 +18,7 @@ module Mcc2
 
     def start!(layout_fname, xpath_changes = {})
       lf = Mcc2::LayoutFile.load_from_xml(layout_fname, @xpath_changes.merge(xpath_changes))
+      lf.warnings.each { |warning| $stderr.puts warning }
       printer = lf.build_printer_instance
       dataman = lf.build_dataman_instance
       rows = dataman.rows || [nil]

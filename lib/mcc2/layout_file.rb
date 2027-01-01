@@ -23,9 +23,9 @@ module Mcc2
     # is incremented with each change
     attr_reader :revision
 
-    def self.load_from_xml(*args)
+    def self.load_from_xml(*args, **opts)
       o = new
-      o.load_from_xml(*args)
+      o.load_from_xml(*args, **opts)
       o
     end
     #---------------------------------------------------------------------------------------------------------
@@ -181,7 +181,8 @@ PRINT 1
     # lädt das XML-File und initialisiert die entsprechenden Variablen und Objekte
     # ==== Parameter
     # +filename+:: der NAme des XML-Files in welchem die Layout-Spezifikation gespeichert werden soll
-    def load_from_xml(filename, xpath_changes = {})
+    # +parent_files+:: absolute paths of the layouts in which this one is embedded
+    def load_from_xml(filename, xpath_changes = {}, parent_files: [])
       return nil if filename == ""
 
       @filename = filename
@@ -288,6 +289,7 @@ PRINT 1
             end
             fontsize = go[GOA_FONT_HEIGHT].to_f
             begin
+              font = Printer::SvgDrawer.substitute_font_name(font) || font
               font_info = get_font_info(font, go)
             rescue Printer::Base::ResourceNotFoundError
               # ignore font error in the migration because
@@ -388,6 +390,9 @@ PRINT 1
           end
         end
       end
+
+      @font_substitutions = substitute_missing_fonts(parent_files + [File.expand_path(filename)])
+      @warnings << font_warning unless @font_substitutions.empty?
     end
 
     def ensure_magsripe_attrs
@@ -493,6 +498,8 @@ PRINT 1
     # Object [XML-Node]
     def add_object(typ)
       o = LayoutObject::Graphic.get_object_by_typ(typ)
+      # Use a font that is available on this computer
+      o.go_attributes[GOA_FONT_TYP]&.attr_value = Printer::SvgDrawer.default_font_name
       id = get_new_id
       node = @xml_doc.at_xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}")
       go = Nokogiri::XML::Node.new(GRAPHICOBJECT, @xml_doc)
@@ -795,6 +802,55 @@ PRINT 1
       end
       # Avoid deny of service by too many records
       [9999, max_pages].min
+    end
+
+    # Array of [font, substitute, object name, filename]
+    attr_reader :font_substitutions
+    protected :font_substitutions
+
+    # Replace all fonts which are not installed by a similar font and return the list of replacements
+    #
+    # This includes the ones of embedded layouts, but their files are not changed.
+    # +files+:: absolute paths of this layout and its parents, to not recurse endless
+    private def substitute_missing_fonts(files)
+      sorted_graphic_object_list.flat_map do |go|
+        if go.is_a?(LayoutObject::Embed)
+          path = expand_path(go[GOA_DATA].to_s)
+          next [] if !FileTest.file?(path) || files.include?(path)
+
+          begin
+            LayoutFile.load_from_xml(path, xpath_changes, parent_files: files).font_substitutions
+          rescue StandardError
+            [] # Errors of embedded layouts are reported when they are drawn
+          end
+        else
+          font = go[GOA_FONT_TYP]
+          substitute = Printer::SvgDrawer.substitute_font_name(font) if font && font != "from_file"
+          next [] unless substitute
+
+          go[GOA_FONT_TYP] = substitute
+          [[font, substitute, go[GOA_NAME], @filename]]
+        end
+      end
+    end
+
+    # Warning about replaced fonts
+    private def font_warning
+      fonts = @font_substitutions.group_by { |font, substitute, _, _| [font, substitute] }.map do |(font, substitute), list|
+        names = list.map { |_, _, name, file| file == @filename ? name : "#{name} (#{File.basename(file)})" }
+        "'#{font}' -> '#{substitute}': #{names.uniq.join(", ")}"
+      end.join("\n")
+
+      I18n.t(:open_layout_font_substituted, default: <<~EOT, fonts:)
+        Folgende Schriftarten sind auf diesem Computer nicht installiert und werden durch ähnliche Schriftarten mit gleicher Zeichenbreite ersetzt:
+
+        %{fonts}
+
+        Beim Speichern wird die neue Schriftart in die Layout-Datei übernommen.
+
+        Empfehlung: Legen Sie eine Font-Datei neben die Layout-Datei und wählen Sie diese als Schriftart "aus Font-Datei" aus.
+        Dann sieht das Layout auf jedem Computer gleich aus.
+      EOT
     end
 
     def expand_non_path(path)

@@ -197,8 +197,9 @@ module Mcc2
     def load_from_xml(filename, xpath_changes)
       lf = LayoutFile.load_from_xml(filename, xpath_changes)
       self.layout_file = lf
-      unless layout_file.warnings.empty?
-        wa = layout_file.warnings.join("\n\n")
+      warnings = layout_file.warnings
+      unless warnings.empty?
+        wa = warnings.join("\n\n")
 
         @parent.app.addChore do
           msg_box = FXMessageBox.new(@parent.app, I18n.t(:open_layout_file_warning, default: "Warnung beim Laden von %{filename}", filename:), wa, opts: MBOX_OK, ic: loadImage("mcc2/images/messagebox_warning.png"))
