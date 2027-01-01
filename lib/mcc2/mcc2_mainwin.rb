@@ -32,7 +32,7 @@ class MainWindow
             w_menutitle_datei.y = 2
             w_menutitle_datei.width = 48
             w_menutitle_datei.height = 18
-            w_menutitle_datei.text = I18n.t("menutitle_datei_text", scope: "mainWindow", default: "_Datei")
+            w_menutitle_datei.text = I18n.t("menutitle_datei_text", scope: "mainWindow", default: "_File")
             w_menutitle_datei.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
             FX::MenuPane.new(@menutitle_datei) { |w_menupane_datei|
               @menupane_datei = w_menupane_datei
@@ -52,7 +52,7 @@ class MainWindow
                 w_mcmd_new.width = 199
                 w_mcmd_new.height = 19
                 w_mcmd_new.accelText = I18n.t("mcmd_new_accelText", scope: "mainWindow", default: "Ctrl+N")
-                w_mcmd_new.text = I18n.t("mcmd_new_text", scope: "mainWindow", default: "_Neu")
+                w_mcmd_new.text = I18n.t("mcmd_new_text", scope: "mainWindow", default: "_New")
                 w_mcmd_new.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_datei) { |w_mcmd_open|
@@ -65,7 +65,7 @@ class MainWindow
                 w_mcmd_open.width = 199
                 w_mcmd_open.height = 19
                 w_mcmd_open.accelText = I18n.t("mcmd_open_accelText", scope: "mainWindow", default: "Ctrl+O")
-                w_mcmd_open.text = I18n.t("mcmd_open_text", scope: "mainWindow", default: "_Öffnen")
+                w_mcmd_open.text = I18n.t("mcmd_open_text", scope: "mainWindow", default: "Open")
                 w_mcmd_open.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_datei) { |w_mcmd_save|
@@ -78,7 +78,7 @@ class MainWindow
                 w_mcmd_save.width = 199
                 w_mcmd_save.height = 19
                 w_mcmd_save.accelText = I18n.t("mcmd_save_accelText", scope: "mainWindow", default: "Ctrl+S")
-                w_mcmd_save.text = I18n.t("mcmd_save_text", scope: "mainWindow", default: "_Speichern")
+                w_mcmd_save.text = I18n.t("mcmd_save_text", scope: "mainWindow", default: "_Save")
                 w_mcmd_save.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_datei) { |w_mcmd_save_as|
@@ -91,7 +91,7 @@ class MainWindow
                 w_mcmd_save_as.width = 199
                 w_mcmd_save_as.height = 19
                 w_mcmd_save_as.accelText = I18n.t("mcmd_save_as_accelText", scope: "mainWindow", default: "Shift-Ctrl-S")
-                w_mcmd_save_as.text = I18n.t("mcmd_save_as_text", scope: "mainWindow", default: "Speichern _unter")
+                w_mcmd_save_as.text = I18n.t("mcmd_save_as_text", scope: "mainWindow", default: "Save _as")
                 w_mcmd_save_as.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_datei) { |w_mcmd_close|
@@ -104,7 +104,7 @@ class MainWindow
                 w_mcmd_close.width = 199
                 w_mcmd_close.height = 19
                 w_mcmd_close.accelText = I18n.t("mcmd_close_accelText", scope: "mainWindow", default: "Ctrl+W")
-                w_mcmd_close.text = I18n.t("mcmd_close_text", scope: "mainWindow", default: "Schließ_en")
+                w_mcmd_close.text = I18n.t("mcmd_close_text", scope: "mainWindow", default: "Close")
                 w_mcmd_close.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuSeparator.new(@menupane_datei) { |w_menuseparator1|
@@ -126,7 +126,7 @@ class MainWindow
                 w_mcmd_exit.width = 199
                 w_mcmd_exit.height = 19
                 w_mcmd_exit.accelText = I18n.t("mcmd_exit_accelText", scope: "mainWindow", default: "Alt+F4")
-                w_mcmd_exit.text = I18n.t("mcmd_exit_text", scope: "mainWindow", default: "_Beenden")
+                w_mcmd_exit.text = I18n.t("mcmd_exit_text", scope: "mainWindow", default: "_Exit")
                 w_mcmd_exit.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
             }
@@ -139,7 +139,7 @@ class MainWindow
             w_menutitle_edit.y = 2
             w_menutitle_edit.width = 80
             w_menutitle_edit.height = 18
-            w_menutitle_edit.text = I18n.t("menutitle_edit_text", scope: "mainWindow", default: "_Bearbeiten")
+            w_menutitle_edit.text = I18n.t("menutitle_edit_text", scope: "mainWindow", default: "_Edit")
             w_menutitle_edit.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
             FX::MenuPane.new(@menutitle_edit) { |w_menupane_edit|
               @menupane_edit = w_menupane_edit
@@ -159,7 +159,7 @@ class MainWindow
                 w_mcmd_cut.width = 164
                 w_mcmd_cut.height = 19
                 w_mcmd_cut.accelText = I18n.t("mcmd_cut_accelText", scope: "mainWindow", default: "Ctrl+X")
-                w_mcmd_cut.text = I18n.t("mcmd_cut_text", scope: "mainWindow", default: "_Ausschneiden")
+                w_mcmd_cut.text = I18n.t("mcmd_cut_text", scope: "mainWindow", default: "_Cut")
                 w_mcmd_cut.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_edit) { |w_mcmd_copy|
@@ -172,7 +172,7 @@ class MainWindow
                 w_mcmd_copy.width = 164
                 w_mcmd_copy.height = 19
                 w_mcmd_copy.accelText = I18n.t("mcmd_copy_accelText", scope: "mainWindow", default: "Ctrl+C")
-                w_mcmd_copy.text = I18n.t("mcmd_copy_text", scope: "mainWindow", default: "_Kopieren")
+                w_mcmd_copy.text = I18n.t("mcmd_copy_text", scope: "mainWindow", default: "_Copy")
                 w_mcmd_copy.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_edit) { |w_mcmd_paste|
@@ -185,7 +185,7 @@ class MainWindow
                 w_mcmd_paste.width = 164
                 w_mcmd_paste.height = 19
                 w_mcmd_paste.accelText = I18n.t("mcmd_paste_accelText", scope: "mainWindow", default: "Ctrl+V")
-                w_mcmd_paste.text = I18n.t("mcmd_paste_text", scope: "mainWindow", default: "_Einfügen")
+                w_mcmd_paste.text = I18n.t("mcmd_paste_text", scope: "mainWindow", default: "_Paste")
                 w_mcmd_paste.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuSeparator.new(@menupane_edit) { |w_menuseparator25|
@@ -206,7 +206,7 @@ class MainWindow
                 w_mcmd_undo.width = 164
                 w_mcmd_undo.height = 19
                 w_mcmd_undo.accelText = I18n.t("mcmd_undo_accelText", scope: "mainWindow", default: "Ctrl-Z")
-                w_mcmd_undo.text = I18n.t("mcmd_undo_text", scope: "mainWindow", default: "Rückgängig")
+                w_mcmd_undo.text = I18n.t("mcmd_undo_text", scope: "mainWindow", default: "Undo")
               }
               FX::MenuCommand.new(@menupane_edit) { |w_mcmd_redo|
                 @mcmd_redo = w_mcmd_redo
@@ -218,7 +218,7 @@ class MainWindow
                 w_mcmd_redo.width = 164
                 w_mcmd_redo.height = 19
                 w_mcmd_redo.accelText = I18n.t("mcmd_redo_accelText", scope: "mainWindow", default: "Ctrl-Y")
-                w_mcmd_redo.text = I18n.t("mcmd_redo_text", scope: "mainWindow", default: "Wiederherstellen")
+                w_mcmd_redo.text = I18n.t("mcmd_redo_text", scope: "mainWindow", default: "Redo")
               }
             }
           }
@@ -230,7 +230,7 @@ class MainWindow
             w_menutitle_object.y = 2
             w_menutitle_object.width = 93
             w_menutitle_object.height = 18
-            w_menutitle_object.text = I18n.t("menutitle_object_text", scope: "mainWindow", default: "Neues _Objekt")
+            w_menutitle_object.text = I18n.t("menutitle_object_text", scope: "mainWindow", default: "New _Object")
             w_menutitle_object.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
             FX::MenuPane.new(@menutitle_object) { |w_menupane_object|
               @menupane_object = w_menupane_object
@@ -260,7 +260,7 @@ class MainWindow
                 w_mcmd_textstyle.y = 21
                 w_mcmd_textstyle.width = 0
                 w_mcmd_textstyle.height = 19
-                w_mcmd_textstyle.text = I18n.t("mcmd_textstyle_text", scope: "mainWindow", default: "_Textstil")
+                w_mcmd_textstyle.text = I18n.t("mcmd_textstyle_text", scope: "mainWindow", default: "_Text style")
                 w_mcmd_textstyle.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_object) { |w_mcmd_barcode|
@@ -286,7 +286,7 @@ class MainWindow
                 w_mcmd_picture.width = 0
                 w_mcmd_picture.height = 19
                 w_mcmd_picture.accelText = I18n.t("mcmd_picture_accelText", scope: "mainWindow", default: "Ctrl+i")
-                w_mcmd_picture.text = I18n.t("mcmd_picture_text", scope: "mainWindow", default: "B_ild")
+                w_mcmd_picture.text = I18n.t("mcmd_picture_text", scope: "mainWindow", default: "Image")
                 w_mcmd_picture.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_object) { |w_mcmd_box|
@@ -298,7 +298,7 @@ class MainWindow
                 w_mcmd_box.y = 78
                 w_mcmd_box.width = 0
                 w_mcmd_box.height = 19
-                w_mcmd_box.text = I18n.t("mcmd_box_text", scope: "mainWindow", default: "_Rahmen")
+                w_mcmd_box.text = I18n.t("mcmd_box_text", scope: "mainWindow", default: "_Frame")
                 w_mcmd_box.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_object) { |w_mcmd_embed|
@@ -310,7 +310,7 @@ class MainWindow
                 w_mcmd_embed.y = 97
                 w_mcmd_embed.width = 0
                 w_mcmd_embed.height = 19
-                w_mcmd_embed.text = I18n.t("mcmd_embed_text", scope: "mainWindow", default: "_Layout-X-fach")
+                w_mcmd_embed.text = I18n.t("mcmd_embed_text", scope: "mainWindow", default: "Embedded _layout")
                 w_mcmd_embed.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
             }
@@ -323,7 +323,7 @@ class MainWindow
             w_menutitle_language.y = 2
             w_menutitle_language.width = 64
             w_menutitle_language.height = 18
-            w_menutitle_language.text = I18n.t("menutitle_language_text", scope: "mainWindow", default: "_Sprache")
+            w_menutitle_language.text = I18n.t("menutitle_language_text", scope: "mainWindow", default: "_Language")
             w_menutitle_language.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
             FX::MenuPane.new(@menutitle_language) { |w_menupane_language|
               @menupane_language = w_menupane_language
@@ -377,7 +377,7 @@ class MainWindow
             w_menutitle_window.y = 2
             w_menutitle_window.width = 60
             w_menutitle_window.height = 18
-            w_menutitle_window.text = I18n.t("menutitle_window_text", scope: "mainWindow", default: "_Fenster")
+            w_menutitle_window.text = I18n.t("menutitle_window_text", scope: "mainWindow", default: "_Windows")
             w_menutitle_window.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
             FX::MenuPane.new(@menutitle_window) { |w_menupane_window|
               @menupane_window = w_menupane_window
@@ -406,7 +406,7 @@ class MainWindow
                 w_mcmd_vertical.y = 21
                 w_mcmd_vertical.width = 0
                 w_mcmd_vertical.height = 19
-                w_mcmd_vertical.text = I18n.t("mcmd_vertical_text", scope: "mainWindow", default: "_Vertikal")
+                w_mcmd_vertical.text = I18n.t("mcmd_vertical_text", scope: "mainWindow", default: "_Vertical")
                 w_mcmd_vertical.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuCommand.new(@menupane_window) { |w_mcmd_cascade|
@@ -418,7 +418,7 @@ class MainWindow
                 w_mcmd_cascade.y = 40
                 w_mcmd_cascade.width = 0
                 w_mcmd_cascade.height = 19
-                w_mcmd_cascade.text = I18n.t("mcmd_cascade_text", scope: "mainWindow", default: "_Kaskade")
+                w_mcmd_cascade.text = I18n.t("mcmd_cascade_text", scope: "mainWindow", default: "Cascade")
                 w_mcmd_cascade.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
             }

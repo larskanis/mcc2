@@ -9,7 +9,7 @@ module Mcc2
     class PrinterCx320Direct < CardPrinter
       include SvgDrawer
 
-      # die Ränder außerhalb der Karte, auf den maximal gedruckt werden darf (für vollflächige Bilder notwendig)
+      # the margins outside of the card, which may be printed on at most (required for full-surface images)
       def card_margin_left
         0.8
       end
@@ -88,7 +88,7 @@ module Mcc2
             if chip
               wait_for_card_position(dev, :contactless)
               begin
-                # Kartenpersonalisierung
+                # Card personalization
                 chip.pers_chip(row)
               rescue Exception
                 ignore_all_errors do
@@ -260,20 +260,20 @@ module Mcc2
       end
 
       def write_config(config, dev)
-        # Aktuelle Konfig auslesen und mit gespeicherter Konfig vergleichen
+        # Read the current config and compare it with the stored config
         attrs = dev.mode_sense(:print) + dev.mode_sense(:ink) + dev.mode_sense(:mag) + dev.log_sense(:log)
         config_changed = attrs.find do |attr|
           value = config[attr.name.to_s]
           value && value != attr.value
         end
         if config_changed
-          # Wenn kein Konfig-Wert gespeichert, dann auf ausgelesenen Wert zurück greifen
+          # If no config value is stored, fall back to the value read from the printer
           config = attrs.select(&:writeable).map do |attr|
             value = config[attr.name.to_s]
             [attr.name.to_s, value || attr.value]
           end
 
-          # neue Konfig in Drucker speichern
+          # store new config in the printer
           dev.mode_select(:print, config.select { |k, v| k.to_s =~ /^print_/ })
           dev.mode_select(:mag, config.select { |k, v| k.to_s =~ /^mag_/ })
 

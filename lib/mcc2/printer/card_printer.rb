@@ -13,7 +13,7 @@ module Mcc2
         300
       end
 
-      # die Ränder außerhalb der Karte, auf den maximal gedruckt werden darf (für vollflächige Bilder notwendig)
+      # the margins outside of the card, which may be printed on at most (required for full-surface images)
       #
       def card_margin_left
         5.0

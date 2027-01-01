@@ -8,7 +8,7 @@ module Mcc2
     class PrinterCab < CardPrinter
       include SvgDrawer
 
-      # die Ränder außerhalb der Karte, auf den maximal gedruckt werden darf (für vollflächige Bilder notwendig)
+      # the margins outside of the card, which may be printed on at most (required for full-surface images)
       def card_margin_left
         0
       end

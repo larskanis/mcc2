@@ -27,12 +27,12 @@ module Mcc2
         layout_file.get_binary_attr(S_GDIPRINTER_INITDATA)
       end
 
-      # startet das Drucken
+      # starts printing
       # === Return
       # -
       # === Parameter
       # +layout_file+::
-      # +row+:: ein Hash-Objekt
+      # +row+:: a Hash object
       def print_card(layout_file, row)
         @layout_file = layout_file
         @chip = layout_file.build_chip_instance
@@ -44,10 +44,10 @@ module Mcc2
         if initdata = device_initdata
           initdata = Win32api4ruby::Winspool.create_DEVMOD(initdata)
         else
-          raise Printer::Base::ResourceNotFoundError, I18n.t(:error_printer_not_setup, default: "Bitte richten Sie erst den ausgewählten Drucker ein !")
+          raise Printer::Base::ResourceNotFoundError, I18n.t(:error_printer_not_setup, default: "Please configure the selected printer first!")
         end
 
-        # einen DeviceContext für den Drucker erzeugen
+        # create a DeviceContext for the printer
         hPrinter = Win32api4ruby::Gdi.create_dc(nil, devicename.to_s_win32, nil, initdata)
 
         begin
@@ -63,7 +63,7 @@ module Mcc2
 
           end_doc(hPrinter, row)
         rescue
-          # wenn ein Fehler aufgetreten ist, wird der Druckjob abgebrochen und somit aus der Warteschlange entfernt
+          # if an error occurred, the print job is aborted and thereby removed from the queue
           abort_doc(hPrinter, row)
           raise
         end
@@ -124,7 +124,7 @@ module Mcc2
       end
 
       def prepare_gdi_page(hPrinter, initdata, row, page_nr)
-        raise "unterschiedliche X- und Y-Auflösung wird beim Druck nicht unterstützt (#{initdata[:dmPrintQuality].inspect}x#{initdata[:dmYResolution].inspect})" if initdata[:dmYResolution] != initdata[:dmPrintQuality] && initdata[:dmYResolution] != 0 && initdata[:dmPrintQuality] != 0
+        raise "different X and Y resolutions are not supported for printing (#{initdata[:dmPrintQuality].inspect}x#{initdata[:dmYResolution].inspect})" if initdata[:dmYResolution] != initdata[:dmPrintQuality] && initdata[:dmYResolution] != 0 && initdata[:dmPrintQuality] != 0
         self.dpi = [initdata[:dmYResolution], initdata[:dmPrintQuality]].max
 
         page_width = @layout_file.get_attr_value(S_WIDTH).to_f + card_margin_left + card_margin_right
@@ -132,9 +132,9 @@ module Mcc2
         draw_pos_x = @layout_file.get_attr_value(S_X_OFFSET).to_f - card_margin_left
         draw_pos_y = @layout_file.get_attr_value(S_Y_OFFSET).to_f - card_margin_top
 
-        # ein Bild als RVG (Vektorgraphik) erzeugen, auf dem alle Objekte plaziert sind
-        selected_object_id = nil # wird nur für Darstellung auf Bildschirm gebraucht
-        preview = false          # wird nur für Darstellung auf Bildschirm gebraucht
+        # create an image as RVG (vector graphic) on which all objects are placed
+        selected_object_id = nil # is only used for display on the screen
+        preview = false          # is only used for display on the screen
 
         image_width = mm(page_width).round
         image_height = mm(page_height).round

@@ -8,7 +8,7 @@ require "i18n"
 require "ruby-zint"
 
 module Mcc2
-  # die Haupklasse des Programms
+  # the main class of the program
   class Mcc2Print
     attr_accessor :verbose
 

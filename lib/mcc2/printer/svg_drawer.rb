@@ -186,7 +186,7 @@ module Mcc2
         width = layout_file.get_attr_value(S_WIDTH).to_f
         height = layout_file.get_attr_value(S_HEIGHT).to_f
         if preview
-          # todo -0.5, damit die rechten und unteren Ränder zu sehen sind, jetzt sitzt die Karte aber unsymetrisch auf dem Rechteck
+          # todo -0.5 to make the right and bottom borders visible, but now the card is placed asymmetrically on the rectangle
           # drawing.fill("none")
           # drawing.stroke("black")
           drawing.rect(x: transform.x, y: transform.y, width: mm(width_with_margins(width)).round-1, height: mm(height_with_margins(height)).round-1, fill: "white", stroke: "black", "stroke-width": 1)
@@ -205,16 +205,16 @@ module Mcc2
           # drawing.roundrectangle(tra.x, tra.y, cpos.x, cpos.y, rx, rx)
           # canvas1.rect(mm(width), mm(height)).round(rx).styles(fill: "lightgray", stroke: "none")
         end
-        # die graphischen Elemnte zeichnen
+        # draw the graphic elements
 
-        # Text-Objekte
+        # text objects
         sorted_id_list = layout_file.sorted_id_list
         sorted_id_list.each do |id|
           go = layout_file.find_graphic_object_by_id(id)
-          # nur die Objekte zeichnen, die auf diese Seite sollen
+          # draw only the objects that belong to this page
           if go[GOA_PAGE_NR].to_i == page_nr && (layers == :all || layers.include?(go[GOA_LAYER].to_i))
 
-            # die allgemeinen Attribute ermitteln
+            # determine the general attributes
             x = DataMan.replace_variables(go[GOA_X], row).to_f
             y = DataMan.replace_variables(go[GOA_Y], row).to_f
             gos_width = DataMan.replace_variables(go[GOA_WIDTH].to_s, row)
@@ -233,7 +233,7 @@ module Mcc2
             drawing.g transform: "rotate(#{rec.a})" do
               opos = rec.inverse
 
-              # die Objekt-spezifischen Attribute ermitteln
+              # determine the object specific attributes
               go_dx, go_dy, go_width, go_height = if typ == TEXTOBJECT
                 draw_textobject(drawing, opos, go, go_width, go_height, data)
               elsif typ == PICTUREOBJECT
@@ -452,7 +452,7 @@ module Mcc2
 
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
-        # kein Bildname angegeben -> dieses Objekt ignorieren
+        # no image name given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
         require "rmagick"
 
@@ -501,7 +501,7 @@ module Mcc2
         end
         drawing.image(x: apos.x.round, y: apos.y.round, width: mm(im_width), height: mm(im_height), "href": "data:image/png;base64,#{[pngdata].pack("m")}")
       else
-        raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "Das Bild '%{path}' konnte nicht gefunden werden.", path: )
+        raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "The image '%{path}' could not be found.", path: )
       end
 
       return 0, 0, go_width, go_height
@@ -538,9 +538,9 @@ module Mcc2
         begin
           barcode = Zint.const_get(BARCODE_ALIAS[barcode_typ.to_sym] || barcode_typ).new(value: data)
         rescue => e
-          raise Printer::Base::InvalidBarcodeData, I18n.t(:error_generating_barcode, default: "Fehler beim Generieren des Barcodes %{data}: %{e}", data: data.inspect, e: )
+          raise Printer::Base::InvalidBarcodeData, I18n.t(:error_generating_barcode, default: "Error generating barcode %{data}: %{e}", data: data.inspect, e: )
         else
-          # TODO: bar_ratio wird nicht gesetzt
+          # TODO: bar_ratio isn't set
           # barcode.narrow_width = 1
           # barcode.wide_width = bar_ratio
           barcode.input_mode = Zint::DATA_MODE #  Zint::UNICODE_MODE | Zint::ESCAPE_MODE
@@ -646,13 +646,13 @@ module Mcc2
       # Attention: keep this in sync with LayoutFile#count_pages
 
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
-        # kein Layout angegeben -> dieses Objekt ignorieren
+        # no layout given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
         layout_file = LayoutFile.load_from_xml(path, go.layout_file.xpath_changes)
 
         barcode_dpi2 = layout_file.get_attr_value(S_BARCODE_DPI).to_f
         unless ((barcode_dpi - 0.01)..(barcode_dpi + 0.01)) === barcode_dpi2
-          raise Printer::Base::DpiDoesntMatch, I18n.t(:embedded_object_dpi_differs, default: "Barcode-DPI in der Vorschau (%{document_dpi}) und %{obj} (%{embedded_obj_dpi}) sind verschieden. Bitte DPI anpassen und Barcodes neu prüfen!", document_dpi: format("%0.1f", barcode_dpi), obj: go[GOA_NAME].inspect, embedded_obj_dpi: format("%0.1f", barcode_dpi2))
+          raise Printer::Base::DpiDoesntMatch, I18n.t(:embedded_object_dpi_differs, default: "The barcode DPI in the preview (%{document_dpi}) and %{obj} (%{embedded_obj_dpi}) are different.\nPlease adjust the DPI and recheck the barcodes!\n", document_dpi: format("%0.1f", barcode_dpi), obj: go[GOA_NAME].inspect, embedded_obj_dpi: format("%0.1f", barcode_dpi2))
         end
 
         obj_w = layout_file.get_attr_value(S_WIDTH).to_f
@@ -678,7 +678,7 @@ module Mcc2
           end
         end
       else
-        raise Printer::Base::ResourceNotFoundError, I18n.t(:embedded_object_not_found, default: "Das Layout '%{path}' konnte nicht gefunden werden.", path: )
+        raise Printer::Base::ResourceNotFoundError, I18n.t(:embedded_object_not_found, default: "The layout '%{path}' could not be found.\n", path: )
       end
       return 0, 0, go_width, go_height
     end
@@ -687,7 +687,7 @@ module Mcc2
       raise "add_fonts_from_layout wasn't called" unless font_map
       font_info = font_map[font]
       unless font_info
-        raise Printer::Base::ResourceNotFoundError, I18n.t(:font_not_found, default: "Die Schriftart '%{font}' in Object %{obj} konnte nicht gefunden werden.", font:, obj: obj[GOA_NAME].inspect )
+        raise Printer::Base::ResourceNotFoundError, I18n.t(:font_not_found, default: "The font '%{font}' in object %{obj} could not be found.", font:, obj: obj[GOA_NAME].inspect )
       end
       font_info
     end

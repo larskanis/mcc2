@@ -7,7 +7,7 @@ module Mcc2
     class LinuxCupsPrinter < CardPrinter
       include SvgDrawer
 
-      # die Ränder außerhalb der Karte, auf den maximal gedruckt werden darf (für vollflächige Bilder notwendig)
+      # the margins outside of the card, which may be printed on at most (required for full-surface images)
       def card_margin_left
         0
       end
@@ -54,7 +54,7 @@ module Mcc2
         json_str = @layout_file.get_attr_value(S_LINUX_CUPS_OPTIONS)
         options = JSON.parse(json_str)
         options.transform_values! do |value|
-          (value =~ /=(.*)\z/) ? $1 : value # Wert bei "CONST=wert" herausselektieren
+          (value =~ /=(.*)\z/) ? $1 : value # Extract the value of "CONST=value"
         end
 
         # system("xdg-open", file_pdf.path)
@@ -75,9 +75,9 @@ module Mcc2
         image_width = mm(page_width).round
         image_height = mm(page_height).round
 
-        # ein Bild als RVG (Vektorgraphik) erzeugen, auf dem alle Objekte plaziert sind
-        selected_object_id = nil # wird nur für Darstellung auf Bildschirm gebraucht
-        preview = false          # wird nur für Darstellung auf Bildschirm gebraucht
+        # create an image as RVG (vector graphic) on which all objects are placed
+        selected_object_id = nil # is only used for display on the screen
+        preview = false          # is only used for display on the screen
 
         # TODO where comes the factor 0.8 from?
         svg_data = svg_builder(width: "#{page_width*0.8}mm", height: "#{page_height*0.8}mm", viewBox: "0 0 #{image_width} #{image_height}") do |svg|

@@ -3,7 +3,7 @@ require "zebra_dll"
 
 module Mcc2
   module Printer
-    # Diese Klasse definiert einen Zebra-Drucker.
+    # This class defines a Zebra printer.
     class PrinterZebra < GdiCardPrinter
       attr_accessor :name
 
@@ -25,24 +25,24 @@ module Mcc2
             @type == 430 ||
             @type == 520 ||
             @type == 720
-          # Bei Druckern mit Ausschuss-Fach, Karte in Ausschuss-Fach
-          # TODO geht noch nicht richtig, es werden 2 Karten in das Ausschuss-Fach transportiert
-          send_command("MRB", "Karte in Ausschuss-Fach")
+          # Printers with reject box: move card to reject box
+          # TODO doesn't work properly yet, 2 cards are moved to the reject box
+          send_command("MRB", "Move card to reject box")
         else
-          # Bei Druckern ohne Ausschuss-Fach, Karte einfach auswerfen
-          send_command("MO", "Karte auswerfen (Ausschuss)")
+          # Printers without reject box: just eject the card
+          send_command("MO", "Eject card (reject)")
         end
       end
 
       def print_card(layout_file, row)
-        # Wird für Chip-Perso benötigt
+        # Required for chip personalization
         @layout_file = layout_file
         @chip = layout_file.build_chip_instance
 
-        # Warte, bis Durck der vorherigen Karte beendet ist.
+        # Wait until printing of the previous card has finished.
         st = Time.now
         begin
-          puts "Zebra-Drucker: #{send_command_ex("V", "Firmware-Version ermitteln")}"
+          puts "Zebra printer: #{send_command_ex("V", "Get firmware version")}"
         rescue ZebraException => e
           raise if Time.now - st > 30
           sleep 1
@@ -50,27 +50,27 @@ module Mcc2
         end
 
         if chip
-          send_command("MCL", "Karte zum Kontaktlos-Leser fahren")
+          send_command("MCL", "Move card to contactless reader")
           begin
-            # Kartenpersonalisierung
+            # Card personalization
             chip.pers_chip(row)
           rescue => e
-            puts "Fehler bei Chip-Personalisierung: #{e} #{e.class} #{e.backtrace.join("\n")}"
+            puts "Error at chip personalization: #{e} #{e.class} #{e.backtrace.join("\n")}"
             begin
               move_to_reject_box
             rescue => e1
-              raise("Fehler bei Chip-Personalisierung, Karte ausgeschleust: #{e}\nFehler beim Ausschleusen: #{e1}")
+              raise("Error at chip personalization, card rejected: #{e}\nError while rejecting the card: #{e1}")
             end
-            raise("Fehler bei Chip-Personalisierung, Karte ausgeschleust: #{e}")
+            raise("Error at chip personalization, card rejected: #{e}")
           end
-          send_command("MIB", "Karte vom Leser zum Drucken weiter schicken")
+          send_command("MIB", "Move card from reader to print position")
         end
 
-        # Jetzt erst den eigentlichen Druck beginnen
+        # Start the actual printing not until now
         super
       end
 
-      # Sendet ein Kommando an den Drucker
+      # Sends a command to the printer
       def send_command(command, msg = nil)
         puts("Zebra: Send command '#{command}' #{msg}")
         open_handle
@@ -81,7 +81,7 @@ module Mcc2
         end
       end
 
-      # Sendet ein Kommando an den Drucker
+      # Sends a command to the printer
       def send_command_ex(command, msg = nil)
         puts("Zebra: Send command ex '#{command}' #{msg}")
         ret = ""
@@ -119,13 +119,13 @@ module Mcc2
         #				puts("needed: #{Time.now - start}")
 
         if result == 0
-          raise ZebraException.new(error, "Fehler bei Get Handle")
+          raise ZebraException.new(error, "Error at get handle")
         end
       end
 
       def send_cmd(command, msg = nil)
         if !@handle
-          raise StandardError.new("Es muss erst ein Drucker-Handle geöffnet werden!")
+          raise StandardError.new("A printer handle must be opened first!")
         end
         err = DL.malloc(4)
         err.struct!("L", :err)
@@ -138,7 +138,7 @@ module Mcc2
         #				puts("needed: #{Time.now - start}")
 
         if result == 0
-          raise ZebraException.new(error, "Fehler bei Druckerkommando #{command} #{msg}")
+          raise ZebraException.new(error, "Error at printer command #{command} #{msg}")
         end
       end
 
@@ -167,7 +167,7 @@ module Mcc2
         #				puts("needed: #{Time.now - start}")
 
         if result == 0
-          raise ZebraException.new(error, "Fehler bei Druckerkommando #{command} #{msg}")
+          raise ZebraException.new(error, "Error at printer command #{command} #{msg}")
         end
         response
       end
@@ -185,7 +185,7 @@ module Mcc2
           #					puts("needed: #{Time.now - start}")
 
           if result == 0
-            raise ZebraException.new(error, "Fehler bei Close Handle")
+            raise ZebraException.new(error, "Error at close handle")
           end
           @handle = nil
         end
@@ -236,7 +236,7 @@ module Mcc2
         56 => "ZBR_ERROR_CONTACT_DATA_ERROR Parameter error",
         57 => "ZBR_ERROR_PROX_DATA_ERROR Parameter error",
         60 => "ZBR_SDK_ERROR_PRINTER_NOT_SUPPORTED Printer not supported",
-        61 => "ZBR_SDK_ERROR_CANNOT_GET_PRINTER_HANDLE Unable to open handle to Zebra printer driver\nIst der Drucker korrekt installiert und eingeschaltet? Falls ja, bitte den Drucker ein- und ausschalten.",
+        61 => "ZBR_SDK_ERROR_CANNOT_GET_PRINTER_HANDLE Unable to open handle to Zebra printer driver\nIs the printer correctly installed and switched on? If so, please switch the printer off and on again.",
         62 => "ZBR_SDK_ERROR_CANNOT_GET_PRINTER_DRIVER Cannot open printer driver",
         63 => "ZBR_SDK_ERROR_INVALID_PARAMETER One of the arguments is invalid",
         64 => "ZBR_SDK_ERROR_PRINTER_BUSY Printer is in use",

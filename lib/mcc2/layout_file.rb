@@ -1,4 +1,4 @@
-require "nokogiri"               # für die Layout-Datei
+require "nokogiri"               # for the layout file
 
 module Mcc2
   class LayoutFile
@@ -134,14 +134,14 @@ PRINT 1
       @xpath_changes = xpath_changes
     end
 
-    # erzeugt eine neue XML-Datei und initialisiert die entsprechenden Variablen und Objekte
+    # creates a new XML file and initializes the corresponding variables and objects
     def create_xml(filename, xpath_changes = {})
       @filename = filename
       @xml_doc = Nokogiri::XML::Document.new
       @xml_doc.encoding = "UTF-8"
       @xml_doc.root = Nokogiri::XML::Node.new(S_ROOT, @xml_doc)
 
-      # Layout definieren
+      # define layout
       @xml_doc.root << node = Nokogiri::XML::Node.new(S_LAYOUT, @xml_doc)
       attributes.each_pair do |attr_name, attr|
         n = Nokogiri::XML::Node.new(attr.attr_name, @xml_doc)
@@ -149,16 +149,16 @@ PRINT 1
         node << n
       end
 
-      # Chip definieren
+      # define chip
       @xml_doc.root << node = Nokogiri::XML::Node.new(S_CHIP, @xml_doc)
       (1..CHIPPARAM_FIELD_COUNT).each do |i|
         node << Nokogiri::XML::Node.new("#{S_PARAM}_#{i}", @xml_doc)
       end
 
-      # Magstripe definieren
+      # define magstripe
       ensure_magsripe_attrs
 
-      # Container für die GraphikObjekte definieren definieren
+      # define container for the graphic objects
       @xml_doc.root << node = Nokogiri::XML::Node.new(GRAPHICOBJECTS, @xml_doc)
 
       apply_xpath_changes(xpath_changes)
@@ -178,9 +178,9 @@ PRINT 1
       changed!
     end
 
-    # lädt das XML-File und initialisiert die entsprechenden Variablen und Objekte
+    # loads the XML file and initializes the corresponding variables and objects
     # ==== Parameter
-    # +filename+:: der NAme des XML-Files in welchem die Layout-Spezifikation gespeichert werden soll
+    # +filename+:: the name of the XML file in which the layout specification shall be stored
     # +parent_files+:: absolute paths of the layouts in which this one is embedded
     def load_from_xml(filename, xpath_changes = {}, parent_files: [])
       return nil if filename == ""
@@ -198,21 +198,23 @@ PRINT 1
       @xml_doc.root["version"] ||= "1"
       filever = @xml_doc.root["version"].to_i
       unless FILE_VERSION_RANGE.include?(filever)
-        raise InvalidFileVersion, I18n.t(:open_layout_version_error, default: "Die Datei %{filename} ist nach Version %{filever} aufgebaut, dieses Programm kann aber nur die Versionen %{supported} verarbeiten", filename: filename.inspect, filever: , supported: FILE_VERSION_RANGE.inspect)
+        raise InvalidFileVersion, I18n.t(:open_layout_version_error, default: "The file %{filename} is structured according to version %{filever}, but this program can only process versions %{supported}.", filename: filename.inspect, filever: , supported: FILE_VERSION_RANGE.inspect)
       end
 
       if filever == 1 && have_barcode_objects?
         @warnings << I18n.t(:open_layout_old_barby, default: <<~EOT)
-          Diese Datei ist noch mit Barby-, statt den neueren Zint-Barcodes aufgebaut.
-          Daher müssen alle Barcodes geprüft und ggf. neu justiert werden!
-          Diese Warnung entfällt, sobald diese Datei einmal gespeichert wird.
+          This file uses Barby barcodes instead of the newer Zint barcodes.
+
+          Therefore, all barcodes must be checked and, if necessary, readjusted!
+
+          This warning will disappear once the file is saved.
         EOT
       end
 
       # ................................................................................................................................
-      # die allgemeine Layout-Einstellungen auslesen
+      # read the general layout settings
 
-      # kontrollieren, ob alle Nodes des Layouts existieren, ansonsten anlegen und als 'changed' markieren
+      # check whether all nodes of the layout exist, otherwise create them and mark as 'changed'
       lay_attrs = @xml_doc.at_xpath("//#{S_ROOT}/#{S_LAYOUT}")
       @attributes.each_pair do |attr_bez, attr|
         element = lay_attrs.at_xpath(attr.attr_name)
@@ -224,19 +226,19 @@ PRINT 1
         end
       end
 
-      # kontrollieren, ob die Datenquelle eine gültige Angabe ist, wenn nicht, dann den Benutzer informieren und auf Standard setzen
+      # check whether the data source is valid, if not, inform the user and set it to the default
       check_valid_datasourcetyp
 
-      # wenn bei Datensourectyp nicht 'none' eingetrage ist, also eine Datenquelle verwendet wird
-      # kontrollieren, ob das eingestellte Encoding eine gültige Angabe ist, wenn nicht, dann den Benutzer informieren und auf Standard setzen
+      # if the data source type is not 'none', so that a data source is used,
+      # check whether the configured encoding is valid, if not, inform the user and set it to the default
       unless get_attr_value(S_DATASOURCETYP) == NONE
         check_valid_encoding
       end
 
       # ................................................................................................................................
-      # die Chip-Einstellungen auslesen
+      # read the chip settings
 
-      # kontrollieren, ob alle Nodes des Chips existieren, ansonsten als 'changed' markieren, da sie angelegt werden
+      # check whether all nodes of the chip exist, otherwise mark as 'changed', since they are created
       chip_attrs = @xml_doc.at_xpath("//#{S_ROOT}/#{S_CHIP}")
       (1..CHIPPARAM_FIELD_COUNT).each do |i|
         attr_name = "#{S_PARAM}_#{i}"
@@ -274,9 +276,9 @@ PRINT 1
       # and object's Y means the text baseline, not the bounding box.
       if filever < 4
         @warnings << I18n.t(:open_layout_old_text_box, default: <<~EOT)
-          Diese Datei wurde mit MCC2 version < 1.5.0 erstellt und wurde nun konvertiert.
+          This file was created with an MCC2 version < 1.5.0 and has now been converted.
 
-          Bitte prüfen Sie, dass alle Texte an der richtigen Position stehen.
+          Please verify that all text elements are in the correct position.
         EOT
 
         converter = Class.new(Printer::Base) do
@@ -358,8 +360,8 @@ PRINT 1
 
       ensure_magsripe_attrs
 
-      # die Einstellungen der graphischen Objekte auslesen
-      # kontrollieren, ob alle Nodes der GraphicObjects existieren, ansonsten anlegen und als 'changed' markieren
+      # read the settings of the graphic objects
+      # check whether all nodes of the graphic objects exist, otherwise create them and mark as 'changed'
       @xml_doc.xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}").each do |go_struct|
         typ = go_struct.at_xpath(GOA_TYP).content
         go = LayoutObject::Graphic.get_object_by_typ(typ)
@@ -396,8 +398,8 @@ PRINT 1
     end
 
     def ensure_magsripe_attrs
-      # die Magnetstreifen-Einstellungen auslesen
-      # kontrollieren, ob alle Nodes des Magstripes existieren, ansonsten anlegen und als 'changed' markieren
+      # read the magnetic stripe settings
+      # check whether all nodes of the magstripe exist, otherwise create them and mark as 'changed'
       node_lay = @xml_doc.at_xpath("//#{S_ROOT}")
       node_ms = node_lay.at_xpath("//#{S_ROOT}//#{S_MAGSTRIPEPARAMS}")
       unless node_ms
@@ -451,9 +453,9 @@ PRINT 1
       LayoutObject::Chip.new chip_attrs
     end
 
-    # holt den Zweig mit den Einstellungen eines graphischen Objekts aus dem XML-File mit der Layout-Spezifikation
+    # gets the branch with the settings of a graphic object from the XML file with the layout specification
     # ==== Parameter
-    # +id+:: die Nummer, unter welcher das Attribut gespeichert ist
+    # +id+:: the number under which the attribute is stored
     private def get_objectnode_by_id(id)
       @xml_doc.at_xpath("(//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT})[#{id+1}]")
     end
@@ -471,8 +473,8 @@ PRINT 1
       node.at_xpath(attr).content if node
     end
 
-    # return true  - etwas verändert
-    #        false - nichts verändert
+    # return true  - something changed
+    #        false - nothing changed
     def set_object_by_ids(obj_ids, attr, value)
       ch = false
       obj_ids.each do |obj_id|
@@ -491,9 +493,9 @@ PRINT 1
       ch
     end
 
-    # Fügt ein Graphik-Objekt zur Layout-Definition hinzu
+    # Adds a graphic object to the layout definition
     # ==== Parameter
-    # +typ+:: Typ (Text, Barcode oder Bild)
+    # +typ+:: type (text, barcode or picture)
     # ==== Return
     # Object [XML-Node]
     def add_object(typ)
@@ -525,15 +527,15 @@ PRINT 1
       LayoutObject::Graphic.get_object_by_typ(typ, xml_elem: go, layout_file: self)
     end
 
-    # ermittelt die nächst höhere ID (beeinflusst die Darstellungsebene)
+    # determines the next higher ID (affects the display layer)
     def get_new_id
       @xml_doc.xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}").size
     end
 
-    # liest die ID's der graphischen Objekte aus der Layout-Definition (XML) aus und
-    # sortiert sie
+    # reads the IDs of the graphic objects from the layout definition (XML) and
+    # sorts them
     # ==== Return
-    # die sortierte Liste mit ID's [Array]
+    # the sorted list of IDs [Array]
     def sorted_id_list
       @xml_doc.xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}").size.times.to_a
     end
@@ -548,10 +550,10 @@ PRINT 1
 
     # Reindex the objects according to the passed array of obj_ids
     def reorder_id_list(obj_ids)
-      # Die ID's im XML entsprechend des ARRAY-Indexes über die alte ID setzen (ist automatisch eine Re-Indizierung zum Entfernen von Löschern.
-      # Dabei alle Objekte durchlaufen und im Array die Position der alten ID suchen und in die ID schreiben.
-      # Dies muss so getan werden.
-      # Wenn es anders herum versucht wird, d.h. das Array durchlaufen und dann das Objekt im XML gesucht, dann werden die ID's schon verändert und die Suche schlägt dann fehl.
+      # Set the IDs in the XML according to the array index by means of the old ID (this is automatically a re-indexing to remove gaps).
+      # To do so, iterate over all objects, find the position of the old ID in the array and write it to the ID.
+      # It must be done this way.
+      # If it's done the other way around, i.e. iterating over the array and then searching the object in the XML, then the IDs are already changed and the search fails.
       base = @xml_doc.at_xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}")
       elements = base.elements
       obj_ids.each do |id|
@@ -560,24 +562,24 @@ PRINT 1
       changed!
     end
 
-    # ermittelt den Inhalt eines Attributes des Layout-Abschnittes
+    # gets the content of an attribute of the layout section
     # ==== Return
-    # den Inhalt des Attributes [String]
+    # the content of the attribute [String]
     # ==== Parameter
-    # +attr_name+:: der Name des Attributes z.Bsp. 'datasource' Bitte vorwiegend Konstanten verwenden z. Bsp. S_DATASOURCE [String]
+    # +attr_name+:: the name of the attribute, e.g. 'datasource'. Please prefer constants, e.g. S_DATASOURCE [String]
     def get_attr_value(attr_name, base = S_LAYOUT)
       lay_attrs = @xml_doc.at_xpath("//#{S_ROOT}/#{base}")
       attr = lay_attrs.at_xpath(attr_name)
       attr&.content
     end
 
-    # setzt den Inhalt eines Attributes des Layout-Abschnittes
+    # sets the content of an attribute of the layout section
     # ==== Return
-    #   true wenn erfolgreich geändert
-    #   false wenn keine Änderung
+    #   true if changed successfully
+    #   false if nothing changed
     # ==== Parameter
-    # +attr_name+:: der Name des Attributes z.Bsp. 'datasource' Bitte vorwiegend Konstanten verwenden z. Bsp. S_DATASOURCE [String]
-    # +value+:: der Wert der geschrieben werden soll [String]
+    # +attr_name+:: the name of the attribute, e.g. 'datasource'. Please prefer constants, e.g. S_DATASOURCE [String]
+    # +value+:: the value to be written [String]
     def set_attr_value(attr_name, value, base = S_LAYOUT)
       lay_attrs = @xml_doc.at_xpath("//#{S_ROOT}/#{base}")
       attr = lay_attrs.at_xpath(attr_name)
@@ -590,11 +592,11 @@ PRINT 1
       end
     end
 
-    # fügt ein neues Atrtribut zur Liste der Attribute (@attributes) hinzu
+    # adds a new attribute to the list of attributes (@attributes)
     # ==== Parameter
-    # +name+::    der Name, den das Attribut erhalten soll
-    # +typ+::     der Typ
-    # +default+:: der Wert, mit dem das Attribut vorinitialisiert werden soll
+    # +name+::    the name of the attribute
+    # +typ+::     the type
+    # +default+:: the value to initialize the attribute with
     def add_attr(name, typ, default)
       attr = LayoutObject::GO_Attribut.new(name, typ, default)
       @attributes[attr.attr_name] = attr
@@ -602,8 +604,8 @@ PRINT 1
 
     def change_first_xpath_value(xpath, value)
       attr = @xml_doc.at_xpath(xpath)
-      raise I18n.t(:set_xpath_no_element_error, default: "Kein Element unter XPath %{xpath} in Datei %{filename} gefunden", xpath: xpath.inspect, filename: @filename) unless attr
-      puts I18n.t(:set_xpath_element, default: "Setze Element unter XPath %{xpath} in Datei %{filename} auf %{value}", xpath: xpath.inspect, filename: @filename, value: value.inspect)
+      raise I18n.t(:set_xpath_no_element_error, default: "No element found under XPath %{xpath} in file %{filename}", xpath: xpath.inspect, filename: @filename) unless attr
+      puts I18n.t(:set_xpath_element, default: "Set element under XPath %{xpath} in file %{filename} to %{value}", xpath: xpath.inspect, filename: @filename, value: value.inspect)
       if attr.content != value
         attr.content = value
         changed!
@@ -613,7 +615,7 @@ PRINT 1
     end
 
     def save
-      # IDs sequenziell nummerieren für Kompatibilität mit älteren mcc2
+      # Number the IDs sequentially for compatibility with older mcc2 versions
       @xml_doc.xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}/#{GRAPHICOBJECT}").each_with_index do |go_struct, idx|
         go_struct.at_xpath(GOA_ID).content = idx
       end
@@ -625,55 +627,55 @@ PRINT 1
       @changed = false
     end
 
-    # überprüft, ob der Wert Datasourcetyp in der Layoutdefinition ein gültiger Wert ist.
-    # Wenn nicht, wird ein Fehlerdialog angezeigt und der Standardwert gesetzt und das changed-Flag gesetzt
+    # checks whether the datasourcetyp value in the layout definition is valid.
+    # If not, an error dialog is shown, the default value is set and the changed flag is set
     def check_valid_datasourcetyp
       datasourcetyp = get_attr_value(S_DATASOURCETYP)
       unless DataMan.valid_datasourcetyp?(datasourcetyp)
         default = @attributes[S_DATASOURCETYP].attr_value
         set_attr_value(S_DATASOURCETYP, default)
         raise WrongDataSourceType, I18n.t(:open_layout_invalid_datasource_type, default: <<~EOTXT, datasourcetyp:, valid_types: VALID_DATASOURCES.join("', '"), new: default )
-          Der eingestellte Datenquellentyp '%{datasourcetyp}' ist ungültig.
+          The data source type '%{datasourcetyp}' is invalid.
 
-          Gültige Werte sind '%{valid_types}'.
+          Valid values are '%{valid_types}'.
 
-          Der Wert wird jetzt auf den Standardwert '%{new}'  gesetzt.
+          The value is now set to the default value '%{new}'.
 
-          Bitte stellen Sie in den Layouteigenschaften den korrekten Datenquellentyp
-          ein und speichern Sie die Einstellungen.
+          Please set the correct data source type in the layout properties
+          and save the settings.
         EOTXT
       end
     end
 
-    # überprüft, ob der Wert Datasourcencoding in der Layoutdefinition ein gültiger Wert ist.
-    # Wenn nicht, wird ein Fehlerdialog angezeigt und der Standardwert gesetzt und das changed-Flag gesetzt
+    # checks whether the datasourceencoding value in the layout definition is valid.
+    # If not, an error dialog is shown, the default value is set and the changed flag is set
     def check_valid_encoding
       datasource_encoding = get_attr_value(S_DATASOURCEENCODING)
       unless DataMan.valid_datasource_encoding?(datasource_encoding)
         default = "UTF-8"
         set_attr_value(S_DATASOURCEENCODING, default)
-        raise WrongDataSourceEncoding, I18n.t(:open_layout_invalid_datasource_encoding, default: <<-EOTXT, datasource_encoding:, valid_encodings: VALID_ENCODINGS.join("', '"))
-        Das eingestellte Encoding der Datenquelle '%{datasource_encoding}' ist ungültig.
+        raise WrongDataSourceEncoding, I18n.t(:open_layout_invalid_datasource_encoding, default: <<~EOTXT, datasource_encoding:, valid_encodings: VALID_ENCODINGS.join("', '"))
+          The data source encoding set to '%{datasource_encoding}' is invalid.
 
-        Gültige Werte sind '%{valid_encodings}'.
+          Valid values are '%{valid_encodings}'.
 
-        Bitte stellen Sie in den Layouteigenschaften das korrekte Encoding
-        ein und speichern Sie die Einstellungen.
+          Please set the correct encoding in the layout properties
+          and save the settings.
         EOTXT
       end
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # ersetllt ein neues Graphik-Objekt und kopiert alle Attributte des übergebenen, außer ID, Typ und Name
+    # creates a new graphic object and copies all attributes of the given one, except ID, type and name
     # ==== Parameter
-    # +node+:: die XML-Node des zu kopierenden Objekts, fals nil übergeben wurde, kehrt die Methode unverrichteter Dinge zurück
+    # +node+:: the XML node of the object to be copied, if nil is given, the method returns without doing anything
     def copy_objects(ids)
       ids.each do |id|
         obj = find_graphic_object_by_id(id)
 
         o = add_object(obj[GOA_TYP])
         obj.attributes.each do |attr|
-          # alle Attribute, außer Typ und Name kopieren, sofern sie vorhanden, ansonsten den Standard lassen
+          # copy all attributes except type and name if present, otherwise keep the default
           unless [GOA_TYP, GOA_NAME].include?(attr)
             o[attr] = obj[attr]
           end
@@ -715,7 +717,7 @@ PRINT 1
       num_elements.times.map {|t| after_id ? t + after_id + 1 : t }
     end
 
-    # löscht sie übergebene XML-Node aus dem Layout ohne Rückfrage, diese muss in der aufrufenden Methode durchgeführt werden
+    # deletes the given XML node from the layout without confirmation, which must be done in the calling method
     # ==== Parameter
     def delete_objects(ids)
       changed = false
@@ -737,7 +739,7 @@ PRINT 1
       datamantyp = get_attr_value(S_DATASOURCETYP)
       datasource = get_attr_value(S_DATASOURCE)
       encoding = get_attr_value(S_DATASOURCEENCODING)
-      # Ruby-1.9 kennt kein LATIN1
+      # Ruby-1.9 doesn't know LATIN1
       encoding = "iso-8859-1" if /latin1/i.match?(encoding)
 
       if datamantyp == DATABASE
@@ -782,7 +784,7 @@ PRINT 1
 
         # Attention: keep this in sync with SvgDrawer#draw_embedobject
         if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
-          # kein Layout angegeben -> dieses Objekt ignorieren
+          # no layout given -> ignore this object
         elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
           layout_file = LayoutFile.load_from_xml(path, go.layout_file.xpath_changes)
 
@@ -821,14 +823,14 @@ PRINT 1
       end.join("\n")
 
       @warnings << I18n.t(:open_layout_font_substituted, default: <<~EOT, fonts:)
-        Folgende Schriftarten sind auf diesem Computer nicht installiert und werden durch ähnliche Schriftarten mit gleicher Zeichenbreite ersetzt:
+        The following fonts are not installed on this computer and are replaced by similar fonts with the same character widths:
 
         %{fonts}
 
-        Beim Speichern wird die neue Schriftart in die Layout-Datei übernommen.
+        The new font is written to the layout file when it is saved.
 
-        Empfehlung: Legen Sie eine Font-Datei neben die Layout-Datei und wählen Sie diese als Schriftart "aus Font-Datei" aus.
-        Dann sieht das Layout auf jedem Computer gleich aus.
+        Recommendation: Place a font file next to the layout file and select it as font "from font file".
+        Then the layout looks the same on every computer.
       EOT
     end
 

@@ -40,20 +40,20 @@ module Mcc2
     autoload :DBF, "mcc2/dataman/dbf"
     autoload :None, "mcc2/dataman/none"
 
-    # ermittelt, ob der übergebene String eine erlaubtes Encoding ist
+    # determines whether the given String is an allowed encoding
     # === Return
-    # true oder false
-    # === Paramter
-    # +encoding+::    das Encoding [String]
+    # true or false
+    # === Parameter
+    # +encoding+::    the encoding [String]
     def self.valid_datasource_encoding?(encoding)
       VALID_ENCODINGS.include?(encoding.upcase)
     end
 
-    # ermittelt, ob der übergebene String eine erlaubte Datenquelle ist
+    # determines whether the given String is an allowed data source
     # === Return
-    # true oder false
-    # === Paramter
-    # +datasource+::    der Datenquellentyp [String]
+    # true or false
+    # === Parameter
+    # +datasource+::    the data source type [String]
     def self.valid_datasourcetyp?(datasource)
       VALID_DATASOURCES.include?(datasource)
     end
@@ -99,13 +99,13 @@ module Mcc2
     autoload :Embed,  "mcc2/layout_object/embed"
   end
 
-  # Konstanten-Definition
+  # Definition of constants
   TAB = 9.chr
 
   FRONT = 0
   BACK = 1
 
-  # das sind die Bezeichner von Attributen, die ein grafisches Objekt haben kann
+  # these are the identifiers of the attributes a graphic object can have
   GOA_NAME = "object_name"
   GOA_TYP = "object_typ"
   GOA_PAGE_NR = "page_nr"
@@ -140,7 +140,7 @@ module Mcc2
   GOA_BORDER_WIDTH = "border_width"
   GOA_CORNER_RADIUS = "corner_radius"
 
-  # das sind die Objektbezeichner
+  # these are the object identifiers
   GRAPHICOBJECTS = "GraphicObjects"
   GRAPHICOBJECT = "GraphicObject"
   TEXTOBJECT = "TextObject"

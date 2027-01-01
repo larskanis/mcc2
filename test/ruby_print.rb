@@ -15,7 +15,7 @@ if __FILE__ == $0
   # ~ include Fox
   #   require 'RMagick'
   #   include Magick
-  #   require 'rvg/rvg'        # f�r RMagick
+  # for RMagick
 
   require "tempfile"
 
@@ -57,9 +57,9 @@ class RubyPrinting
   def with_doc_printer(documentName, handleToPrinter)
     documentName << "\0"
     # ~ docinfo = [documentName].pack('px12')
-    docinfo = [documentName, nil, "TEXT"].pack("ppp") # das hat zumindest ein Blatt bef�rdert
-    # ~ docinfo = [documentName, nil, "RAW"].pack('ppp') # das tut so, als wenn es drucken will, tut es aber nicht
-    # ~ docinfo = [documentName, nil, nil].pack('ppp') # das tut nicht drucken wollen
+    docinfo = [documentName, nil, "TEXT"].pack("ppp") # this has at least fed a sheet
+    # ~ docinfo = [documentName, nil, "RAW"].pack('ppp') # this pretends to print, but doesn't
+    # ~ docinfo = [documentName, nil, nil].pack('ppp') # this doesn't print
     start_doc_printer(handleToPrinter, 1, docinfo)
     yield
   ensure
@@ -98,7 +98,7 @@ class RubyPrinting
 
   # --------------------------------------------------------------------------------------------------------------
   def show_print_dialog
-    # wird zwar gestartet, liefert aber keine gef�llte struktur zur�ck
+    # is started, but doesn't return a filled structure
     pdlg = Win32api4ruby::Comdlg.create_PRINTDLG
     pdlg[:hwndOwner] = 0
     pdlg[:hDevMode] = 0
@@ -376,5 +376,5 @@ if __FILE__ == $0
     Should be 3 lines in total, with a y at the end.
   EOF
   rp.print_doc(docString, devicename)
-  # ~ rp.print_doc_from_dialog(docString, nil) # funktioniert nicht
+  # ~ rp.print_doc_from_dialog(docString, nil) # doesn't work
 end

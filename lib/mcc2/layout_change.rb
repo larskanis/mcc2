@@ -41,11 +41,11 @@ module Mcc2
     end
 
     def undoName
-      I18n.t(:undo_name, default: "Rückgängig: %{label}", label: @label)
+      I18n.t(:undo_name, default: "Undo: %{label}", label: @label)
     end
 
     def redoName
-      I18n.t(:redo_name, default: "Wiederherstellen: %{label}", label: @label)
+      I18n.t(:redo_name, default: "Redo: %{label}", label: @label)
     end
 
     def canMerge?

@@ -1,12 +1,12 @@
 module Mcc2
-  # FehlerAuswahlDialog mit variablen Buttons zur Eingabe der Batchnummer
+  # Error selection dialog with variable buttons for entering the batch number
   class FXSelectionDialog < Fox::FXDialogBox
     include Fox
     attr_accessor :selection
 
     def initialize(owner, message, buttonlist)
       # Invoke base class initialize function first
-      super(owner, I18n.t(:question_dialog_caption, default: "Modusauswahl (bitte unterstrichenen Buchstabe drücken)"), DECOR_TITLE | DECOR_BORDER)
+      super(owner, I18n.t(:question_dialog_caption, default: "Mode selection (please press the underlined letter)"), DECOR_TITLE | DECOR_BORDER)
 
       # Bottom buttons
       FXVerticalFrame.new(self,

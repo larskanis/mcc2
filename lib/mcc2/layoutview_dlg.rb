@@ -19,7 +19,7 @@ class Dialogbox_layoutview
         w_dialogbox_layoutview.y = 331
         w_dialogbox_layoutview.width = 480
         w_dialogbox_layoutview.height = 644
-        w_dialogbox_layoutview.title = I18n.t("dialogbox_layoutview_title", scope: "dialogbox_layoutview", default: "Entwurfsansicht")
+        w_dialogbox_layoutview.title = I18n.t("dialogbox_layoutview_title", scope: "dialogbox_layoutview", default: "Draft view")
         FX::Splitter.new(@dialogbox_layoutview) { |w_splitter_layoutview|
           @splitter_layoutview = w_splitter_layoutview
           w_splitter_layoutview.wdg_name = "splitter_layoutview"
@@ -48,8 +48,8 @@ class Dialogbox_layoutview
                 w_button_up.y = 2
                 w_button_up.width = 67
                 w_button_up.height = 24
-                w_button_up.text = I18n.t("button_up_text", scope: "dialogbox_layoutview", default: "hoch ^")
-                w_button_up.tipText = I18n.t("button_up_tipText", scope: "dialogbox_layoutview", default: "Mit diesem Button wird das Objekt eine Zeile nach oben verschoben.")
+                w_button_up.text = I18n.t("button_up_text", scope: "dialogbox_layoutview", default: "up ^")
+                w_button_up.tipText = I18n.t("button_up_tipText", scope: "dialogbox_layoutview", default: "This button moves the object up one line.")
                 w_button_up.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Button.new(@verticalframe_steuerung) { |w_button_down|
@@ -61,8 +61,8 @@ class Dialogbox_layoutview
                 w_button_down.y = 26
                 w_button_down.width = 67
                 w_button_down.height = 24
-                w_button_down.text = I18n.t("button_down_text", scope: "dialogbox_layoutview", default: "runter v")
-                w_button_down.tipText = I18n.t("button_down_tipText", scope: "dialogbox_layoutview", default: "Mit diesem Button wird das Objekt eine Zeile nach oben verschoben.")
+                w_button_down.text = I18n.t("button_down_text", scope: "dialogbox_layoutview", default: "down v")
+                w_button_down.tipText = I18n.t("button_down_tipText", scope: "dialogbox_layoutview", default: "This button moves the object down one line.")
                 w_button_down.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Packer.new(@verticalframe_steuerung) { |w_packer1|
@@ -84,8 +84,8 @@ class Dialogbox_layoutview
                 w_button_copy.y = 50
                 w_button_copy.width = 67
                 w_button_copy.height = 24
-                w_button_copy.text = I18n.t("button_copy_text", scope: "dialogbox_layoutview", default: "kopieren")
-                w_button_copy.tipText = I18n.t("button_copy_tipText", scope: "dialogbox_layoutview", default: "kopiert das selektierte Objekt und übernimmt alle Eigenschaften, außer dem Namen")
+                w_button_copy.text = I18n.t("button_copy_text", scope: "dialogbox_layoutview", default: "copy")
+                w_button_copy.tipText = I18n.t("button_copy_tipText", scope: "dialogbox_layoutview", default: "copies the selected object and adopts all properties except the name")
                 w_button_copy.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Button.new(@verticalframe_steuerung) { |w_button_delete|
@@ -97,8 +97,8 @@ class Dialogbox_layoutview
                 w_button_delete.y = 74
                 w_button_delete.width = 67
                 w_button_delete.height = 24
-                w_button_delete.text = I18n.t("button_delete_text", scope: "dialogbox_layoutview", default: "löschen")
-                w_button_delete.tipText = I18n.t("button_delete_tipText", scope: "dialogbox_layoutview", default: "Löscht die selektierten Objekte (Taste Entf)")
+                w_button_delete.text = I18n.t("button_delete_text", scope: "dialogbox_layoutview", default: "delete")
+                w_button_delete.tipText = I18n.t("button_delete_tipText", scope: "dialogbox_layoutview", default: "Deletes the selected objects (Del key)")
                 w_button_delete.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Matrix.new(@verticalframe_steuerung) { |w_matrix97|
@@ -131,7 +131,7 @@ class Dialogbox_layoutview
                   w_button_move_up.width = 17
                   w_button_move_up.height = 22
                   w_button_move_up.text = I18n.t("button_move_up_text", scope: "dialogbox_layoutview", default: "↑")
-                  w_button_move_up.tipText = I18n.t("button_move_up_tipText", scope: "dialogbox_layoutview", default: "markierte Objekte verschieben\nauch über Cursortasten\n0.1mm mit Shift-Taste\n10mm mit Ctrl-Taste")
+                  w_button_move_up.tipText = I18n.t("button_move_up_tipText", scope: "dialogbox_layoutview", default: "move selected objects\nalso using arrow keys\n0.1mm with Shift key\n10mm with Ctrl key")
                   w_button_move_up.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Packer.new(@matrix97) { |w_packer75|
@@ -153,7 +153,7 @@ class Dialogbox_layoutview
                   w_button_move_left.width = 17
                   w_button_move_left.height = 22
                   w_button_move_left.text = I18n.t("button_move_left_text", scope: "dialogbox_layoutview", default: "←")
-                  w_button_move_left.tipText = I18n.t("button_move_left_tipText", scope: "dialogbox_layoutview", default: "markierte Objekte verschieben\nauch über Cursortasten\n0.1mm mit Shift-Taste\n10mm mit Ctrl-Taste")
+                  w_button_move_left.tipText = I18n.t("button_move_left_tipText", scope: "dialogbox_layoutview", default: "move selected objects\nalso using arrow keys\n0.1mm with Shift key\n10mm with Ctrl key")
                   w_button_move_left.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Button.new(@matrix97) { |w_button_move_down|
@@ -166,7 +166,7 @@ class Dialogbox_layoutview
                   w_button_move_down.width = 17
                   w_button_move_down.height = 22
                   w_button_move_down.text = I18n.t("button_move_down_text", scope: "dialogbox_layoutview", default: "↓")
-                  w_button_move_down.tipText = I18n.t("button_move_down_tipText", scope: "dialogbox_layoutview", default: "markierte Objekte verschieben\nauch über Cursortasten\n0.1mm mit Shift-Taste\n10mm mit Ctrl-Taste")
+                  w_button_move_down.tipText = I18n.t("button_move_down_tipText", scope: "dialogbox_layoutview", default: "move selected objects\nalso using arrow keys\n0.1mm with Shift key\n10mm with Ctrl key")
                   w_button_move_down.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Button.new(@matrix97) { |w_button_move_right|
@@ -179,7 +179,7 @@ class Dialogbox_layoutview
                   w_button_move_right.width = 17
                   w_button_move_right.height = 22
                   w_button_move_right.text = I18n.t("button_move_right_text", scope: "dialogbox_layoutview", default: "→")
-                  w_button_move_right.tipText = I18n.t("button_move_right_tipText", scope: "dialogbox_layoutview", default: "markierte Objekte verschieben\nauch über Cursortasten\n0.1mm mit Shift-Taste\n10mm mit Ctrl-Taste")
+                  w_button_move_right.tipText = I18n.t("button_move_right_tipText", scope: "dialogbox_layoutview", default: "move selected objects\nalso using arrow keys\n0.1mm with Shift key\n10mm with Ctrl key")
                   w_button_move_right.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
               }
@@ -228,8 +228,8 @@ class Dialogbox_layoutview
                 w_tabitem_allgemein.y = 6
                 w_tabitem_allgemein.width = 60
                 w_tabitem_allgemein.height = 24
-                w_tabitem_allgemein.text = I18n.t("tabitem_allgemein_text", scope: "dialogbox_layoutview", default: "Allgemein")
-                w_tabitem_allgemein.tipText = I18n.t("tabitem_allgemein_tipText", scope: "dialogbox_layoutview", default: "Hier werden alle allgemeinen Einstellungen vorgenommen, die das gesamte Layout betreffen.")
+                w_tabitem_allgemein.text = I18n.t("tabitem_allgemein_text", scope: "dialogbox_layoutview", default: "General")
+                w_tabitem_allgemein.tipText = I18n.t("tabitem_allgemein_tipText", scope: "dialogbox_layoutview", default: "All general settings that affect the entire layout are made here.")
                 w_tabitem_allgemein.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Matrix.new(@tabbook_objectattributes) { |w_matrix153|
@@ -252,7 +252,7 @@ class Dialogbox_layoutview
                   w_label_datasource_typ.y = 4
                   w_label_datasource_typ.width = 67
                   w_label_datasource_typ.height = 20
-                  w_label_datasource_typ.text = I18n.t("label_datasource_typ_text", scope: "dialogbox_layoutview", default: "Datenquelle")
+                  w_label_datasource_typ.text = I18n.t("label_datasource_typ_text", scope: "dialogbox_layoutview", default: "Data source")
                   w_label_datasource_typ.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::ComboBox.new(@matrix153) { |w_combobox_datasource_typ|
@@ -275,7 +275,7 @@ class Dialogbox_layoutview
                   w_label_datasource_encoding.y = 30
                   w_label_datasource_encoding.width = 60
                   w_label_datasource_encoding.height = 20
-                  w_label_datasource_encoding.text = I18n.t("label_datasource_encoding_text", scope: "dialogbox_layoutview", default: "Kodierung")
+                  w_label_datasource_encoding.text = I18n.t("label_datasource_encoding_text", scope: "dialogbox_layoutview", default: "Encoding")
                   w_label_datasource_encoding.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::ComboBox.new(@matrix153) { |w_combobox_datasource_encoding|
@@ -298,7 +298,7 @@ class Dialogbox_layoutview
                   w_label_contactless.y = 56
                   w_label_contactless.width = 60
                   w_label_contactless.height = 20
-                  w_label_contactless.text = I18n.t("label_contactless_text", scope: "dialogbox_layoutview", default: "Kontaktlos")
+                  w_label_contactless.text = I18n.t("label_contactless_text", scope: "dialogbox_layoutview", default: "Contactless")
                   w_label_contactless.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::CheckButton.new(@matrix153) { |w_checkbutton_contactless|
@@ -312,7 +312,7 @@ class Dialogbox_layoutview
                   w_checkbutton_contactless.width = 17
                   w_checkbutton_contactless.height = 17
                   w_checkbutton_contactless.text = I18n.t("checkbutton_contactless_text", scope: "dialogbox_layoutview", default: "")
-                  w_checkbutton_contactless.tipText = I18n.t("checkbutton_contactless_tipText", scope: "dialogbox_layoutview", default: "Aktivieren Sie dieses Kästchen, wenn bei der Karte ein kontaktloser Chip personalisiert werden soll. ")
+                  w_checkbutton_contactless.tipText = I18n.t("checkbutton_contactless_tipText", scope: "dialogbox_layoutview", default: "Activate this box if a contactless chip is to be personalized on the card.")
                   w_checkbutton_contactless.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Label.new(@matrix153) { |w_label_contact|
@@ -338,7 +338,7 @@ class Dialogbox_layoutview
                   w_checkbutton_contact.width = 17
                   w_checkbutton_contact.height = 17
                   w_checkbutton_contact.text = I18n.t("checkbutton_contact_text", scope: "dialogbox_layoutview", default: "")
-                  w_checkbutton_contact.tipText = I18n.t("checkbutton_contact_tipText", scope: "dialogbox_layoutview", default: "Aktivieren Sie dieses Kästchen, wenn bei der Karte ein Kontakt-Chip personalisiert werden soll.")
+                  w_checkbutton_contact.tipText = I18n.t("checkbutton_contact_tipText", scope: "dialogbox_layoutview", default: "Activate this check box if a contact chip is to be personalized on the card.")
                   w_checkbutton_contact.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Label.new(@matrix153) { |w_label_magstripe|
@@ -350,7 +350,7 @@ class Dialogbox_layoutview
                   w_label_magstripe.y = 104
                   w_label_magstripe.width = 84
                   w_label_magstripe.height = 20
-                  w_label_magstripe.text = I18n.t("label_magstripe_text", scope: "dialogbox_layoutview", default: "Magnetstreifen")
+                  w_label_magstripe.text = I18n.t("label_magstripe_text", scope: "dialogbox_layoutview", default: "Magnetic stripe")
                   w_label_magstripe.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::CheckButton.new(@matrix153) { |w_checkbutton_magstripe|
@@ -364,7 +364,7 @@ class Dialogbox_layoutview
                   w_checkbutton_magstripe.width = 17
                   w_checkbutton_magstripe.height = 17
                   w_checkbutton_magstripe.text = I18n.t("checkbutton_magstripe_text", scope: "dialogbox_layoutview", default: "")
-                  w_checkbutton_magstripe.tipText = I18n.t("checkbutton_magstripe_tipText", scope: "dialogbox_layoutview", default: "Aktivieren Sie dieses Kästchen, wenn bei der Karte der Magnetstreifen personalisiert werden soll.")
+                  w_checkbutton_magstripe.tipText = I18n.t("checkbutton_magstripe_tipText", scope: "dialogbox_layoutview", default: "Activate this box if the magnetic stripe on the card is to be personalized.")
                   w_checkbutton_magstripe.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Label.new(@matrix153) { |w_label_page_size|
@@ -376,7 +376,7 @@ class Dialogbox_layoutview
                   w_label_page_size.y = 128
                   w_label_page_size.width = 68
                   w_label_page_size.height = 20
-                  w_label_page_size.text = I18n.t("label_page_size_text", scope: "dialogbox_layoutview", default: "Seitengröße")
+                  w_label_page_size.text = I18n.t("label_page_size_text", scope: "dialogbox_layoutview", default: "Page size")
                   w_label_page_size.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::HorizontalFrame.new(@matrix153) { |w_horizontalframe719|
@@ -396,7 +396,7 @@ class Dialogbox_layoutview
                     w_textfield_page_width.width = 172
                     w_textfield_page_width.height = 22
                     w_textfield_page_width.numColumns = 10
-                    w_textfield_page_width.tipText = I18n.t("textfield_page_width_tipText", scope: "dialogbox_layoutview", default: "Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.")
+                    w_textfield_page_width.tipText = I18n.t("textfield_page_width_tipText", scope: "dialogbox_layoutview", default: "Width of the page in mm.")
                     w_textfield_page_width.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@horizontalframe719) { |w_textfield_page_height|
@@ -409,7 +409,7 @@ class Dialogbox_layoutview
                     w_textfield_page_height.width = 173
                     w_textfield_page_height.height = 22
                     w_textfield_page_height.numColumns = 10
-                    w_textfield_page_height.tipText = I18n.t("textfield_page_height_tipText", scope: "dialogbox_layoutview", default: "Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.")
+                    w_textfield_page_height.tipText = I18n.t("textfield_page_height_tipText", scope: "dialogbox_layoutview", default: "Height of the page in mm.")
                     w_textfield_page_height.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@horizontalframe719) { |w_label_page_size_mm|
@@ -453,7 +453,7 @@ class Dialogbox_layoutview
                     w_textfield_x_offset.width = 172
                     w_textfield_x_offset.height = 22
                     w_textfield_x_offset.numColumns = 10
-                    w_textfield_x_offset.tipText = I18n.t("textfield_x_offset_tipText", scope: "dialogbox_layoutview", default: "Mit diesem Wert wird das gesamte Druckbild um die X-Achse verschoben.")
+                    w_textfield_x_offset.tipText = I18n.t("textfield_x_offset_tipText", scope: "dialogbox_layoutview", default: "This value shifts the entire print image along the X-axis.")
                     w_textfield_x_offset.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@horizontalframe720) { |w_textfield_y_offset|
@@ -466,7 +466,7 @@ class Dialogbox_layoutview
                     w_textfield_y_offset.width = 173
                     w_textfield_y_offset.height = 22
                     w_textfield_y_offset.numColumns = 10
-                    w_textfield_y_offset.tipText = I18n.t("textfield_y_offset_tipText", scope: "dialogbox_layoutview", default: "Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.")
+                    w_textfield_y_offset.tipText = I18n.t("textfield_y_offset_tipText", scope: "dialogbox_layoutview", default: "This value shifts the entire print image along the Y-axis.")
                     w_textfield_y_offset.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@horizontalframe720) { |w_label_offset_mm|
@@ -490,7 +490,7 @@ class Dialogbox_layoutview
                   w_label_duplex.y = 180
                   w_label_duplex.width = 71
                   w_label_duplex.height = 20
-                  w_label_duplex.text = I18n.t("label_duplex_text", scope: "dialogbox_layoutview", default: "Duplexdruck")
+                  w_label_duplex.text = I18n.t("label_duplex_text", scope: "dialogbox_layoutview", default: "Duplex printing")
                   w_label_duplex.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::CheckButton.new(@matrix153) { |w_checkbutton_duplex|
@@ -505,7 +505,7 @@ class Dialogbox_layoutview
                   w_checkbutton_duplex.width = 17
                   w_checkbutton_duplex.height = 17
                   w_checkbutton_duplex.text = I18n.t("checkbutton_duplex_text", scope: "dialogbox_layoutview", default: "")
-                  w_checkbutton_duplex.tipText = I18n.t("checkbutton_duplex_tipText", scope: "dialogbox_layoutview", default: "Aktivieren Sie dieses Kästchen, wenn die Karte Duplex personalisiert werden soll.")
+                  w_checkbutton_duplex.tipText = I18n.t("checkbutton_duplex_tipText", scope: "dialogbox_layoutview", default: "Activate this box if the card is to be personalized in duplex.")
                   w_checkbutton_duplex.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Label.new(@matrix153) { |w_label_flip_front|
@@ -517,7 +517,7 @@ class Dialogbox_layoutview
                   w_label_flip_front.y = 204
                   w_label_flip_front.width = 65
                   w_label_flip_front.height = 20
-                  w_label_flip_front.text = I18n.t("label_flip_front_text", scope: "dialogbox_layoutview", default: "Vorderseite")
+                  w_label_flip_front.text = I18n.t("label_flip_front_text", scope: "dialogbox_layoutview", default: "Front")
                 }
                 FX::HorizontalFrame.new(@matrix153) { |w_horizontalframe755|
                   @horizontalframe755 = w_horizontalframe755
@@ -534,7 +534,7 @@ class Dialogbox_layoutview
                     w_checkbutton_flip_front.state = true
                     w_checkbutton_flip_front.width = 75
                     w_checkbutton_flip_front.height = 20
-                    w_checkbutton_flip_front.text = I18n.t("checkbutton_flip_front_text", scope: "dialogbox_layoutview", default: "X spiegeln")
+                    w_checkbutton_flip_front.text = I18n.t("checkbutton_flip_front_text", scope: "dialogbox_layoutview", default: "mirror X")
                   }
                   FX::CheckButton.new(@horizontalframe755) { |w_checkbutton_flop_front|
                     @checkbutton_flop_front = w_checkbutton_flop_front
@@ -543,7 +543,7 @@ class Dialogbox_layoutview
                     w_checkbutton_flop_front.x = 75
                     w_checkbutton_flop_front.width = 74
                     w_checkbutton_flop_front.height = 20
-                    w_checkbutton_flop_front.text = I18n.t("checkbutton_flop_front_text", scope: "dialogbox_layoutview", default: "Y spiegeln")
+                    w_checkbutton_flop_front.text = I18n.t("checkbutton_flop_front_text", scope: "dialogbox_layoutview", default: "mirror Y")
                   }
                 }
                 FX::Label.new(@matrix153) { |w_label_flip_back|
@@ -555,7 +555,7 @@ class Dialogbox_layoutview
                   w_label_flip_back.y = 228
                   w_label_flip_back.width = 53
                   w_label_flip_back.height = 20
-                  w_label_flip_back.text = I18n.t("label_flip_back_text", scope: "dialogbox_layoutview", default: "Rückseite")
+                  w_label_flip_back.text = I18n.t("label_flip_back_text", scope: "dialogbox_layoutview", default: "Rear")
                 }
                 FX::HorizontalFrame.new(@matrix153) { |w_horizontalframe756|
                   @horizontalframe756 = w_horizontalframe756
@@ -571,7 +571,7 @@ class Dialogbox_layoutview
                     w_checkbutton_flip_back.font = FX::Font.new.from_s("Tahoma|80|40|5|0|0|0").to_FXFont
                     w_checkbutton_flip_back.width = 75
                     w_checkbutton_flip_back.height = 20
-                    w_checkbutton_flip_back.text = I18n.t("checkbutton_flip_back_text", scope: "dialogbox_layoutview", default: "X spiegeln")
+                    w_checkbutton_flip_back.text = I18n.t("checkbutton_flip_back_text", scope: "dialogbox_layoutview", default: "mirror X")
                   }
                   FX::CheckButton.new(@horizontalframe756) { |w_checkbutton_flop_back|
                     @checkbutton_flop_back = w_checkbutton_flop_back
@@ -580,7 +580,7 @@ class Dialogbox_layoutview
                     w_checkbutton_flop_back.x = 75
                     w_checkbutton_flop_back.width = 74
                     w_checkbutton_flop_back.height = 20
-                    w_checkbutton_flop_back.text = I18n.t("checkbutton_flop_back_text", scope: "dialogbox_layoutview", default: "Y spiegeln")
+                    w_checkbutton_flop_back.text = I18n.t("checkbutton_flop_back_text", scope: "dialogbox_layoutview", default: "mirror Y")
                   }
                 }
               }
@@ -593,7 +593,7 @@ class Dialogbox_layoutview
                 w_tabitem_chip.width = 32
                 w_tabitem_chip.height = 24
                 w_tabitem_chip.text = I18n.t("tabitem_chip_text", scope: "dialogbox_layoutview", default: "Chip")
-                w_tabitem_chip.tipText = I18n.t("tabitem_chip_tipText", scope: "dialogbox_layoutview", default: "Hier werden alle Chipparameter eingetragen, unabhängig davon, ob dann tatsächlich die Chipkodierung stattfindet")
+                w_tabitem_chip.tipText = I18n.t("tabitem_chip_tipText", scope: "dialogbox_layoutview", default: "All chip parameters are entered here, regardless of whether the chip encoding actually takes place or not.")
                 w_tabitem_chip.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::VerticalFrame.new(@tabbook_objectattributes) { |w_verticalframe_chip|
@@ -613,7 +613,7 @@ class Dialogbox_layoutview
                   w_label_chip_description.y = 2
                   w_label_chip_description.width = 420
                   w_label_chip_description.height = 22
-                  w_label_chip_description.text = I18n.t("label_chip_description_text", scope: "dialogbox_layoutview", default: "Alle Chip-Parameter sind Schlüssel-Wert-Paare in der Form \"key=value\"")
+                  w_label_chip_description.text = I18n.t("label_chip_description_text", scope: "dialogbox_layoutview", default: "All chip parameters are key-value pairs in the form \"key=value\"")
                 }
               }
               FX::TabItem.new(@tabbook_objectattributes) { |w_tabitem_magstripe|
@@ -624,8 +624,8 @@ class Dialogbox_layoutview
                 w_tabitem_magstripe.y = 6
                 w_tabitem_magstripe.width = 88
                 w_tabitem_magstripe.height = 24
-                w_tabitem_magstripe.text = I18n.t("tabitem_magstripe_text", scope: "dialogbox_layoutview", default: "Magnetstreifen")
-                w_tabitem_magstripe.tipText = I18n.t("tabitem_magstripe_tipText", scope: "dialogbox_layoutview", default: "Hier werden alle Magnetstreifeneinstellungen vorgenommen, unabhängig davon, ob der Magnetstreifen tatsächlich personalisiert wird.")
+                w_tabitem_magstripe.text = I18n.t("tabitem_magstripe_text", scope: "dialogbox_layoutview", default: "Magnetic stripe")
+                w_tabitem_magstripe.tipText = I18n.t("tabitem_magstripe_tipText", scope: "dialogbox_layoutview", default: "All magnetic stripe settings are made here, regardless of whether the magnetic stripe is actually being personalized.")
                 w_tabitem_magstripe.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Matrix.new(@tabbook_objectattributes) { |w_matrix180|
@@ -647,7 +647,7 @@ class Dialogbox_layoutview
                   w_label_spur1.y = 4
                   w_label_spur1.width = 35
                   w_label_spur1.height = 20
-                  w_label_spur1.text = I18n.t("label_spur1_text", scope: "dialogbox_layoutview", default: "Spur1")
+                  w_label_spur1.text = I18n.t("label_spur1_text", scope: "dialogbox_layoutview", default: "Track 1")
                   w_label_spur1.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::HorizontalFrame.new(@matrix180) { |w_horizontalframe771|
@@ -687,7 +687,7 @@ class Dialogbox_layoutview
                   w_label_spur2.y = 32
                   w_label_spur2.width = 35
                   w_label_spur2.height = 20
-                  w_label_spur2.text = I18n.t("label_spur2_text", scope: "dialogbox_layoutview", default: "Spur2")
+                  w_label_spur2.text = I18n.t("label_spur2_text", scope: "dialogbox_layoutview", default: "Track 2")
                   w_label_spur2.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::HorizontalFrame.new(@matrix180) { |w_horizontalframe772|
@@ -727,7 +727,7 @@ class Dialogbox_layoutview
                   w_label_spur3.y = 60
                   w_label_spur3.width = 35
                   w_label_spur3.height = 20
-                  w_label_spur3.text = I18n.t("label_spur3_text", scope: "dialogbox_layoutview", default: "Spur3")
+                  w_label_spur3.text = I18n.t("label_spur3_text", scope: "dialogbox_layoutview", default: "Track 3")
                   w_label_spur3.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::HorizontalFrame.new(@matrix180) { |w_horizontalframe773|
@@ -768,8 +768,8 @@ class Dialogbox_layoutview
                 w_tabitem_object.y = 6
                 w_tabitem_object.width = 43
                 w_tabitem_object.height = 24
-                w_tabitem_object.text = I18n.t("tabitem_object_text", scope: "dialogbox_layoutview", default: "Objekt")
-                w_tabitem_object.tipText = I18n.t("tabitem_object_tipText", scope: "dialogbox_layoutview", default: "Hier werden alle allgemeinen Einstellungen zum ausgewählten Graphik-Objekt durchgeführt.")
+                w_tabitem_object.text = I18n.t("tabitem_object_text", scope: "dialogbox_layoutview", default: "Object")
+                w_tabitem_object.tipText = I18n.t("tabitem_object_tipText", scope: "dialogbox_layoutview", default: "All general settings for the selected graphic object are made here.")
                 w_tabitem_object.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::VerticalFrame.new(@tabbook_objectattributes) { |w_verticalframe_object|
@@ -814,7 +814,7 @@ class Dialogbox_layoutview
                     w_textfield_name.width = 355
                     w_textfield_name.height = 22
                     w_textfield_name.numColumns = 10
-                    w_textfield_name.tipText = I18n.t("textfield_name_tipText", scope: "dialogbox_layoutview", default: "Der Name ist nur für die Anzeige in der Objektliste und bei bestimmten Aktionen notwendig, sollte aber dennoch in einen aussagekräftigen Namen geändert werden.")
+                    w_textfield_name.tipText = I18n.t("textfield_name_tipText", scope: "dialogbox_layoutview", default: "The name is only necessary for the display in the object list and for certain actions, but should nevertheless be changed to a meaningful name.")
                     w_textfield_name.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix1) { |w_label_name_empty|
@@ -837,7 +837,7 @@ class Dialogbox_layoutview
                     w_label_textblock.y = 30
                     w_label_textblock.width = 35
                     w_label_textblock.height = 20
-                    w_label_textblock.text = I18n.t("label_textblock_text", scope: "dialogbox_layoutview", default: "Daten")
+                    w_label_textblock.text = I18n.t("label_textblock_text", scope: "dialogbox_layoutview", default: "Data")
                     w_label_textblock.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::VerticalFrame.new(@matrix1) { |w_verticalframe44|
@@ -859,7 +859,7 @@ class Dialogbox_layoutview
                       w_textfield_data.y = 1
                       w_textfield_data.width = 353
                       w_textfield_data.height = 178
-                      w_textfield_data.tipText = I18n.t("textfield_data_tipText", scope: "dialogbox_layoutview", default: "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\nIn diesem Feld können mehrerer Zeilen eingegeben werden.\nPlatzhalter aus einer Datenquelle werden nach der Syntax\n{feldname[anfang,laenge]} gebildet.")
+                      w_textfield_data.tipText = I18n.t("textfield_data_tipText", scope: "dialogbox_layoutview", default: "Contains the data to be printed on the card later.\nMultiple lines can be entered in this field.\nPlaceholders from a data source are formed according to the syntax\n{fieldname[start,length]}.")
                     }
                   }
                   FX::VerticalFrame.new(@matrix1) { |w_verticalframe464|
@@ -877,7 +877,7 @@ class Dialogbox_layoutview
                       w_menubutton_enhanced_data_text_edit.width = 19
                       w_menubutton_enhanced_data_text_edit.height = 13
                       w_menubutton_enhanced_data_text_edit.text = I18n.t("menubutton_enhanced_data_text_edit_text", scope: "dialogbox_layoutview", default: "")
-                      w_menubutton_enhanced_data_text_edit.tipText = I18n.t("menubutton_enhanced_data_text_edit_tipText", scope: "dialogbox_layoutview", default: "Fügt an der Cusor-Position ein Datenfeld\naus der ausgewälten Datenquelle ein")
+                      w_menubutton_enhanced_data_text_edit.tipText = I18n.t("menubutton_enhanced_data_text_edit_tipText", scope: "dialogbox_layoutview", default: "Inserts a data field\nfrom the selected data source at the cursor position")
                       FX::MenuPane.new(@menubutton_enhanced_data_text_edit) { |w_menupane_enhanced_data_text_edit|
                         @menupane_enhanced_data_text_edit = w_menupane_enhanced_data_text_edit
                         w_menupane_enhanced_data_text_edit.wdg_name = "menupane_enhanced_data_text_edit"
@@ -894,7 +894,7 @@ class Dialogbox_layoutview
                       w_menubutton_insert_style_into_data.width = 19
                       w_menubutton_insert_style_into_data.height = 13
                       w_menubutton_insert_style_into_data.text = I18n.t("menubutton_insert_style_into_data_text", scope: "dialogbox_layoutview", default: "")
-                      w_menubutton_insert_style_into_data.tipText = I18n.t("menubutton_insert_style_into_data_tipText", scope: "dialogbox_layoutview", default: "Fügt um den markierten Text den ausgewählten Textstil ein.")
+                      w_menubutton_insert_style_into_data.tipText = I18n.t("menubutton_insert_style_into_data_tipText", scope: "dialogbox_layoutview", default: "Applies the selected text style to the highlighted text.")
                       FX::MenuPane.new(@menubutton_insert_style_into_data) { |w_menupane72|
                         @menupane72 = w_menupane72
                         w_menupane72.wdg_name = "menupane72"
@@ -911,7 +911,7 @@ class Dialogbox_layoutview
                     w_label_textfield.y = 214
                     w_label_textfield.width = 35
                     w_label_textfield.height = 20
-                    w_label_textfield.text = I18n.t("label_textfield_text", scope: "dialogbox_layoutview", default: "Daten")
+                    w_label_textfield.text = I18n.t("label_textfield_text", scope: "dialogbox_layoutview", default: "Data")
                     w_label_textfield.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix1) { |w_textfield_data_non_text|
@@ -924,7 +924,7 @@ class Dialogbox_layoutview
                     w_textfield_data_non_text.width = 355
                     w_textfield_data_non_text.height = 22
                     w_textfield_data_non_text.numColumns = 10
-                    w_textfield_data_non_text.tipText = I18n.t("textfield_data_non_text_tipText", scope: "dialogbox_layoutview", default: "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\nIn diesem Feld kann nur 1 Zeile eingegeben werden.\nPlatzhalter aus einer Datenquelle werden nach der Syntax\n{feldname[anfang,laenge]} gebildet.")
+                    w_textfield_data_non_text.tipText = I18n.t("textfield_data_non_text_tipText", scope: "dialogbox_layoutview", default: "Contains the data that will later be printed on the card.\nOnly 1 line can be entered in this field.\nPlaceholders from a data source are formed according to the syntax\n{fieldname[start,length]}.")
                   }
                   FX::VerticalFrame.new(@matrix1) { |w_verticalframe476|
                     @verticalframe476 = w_verticalframe476
@@ -939,7 +939,7 @@ class Dialogbox_layoutview
                       w_menubutton_enhanced_data_edit.width = 19
                       w_menubutton_enhanced_data_edit.height = 13
                       w_menubutton_enhanced_data_edit.text = I18n.t("menubutton_enhanced_data_edit_text", scope: "dialogbox_layoutview", default: "")
-                      w_menubutton_enhanced_data_edit.tipText = I18n.t("menubutton_enhanced_data_edit_tipText", scope: "dialogbox_layoutview", default: "Fügt an der Cusor-Position ein Datenfeld\naus der ausgewälten Datenquelle ein")
+                      w_menubutton_enhanced_data_edit.tipText = I18n.t("menubutton_enhanced_data_edit_tipText", scope: "dialogbox_layoutview", default: "Inserts a data field\nfrom the selected data source at the cursor position")
                       FX::MenuPane.new(@menubutton_enhanced_data_edit) { |w_menupane63|
                         @menupane63 = w_menupane63
                         w_menupane63.wdg_name = "menupane63"
@@ -957,7 +957,7 @@ class Dialogbox_layoutview
                     w_label_sample_data.y = 240
                     w_label_sample_data.width = 74
                     w_label_sample_data.height = 20
-                    w_label_sample_data.text = I18n.t("label_sample_data_text", scope: "dialogbox_layoutview", default: "Beispieldaten")
+                    w_label_sample_data.text = I18n.t("label_sample_data_text", scope: "dialogbox_layoutview", default: "Sample data")
                     w_label_sample_data.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::VerticalFrame.new(@matrix1) { |w_verticalframe267|
@@ -979,7 +979,7 @@ class Dialogbox_layoutview
                       w_textfield_sample_data.y = 1
                       w_textfield_sample_data.width = 353
                       w_textfield_sample_data.height = 178
-                      w_textfield_sample_data.tipText = I18n.t("textfield_sample_data_tipText", scope: "dialogbox_layoutview", default: "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\nIn diesem Feld können mehrerer Zeilen eingegeben werden.\nPlatzhalter aus einer Datenquelle werden nach der Syntax\n{feldname[anfang,laenge]} gebildet.")
+                      w_textfield_sample_data.tipText = I18n.t("textfield_sample_data_tipText", scope: "dialogbox_layoutview", default: "Contains the data to be printed on the card later.\nMultiple lines can be entered in this field.\nPlaceholders from a data source are formed according to the syntax\n{fieldname[start,length]}.")
                     }
                   }
                   FX::VerticalFrame.new(@matrix1) { |w_verticalframe489|
@@ -997,7 +997,7 @@ class Dialogbox_layoutview
                       w_menubutton_sample_data.width = 19
                       w_menubutton_sample_data.height = 13
                       w_menubutton_sample_data.text = I18n.t("menubutton_sample_data_text", scope: "dialogbox_layoutview", default: "")
-                      w_menubutton_sample_data.tipText = I18n.t("menubutton_sample_data_tipText", scope: "dialogbox_layoutview", default: "Auswahl einer Datei\n(nur bei Bild-Objekten)")
+                      w_menubutton_sample_data.tipText = I18n.t("menubutton_sample_data_tipText", scope: "dialogbox_layoutview", default: "Selecting a file\n(only for image objects)")
                       FX::MenuPane.new(@menubutton_sample_data) { |w_menupane70|
                         @menupane70 = w_menupane70
                         w_menupane70.wdg_name = "menupane70"
@@ -1014,7 +1014,7 @@ class Dialogbox_layoutview
                       w_menubutton_insert_style_into_sample_data.width = 19
                       w_menubutton_insert_style_into_sample_data.height = 13
                       w_menubutton_insert_style_into_sample_data.text = I18n.t("menubutton_insert_style_into_sample_data_text", scope: "dialogbox_layoutview", default: "")
-                      w_menubutton_insert_style_into_sample_data.tipText = I18n.t("menubutton_insert_style_into_sample_data_tipText", scope: "dialogbox_layoutview", default: "Fügt um den markierten Text den ausgewählten Textstil ein.")
+                      w_menubutton_insert_style_into_sample_data.tipText = I18n.t("menubutton_insert_style_into_sample_data_tipText", scope: "dialogbox_layoutview", default: "Applies the selected text style to the highlighted text.")
                       FX::MenuPane.new(@menubutton_insert_style_into_sample_data) { |w_menupane73|
                         @menupane73 = w_menupane73
                         w_menupane73.wdg_name = "menupane73"
@@ -1041,7 +1041,7 @@ class Dialogbox_layoutview
                     w_checkbutton_data_from_sample.y = 424
                     w_checkbutton_data_from_sample.width = 355
                     w_checkbutton_data_from_sample.height = 20
-                    w_checkbutton_data_from_sample.text = I18n.t("checkbutton_data_from_sample_text", scope: "dialogbox_layoutview", default: "Benutze Beispieldaten für Druck")
+                    w_checkbutton_data_from_sample.text = I18n.t("checkbutton_data_from_sample_text", scope: "dialogbox_layoutview", default: "Use sample data for printing")
                   }
                   FX::Packer.new(@matrix1) { |w_packer150|
                     @packer150 = w_packer150
@@ -1062,7 +1062,7 @@ class Dialogbox_layoutview
                 w_tabitem_posit.width = 51
                 w_tabitem_posit.height = 24
                 w_tabitem_posit.text = I18n.t("tabitem_posit_text", scope: "dialogbox_layoutview", default: "Position")
-                w_tabitem_posit.tipText = I18n.t("tabitem_posit_tipText", scope: "dialogbox_layoutview", default: "In diesem Tab werden alle Einstellungen zu Positionierung des Objekts vorgenommen.")
+                w_tabitem_posit.tipText = I18n.t("tabitem_posit_tipText", scope: "dialogbox_layoutview", default: "All settings regarding the positioning of the object are made in this tab.")
                 w_tabitem_posit.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::VerticalFrame.new(@tabbook_objectattributes) { |w_verticalframe_posit|
@@ -1106,7 +1106,7 @@ class Dialogbox_layoutview
                     w_textfield_x.width = 66
                     w_textfield_x.height = 22
                     w_textfield_x.numColumns = 10
-                    w_textfield_x.tipText = I18n.t("textfield_x_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert bezeichnet den Abstand des Objekts von der linken Kartenseite in mm.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {posx[0,9]|10}\n")
+                    w_textfield_x.tipText = I18n.t("textfield_x_tipText", scope: "dialogbox_layoutview", default: "This value indicates the object's distance from the left side of the card, in mm.\nThe value can be set from a data source using, for example: {posx[0,9]|10}")
                     w_textfield_x.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix2) { |w_textfield_y|
@@ -1119,7 +1119,7 @@ class Dialogbox_layoutview
                     w_textfield_y.width = 66
                     w_textfield_y.height = 22
                     w_textfield_y.numColumns = 10
-                    w_textfield_y.tipText = I18n.t("textfield_y_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert bezeichnet den Abstand des Objekts von der Oberkannte der Karte in mm.\nBei Textfeldern ist dieser Wert bezogen auf die Oberkante des Textes.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {posy[0,9]|5}\n")
+                    w_textfield_y.tipText = I18n.t("textfield_y_tipText", scope: "dialogbox_layoutview", default: "This value indicates the distance of the object from the top edge of the card, measured in mm.\nFor text fields, this value is measured from the top edge of the text.\nThe value can be set from a data source, for example: {posy[0,9]|5}")
                     w_textfield_y.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_posit_mm|
@@ -1142,7 +1142,7 @@ class Dialogbox_layoutview
                     w_label_size.y = 30
                     w_label_size.width = 57
                     w_label_size.height = 20
-                    w_label_size.text = I18n.t("label_size_text", scope: "dialogbox_layoutview", default: "Größe X/Y")
+                    w_label_size.text = I18n.t("label_size_text", scope: "dialogbox_layoutview", default: "Size X/Y")
                     w_label_size.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix2) { |w_textfield_width|
@@ -1155,7 +1155,7 @@ class Dialogbox_layoutview
                     w_textfield_width.width = 66
                     w_textfield_width.height = 22
                     w_textfield_width.numColumns = 10
-                    w_textfield_width.tipText = I18n.t("textfield_width_tipText", scope: "dialogbox_layoutview", default: "Die maximale Breite des Objektes.\nKann bei Text leer gelassen werden, wenn kein automatischer Umbruch gewünscht ist.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {objw[0,9]|30}\n\n")
+                    w_textfield_width.tipText = I18n.t("textfield_width_tipText", scope: "dialogbox_layoutview", default: "The maximum width of the object.\nFor text, this can be left blank if automatic line wrapping is not desired.\nThe value can be set from a data source, for example: {objw[0,9]|30}")
                     w_textfield_width.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix2) { |w_textfield_height|
@@ -1168,7 +1168,7 @@ class Dialogbox_layoutview
                     w_textfield_height.width = 66
                     w_textfield_height.height = 22
                     w_textfield_height.numColumns = 10
-                    w_textfield_height.tipText = I18n.t("textfield_height_tipText", scope: "dialogbox_layoutview", default: "Maximale Höhe des Objekts.\nKann bei Text leer gelassen werden, damit der Text nach unten nicht begrenz wird.\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {objh[0,9]|20}\n")
+                    w_textfield_height.tipText = I18n.t("textfield_height_tipText", scope: "dialogbox_layoutview", default: "The maximum height of the object.\nFor text, this can be left blank if the text should not be limited downwards.\nThe value can be set from a data source, for example: {objh[0,9]|20}")
                     w_textfield_height.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_size_empty|
@@ -1191,8 +1191,8 @@ class Dialogbox_layoutview
                     w_label_rotation.y = 56
                     w_label_rotation.width = 51
                     w_label_rotation.height = 20
-                    w_label_rotation.text = I18n.t("label_rotation_text", scope: "dialogbox_layoutview", default: "Drehung")
-                    w_label_rotation.tipText = I18n.t("label_rotation_tipText", scope: "dialogbox_layoutview", default: "Drehung des Objekts in Grad (0 ... 360)\nDer Wert kann aus Datenquelle gesetzt werden über bspw.: {angle[0,9]|90}\n")
+                    w_label_rotation.text = I18n.t("label_rotation_text", scope: "dialogbox_layoutview", default: "Rotation")
+                    w_label_rotation.tipText = I18n.t("label_rotation_tipText", scope: "dialogbox_layoutview", default: "Rotation of the object in degrees (0 ... 360)\nThe value can be set from a data source, for example: {angle[0,9]|90}\n")
                     w_label_rotation.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@matrix2) { |w_textfield_rotation|
@@ -1204,7 +1204,7 @@ class Dialogbox_layoutview
                     w_textfield_rotation.width = 66
                     w_textfield_rotation.height = 22
                     w_textfield_rotation.numColumns = 10
-                    w_textfield_rotation.tipText = I18n.t("textfield_rotation_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert kennzeichnet den Winkel, um den das Objekt gedreht werden soll. Es sind auch Realzahlen möglich (mit Punkt als Dezimaltrenner).")
+                    w_textfield_rotation.tipText = I18n.t("textfield_rotation_tipText", scope: "dialogbox_layoutview", default: "This value specifies the angle by which the object is to be rotated. Real numbers are also possible (with a decimal point as the separator).")
                     w_textfield_rotation.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_rotation_degree|
@@ -1236,7 +1236,7 @@ class Dialogbox_layoutview
                     w_label_seiten_nr.y = 82
                     w_label_seiten_nr.width = 29
                     w_label_seiten_nr.height = 20
-                    w_label_seiten_nr.text = I18n.t("label_seiten_nr_text", scope: "dialogbox_layoutview", default: "Seite")
+                    w_label_seiten_nr.text = I18n.t("label_seiten_nr_text", scope: "dialogbox_layoutview", default: "Page")
                     w_label_seiten_nr.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Spinner.new(@matrix2) { |w_spinner_seiten_nr|
@@ -1249,7 +1249,7 @@ class Dialogbox_layoutview
                     w_spinner_seiten_nr.width = 38
                     w_spinner_seiten_nr.height = 22
                     w_spinner_seiten_nr.numColumns = 3
-                    w_spinner_seiten_nr.tipText = I18n.t("spinner_seiten_nr_tipText", scope: "dialogbox_layoutview", default: "Dieser Wert kennzeichnet, auf welche Seite das Objekt gedruckt werden soll. Bei Karten ist die Nr. 1 die Vorderseite und die Nr. 2 die Rückseite. Achtung! Wenn im Druckertreiber kein Duplex eingestellt ist, werden 2 Karten gedruckt.")
+                    w_spinner_seiten_nr.tipText = I18n.t("spinner_seiten_nr_tipText", scope: "dialogbox_layoutview", default: "This value specifies the side on which the object is to be printed. For cards, no. 1 is the front and no. 2 is the rear. Please note! If duplex printing is not set in the printer driver, 2 cards will be printed.")
                     w_spinner_seiten_nr.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_layer|
@@ -1271,7 +1271,7 @@ class Dialogbox_layoutview
                     w_spinner_layer.y = 82
                     w_spinner_layer.width = 26
                     w_spinner_layer.height = 22
-                    w_spinner_layer.tipText = I18n.t("spinner_layer_tipText", scope: "dialogbox_layoutview", default: "Das Farbband mit dem das Objekt gedruckt werden soll.")
+                    w_spinner_layer.tipText = I18n.t("spinner_layer_tipText", scope: "dialogbox_layoutview", default: "The ink ribbon with which the object is to be printed.")
                   }
                   FX::Label.new(@matrix2) { |w_label_image_page|
                     @label_image_page = w_label_image_page
@@ -1281,7 +1281,7 @@ class Dialogbox_layoutview
                     w_label_image_page.y = 108
                     w_label_image_page.width = 52
                     w_label_image_page.height = 20
-                    w_label_image_page.text = I18n.t("label_image_page_text", scope: "dialogbox_layoutview", default: "Bild Seite")
+                    w_label_image_page.text = I18n.t("label_image_page_text", scope: "dialogbox_layoutview", default: "Image page")
                   }
                   FX::Spinner.new(@matrix2) { |w_spinner_image_page|
                     @spinner_image_page = w_spinner_image_page
@@ -1294,7 +1294,7 @@ class Dialogbox_layoutview
                     w_spinner_image_page.height = 22
                     w_spinner_image_page.numColumns = 3
                     w_spinner_image_page.value = 1
-                    w_spinner_image_page.tipText = I18n.t("spinner_image_page_tipText", scope: "dialogbox_layoutview", default: "Auswahl der Seite aus dem eingefügten Bild.")
+                    w_spinner_image_page.tipText = I18n.t("spinner_image_page_tipText", scope: "dialogbox_layoutview", default: "Selection of the page from the inserted image.")
                   }
                 }
               }
@@ -1306,8 +1306,8 @@ class Dialogbox_layoutview
                 w_tabitem_font.y = 6
                 w_tabitem_font.width = 42
                 w_tabitem_font.height = 24
-                w_tabitem_font.text = I18n.t("tabitem_font_text", scope: "dialogbox_layoutview", default: "Schrift")
-                w_tabitem_font.tipText = I18n.t("tabitem_font_tipText", scope: "dialogbox_layoutview", default: "In diesem Tab können die Einstellungen zur Schriftart vorgenommen werden.")
+                w_tabitem_font.text = I18n.t("tabitem_font_text", scope: "dialogbox_layoutview", default: "Font")
+                w_tabitem_font.tipText = I18n.t("tabitem_font_tipText", scope: "dialogbox_layoutview", default: "In this tab, font settings can be configured.")
                 w_tabitem_font.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Matrix.new(@tabbook_objectattributes) { |w_matrix133|
@@ -1330,7 +1330,7 @@ class Dialogbox_layoutview
                   w_label_fonts.y = 4
                   w_label_fonts.width = 53
                   w_label_fonts.height = 20
-                  w_label_fonts.text = I18n.t("label_fonts_text", scope: "dialogbox_layoutview", default: "Schriftart")
+                  w_label_fonts.text = I18n.t("label_fonts_text", scope: "dialogbox_layoutview", default: "Font")
                   w_label_fonts.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::ListBox.new(@matrix133) { |w_listbox_fonts|
@@ -1343,7 +1343,7 @@ class Dialogbox_layoutview
                   w_listbox_fonts.width = 379
                   w_listbox_fonts.height = 22
                   w_listbox_fonts.numVisible = 30
-                  w_listbox_fonts.tipText = I18n.t("listbox_fonts_tipText", scope: "dialogbox_layoutview", default: "Hier kann die Schriftart ausgewählt werden.")
+                  w_listbox_fonts.tipText = I18n.t("listbox_fonts_tipText", scope: "dialogbox_layoutview", default: "Here the font can be selected.")
                   w_listbox_fonts.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Packer.new(@matrix133) { |w_packer98|
@@ -1387,7 +1387,7 @@ class Dialogbox_layoutview
                   w_label_fontsize.y = 60
                   w_label_fontsize.width = 70
                   w_label_fontsize.height = 20
-                  w_label_fontsize.text = I18n.t("label_fontsize_text", scope: "dialogbox_layoutview", default: "Schriftgröße")
+                  w_label_fontsize.text = I18n.t("label_fontsize_text", scope: "dialogbox_layoutview", default: "Font size")
                   w_label_fontsize.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::TextField.new(@matrix133) { |w_textfield_fontsize|
@@ -1401,7 +1401,7 @@ class Dialogbox_layoutview
                   w_textfield_fontsize.width = 66
                   w_textfield_fontsize.height = 22
                   w_textfield_fontsize.numColumns = 10
-                  w_textfield_fontsize.tipText = I18n.t("textfield_fontsize_tipText", scope: "dialogbox_layoutview", default: "Hier wird die Schriftgröße in Punkt eingestellt. Es ist auch die Angabe von Realzahlen möglich (Punkt als Dezimaltrenner)")
+                  w_textfield_fontsize.tipText = I18n.t("textfield_fontsize_tipText", scope: "dialogbox_layoutview", default: "Here the font size is set in points. It is also possible to specify real numbers (using a period as the decimal separator).")
                   w_textfield_fontsize.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Label.new(@matrix133) { |w_label_text_color|
@@ -1413,7 +1413,7 @@ class Dialogbox_layoutview
                   w_label_text_color.y = 86
                   w_label_text_color.width = 54
                   w_label_text_color.height = 20
-                  w_label_text_color.text = I18n.t("label_text_color_text", scope: "dialogbox_layoutview", default: "Textfarbe")
+                  w_label_text_color.text = I18n.t("label_text_color_text", scope: "dialogbox_layoutview", default: "Text color")
                   w_label_text_color.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::HorizontalFrame.new(@matrix133) { |w_horizontalframe625|
@@ -1432,7 +1432,7 @@ class Dialogbox_layoutview
                     w_textfield_text_color.width = 66
                     w_textfield_text_color.height = 22
                     w_textfield_text_color.numColumns = 10
-                    w_textfield_text_color.tipText = I18n.t("textfield_text_color_tipText", scope: "dialogbox_layoutview", default: "Hier kann die Schriftfarbe als Hexadezimalwert eingetragen werden. Um eine Farbe auszuwählen, nutzen Sie den Button rechts.")
+                    w_textfield_text_color.tipText = I18n.t("textfield_text_color_tipText", scope: "dialogbox_layoutview", default: "Here, the font color can be entered as a hexadecimal value. To select a color, use the button on the right.")
                     w_textfield_text_color.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Button.new(@horizontalframe625) { |w_button_text_color|
@@ -1442,8 +1442,8 @@ class Dialogbox_layoutview
                     w_button_text_color.x = 66
                     w_button_text_color.width = 64
                     w_button_text_color.height = 24
-                    w_button_text_color.text = I18n.t("button_text_color_text", scope: "dialogbox_layoutview", default: "auswählen")
-                    w_button_text_color.tipText = I18n.t("button_text_color_tipText", scope: "dialogbox_layoutview", default: "Hier kann mit Hilfe eines Dialogs eine Farbe ausgewählt werden.")
+                    w_button_text_color.text = I18n.t("button_text_color_text", scope: "dialogbox_layoutview", default: "select")
+                    w_button_text_color.tipText = I18n.t("button_text_color_tipText", scope: "dialogbox_layoutview", default: "Here, a color can be selected using a dialog.")
                     w_button_text_color.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                 }
@@ -1456,7 +1456,7 @@ class Dialogbox_layoutview
                   w_label_justify.y = 114
                   w_label_justify.width = 68
                   w_label_justify.height = 20
-                  w_label_justify.text = I18n.t("label_justify_text", scope: "dialogbox_layoutview", default: "Ausrichtung")
+                  w_label_justify.text = I18n.t("label_justify_text", scope: "dialogbox_layoutview", default: "Alignment")
                   w_label_justify.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::HorizontalFrame.new(@matrix133) { |w_horizontalframe_justify|
@@ -1481,8 +1481,8 @@ class Dialogbox_layoutview
                       w_radiobutton_just_l.state = true
                       w_radiobutton_just_l.width = 48
                       w_radiobutton_just_l.height = 20
-                      w_radiobutton_just_l.text = I18n.t("radiobutton_just_l_text", scope: "dialogbox_layoutview", default: "Links")
-                      w_radiobutton_just_l.tipText = I18n.t("radiobutton_just_l_tipText", scope: "dialogbox_layoutview", default: "Richtet den Text linksbündig aus.")
+                      w_radiobutton_just_l.text = I18n.t("radiobutton_just_l_text", scope: "dialogbox_layoutview", default: "Left")
+                      w_radiobutton_just_l.tipText = I18n.t("radiobutton_just_l_tipText", scope: "dialogbox_layoutview", default: "Align the text to the left.")
                       w_radiobutton_just_l.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                     }
                     FX::RadioButton.new(@radiomutex_justify) { |w_radiobutton_just_m|
@@ -1492,8 +1492,8 @@ class Dialogbox_layoutview
                       w_radiobutton_just_m.y = 20
                       w_radiobutton_just_m.width = 48
                       w_radiobutton_just_m.height = 20
-                      w_radiobutton_just_m.text = I18n.t("radiobutton_just_m_text", scope: "dialogbox_layoutview", default: "Mitte")
-                      w_radiobutton_just_m.tipText = I18n.t("radiobutton_just_m_tipText", scope: "dialogbox_layoutview", default: "Richtet den Text mittig zur Objektbreite aus.")
+                      w_radiobutton_just_m.text = I18n.t("radiobutton_just_m_text", scope: "dialogbox_layoutview", default: "Middle")
+                      w_radiobutton_just_m.tipText = I18n.t("radiobutton_just_m_tipText", scope: "dialogbox_layoutview", default: "Align the text centrally with the object width.")
                       w_radiobutton_just_m.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                     }
                     FX::RadioButton.new(@radiomutex_justify) { |w_radiobutton_just_r|
@@ -1503,8 +1503,8 @@ class Dialogbox_layoutview
                       w_radiobutton_just_r.y = 40
                       w_radiobutton_just_r.width = 55
                       w_radiobutton_just_r.height = 20
-                      w_radiobutton_just_r.text = I18n.t("radiobutton_just_r_text", scope: "dialogbox_layoutview", default: "Rechts")
-                      w_radiobutton_just_r.tipText = I18n.t("radiobutton_just_r_tipText", scope: "dialogbox_layoutview", default: "Richtet den Text rechtsbündig zur Objektbreite aus.")
+                      w_radiobutton_just_r.text = I18n.t("radiobutton_just_r_text", scope: "dialogbox_layoutview", default: "Right")
+                      w_radiobutton_just_r.tipText = I18n.t("radiobutton_just_r_tipText", scope: "dialogbox_layoutview", default: "Align the text flush right to the object width.")
                       w_radiobutton_just_r.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                     }
                   }
@@ -1515,7 +1515,7 @@ class Dialogbox_layoutview
                     w_checkbutton_justify.x = 55
                     w_checkbutton_justify.width = 69
                     w_checkbutton_justify.height = 20
-                    w_checkbutton_justify.text = I18n.t("checkbutton_justify_text", scope: "dialogbox_layoutview", default: "Blocksatz")
+                    w_checkbutton_justify.text = I18n.t("checkbutton_justify_text", scope: "dialogbox_layoutview", default: "justify")
                   }
                 }
                 FX::Label.new(@matrix133) { |w_label_line_spacing|
@@ -1527,7 +1527,7 @@ class Dialogbox_layoutview
                   w_label_line_spacing.y = 178
                   w_label_line_spacing.width = 77
                   w_label_line_spacing.height = 20
-                  w_label_line_spacing.text = I18n.t("label_line_spacing_text", scope: "dialogbox_layoutview", default: "Zeilenabstand")
+                  w_label_line_spacing.text = I18n.t("label_line_spacing_text", scope: "dialogbox_layoutview", default: "Line spacing")
                   w_label_line_spacing.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::TextField.new(@matrix133) { |w_textfield_line_spacing|
@@ -1541,7 +1541,7 @@ class Dialogbox_layoutview
                   w_textfield_line_spacing.width = 66
                   w_textfield_line_spacing.height = 22
                   w_textfield_line_spacing.numColumns = 10
-                  w_textfield_line_spacing.tipText = I18n.t("textfield_line_spacing_tipText", scope: "dialogbox_layoutview", default: "Hier wird der Zeilenabstand eingestellt.\nEs ist auch die Angabe von Realzahlen möglich (Punkt als Dezimaltrenner).\nNormaler Abstand ist \"1.0\"\n")
+                  w_textfield_line_spacing.tipText = I18n.t("textfield_line_spacing_tipText", scope: "dialogbox_layoutview", default: "This is where the line spacing is set.\nYou can also enter real numbers (using a decimal point).\nThe standard spacing is \"1.0\".\n")
                   w_textfield_line_spacing.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
               }
@@ -1587,7 +1587,7 @@ class Dialogbox_layoutview
                     w_label_barcode_typ.y = 11
                     w_label_barcode_typ.width = 80
                     w_label_barcode_typ.height = 20
-                    w_label_barcode_typ.text = I18n.t("label_barcode_typ_text", scope: "dialogbox_layoutview", default: "Typ:")
+                    w_label_barcode_typ.text = I18n.t("label_barcode_typ_text", scope: "dialogbox_layoutview", default: "Type:")
                     w_label_barcode_typ.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::ListBox.new(@horizontalframe133) { |w_listbox_barcode_typ|
@@ -1600,7 +1600,7 @@ class Dialogbox_layoutview
                     w_listbox_barcode_typ.width = 249
                     w_listbox_barcode_typ.height = 22
                     w_listbox_barcode_typ.numVisible = 15
-                    w_listbox_barcode_typ.tipText = I18n.t("listbox_barcode_typ_tipText", scope: "dialogbox_layoutview", default: "Hier kann der Barcodetyp ausgewählt werden.\n\nFür EAN13 bitte \"Eanx\" wählen.\n")
+                    w_listbox_barcode_typ.tipText = I18n.t("listbox_barcode_typ_tipText", scope: "dialogbox_layoutview", default: "Here the barcode type can be selected.\n\nFor EAN13 please select \"Eanx\".\n")
                     w_listbox_barcode_typ.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::CheckButton.new(@horizontalframe133) { |w_checkbutton_barcode_optimized|
@@ -1613,8 +1613,8 @@ class Dialogbox_layoutview
                     w_checkbutton_barcode_optimized.y = 10
                     w_checkbutton_barcode_optimized.width = 135
                     w_checkbutton_barcode_optimized.height = 20
-                    w_checkbutton_barcode_optimized.text = I18n.t("checkbutton_barcode_optimized_text", scope: "dialogbox_layoutview", default: "Auf DPI optimieren")
-                    w_checkbutton_barcode_optimized.tipText = I18n.t("checkbutton_barcode_optimized_tipText", scope: "dialogbox_layoutview", default: "Barcode nicht skalieren, sondern\nauf Druckerauflösung anpassen.\nIn der Vorschau erfolgt die Anpassung\nauf die DPI-Angabe über der Vorschau.\nAktivieren für bessere Barcode-Qualität.\n")
+                    w_checkbutton_barcode_optimized.text = I18n.t("checkbutton_barcode_optimized_text", scope: "dialogbox_layoutview", default: "Optimize for DPI")
+                    w_checkbutton_barcode_optimized.tipText = I18n.t("checkbutton_barcode_optimized_tipText", scope: "dialogbox_layoutview", default: "Do not scale the barcode, but\nadjust it to the printer resolution.\nIn the preview, the adjustment is made\nto the DPI specification above the preview.\nActivate for better barcode quality.\n")
                   }
                 }
                 FX::HorizontalFrame.new(@verticalframe_barcode) { |w_horizontalframe134|
@@ -1651,7 +1651,7 @@ class Dialogbox_layoutview
                     w_spinner_barcode_option_1.width = 53
                     w_spinner_barcode_option_1.height = 22
                     w_spinner_barcode_option_1.numColumns = 3
-                    w_spinner_barcode_option_1.tipText = I18n.t("spinner_barcode_option_1_tipText", scope: "dialogbox_layoutview", default: "Symbolspezifische Optionen.\nBeispielsweise:\nQR-Code: ECC-Stufe 1 bis 4\n\nWeitere Informationen finden Sie unter: https://zint.org.uk/manual/chapter/6/\n")
+                    w_spinner_barcode_option_1.tipText = I18n.t("spinner_barcode_option_1_tipText", scope: "dialogbox_layoutview", default: "Symbol specific options.\nFor example:\nQR code: ECC level 1 to 4\n\nSee further description at: https://zint.org.uk/manual/chapter/6/\n")
                     w_spinner_barcode_option_1.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@horizontalframe134) { |w_label_barcode_option_2|
@@ -1739,7 +1739,7 @@ class Dialogbox_layoutview
                     w_spinner_barcode_height.width = 57
                     w_spinner_barcode_height.height = 22
                     w_spinner_barcode_height.numColumns = 3
-                    w_spinner_barcode_height.tipText = I18n.t("spinner_barcode_height_tipText", scope: "dialogbox_layoutview", default: "Verhältnis zwischen Barcodehöhe und Texthöhe.")
+                    w_spinner_barcode_height.tipText = I18n.t("spinner_barcode_height_tipText", scope: "dialogbox_layoutview", default: "Ratio between barcode height and text height.")
                     w_spinner_barcode_height.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                 }
@@ -1752,7 +1752,7 @@ class Dialogbox_layoutview
                 w_tabitem_box.y = 6
                 w_tabitem_box.width = 51
                 w_tabitem_box.height = 24
-                w_tabitem_box.text = I18n.t("tabitem_box_text", scope: "dialogbox_layoutview", default: "Rahmen")
+                w_tabitem_box.text = I18n.t("tabitem_box_text", scope: "dialogbox_layoutview", default: "Box")
               }
               FX::VerticalFrame.new(@tabbook_objectattributes) { |w_verticalframe_boxtab|
                 @verticalframe_boxtab = w_verticalframe_boxtab
@@ -1778,7 +1778,7 @@ class Dialogbox_layoutview
                     w_label_box_fill_color.y = 4
                     w_label_box_fill_color.width = 51
                     w_label_box_fill_color.height = 20
-                    w_label_box_fill_color.text = I18n.t("label_box_fill_color_text", scope: "dialogbox_layoutview", default: "Füllfarbe")
+                    w_label_box_fill_color.text = I18n.t("label_box_fill_color_text", scope: "dialogbox_layoutview", default: "Fill color")
                   }
                   FX::TextField.new(@matrix_boxtab) { |w_textfield_box_fill_color|
                     @textfield_box_fill_color = w_textfield_box_fill_color
@@ -1808,7 +1808,7 @@ class Dialogbox_layoutview
                     w_label_box_border_color.y = 32
                     w_label_box_border_color.width = 75
                     w_label_box_border_color.height = 20
-                    w_label_box_border_color.text = I18n.t("label_box_border_color_text", scope: "dialogbox_layoutview", default: "Rahmenfarbe")
+                    w_label_box_border_color.text = I18n.t("label_box_border_color_text", scope: "dialogbox_layoutview", default: "Frame color")
                   }
                   FX::TextField.new(@matrix_boxtab) { |w_textfield_box_border_color|
                     @textfield_box_border_color = w_textfield_box_border_color
@@ -1838,7 +1838,7 @@ class Dialogbox_layoutview
                     w_label_box_border_width.y = 60
                     w_label_box_border_width.width = 78
                     w_label_box_border_width.height = 20
-                    w_label_box_border_width.text = I18n.t("label_box_border_width_text", scope: "dialogbox_layoutview", default: "Rahmenbreite")
+                    w_label_box_border_width.text = I18n.t("label_box_border_width_text", scope: "dialogbox_layoutview", default: "Frame width")
                   }
                   FX::TextField.new(@matrix_boxtab) { |w_textfield_box_border_width|
                     @textfield_box_border_width = w_textfield_box_border_width
@@ -1868,7 +1868,7 @@ class Dialogbox_layoutview
                     w_label_box_corner_radius.y = 86
                     w_label_box_corner_radius.width = 67
                     w_label_box_corner_radius.height = 20
-                    w_label_box_corner_radius.text = I18n.t("label_box_corner_radius_text", scope: "dialogbox_layoutview", default: "Eckenradius")
+                    w_label_box_corner_radius.text = I18n.t("label_box_corner_radius_text", scope: "dialogbox_layoutview", default: "Corner radius")
                   }
                   FX::TextField.new(@matrix_boxtab) { |w_textfield_box_corner_radius|
                     @textfield_box_corner_radius = w_textfield_box_corner_radius
@@ -1889,7 +1889,7 @@ class Dialogbox_layoutview
                     w_label_box_corner_radius_mm.width = 24
                     w_label_box_corner_radius_mm.height = 20
                     w_label_box_corner_radius_mm.text = I18n.t("label_box_corner_radius_mm_text", scope: "dialogbox_layoutview", default: "mm")
-                    w_label_box_corner_radius_mm.tipText = I18n.t("label_box_corner_radius_mm_tipText", scope: "dialogbox_layoutview", default: "Fügt um den markierten Text den ausgewählten Textstil ein.")
+                    w_label_box_corner_radius_mm.tipText = I18n.t("label_box_corner_radius_mm_tipText", scope: "dialogbox_layoutview", default: "Radius of the rounded corners in mm.")
                   }
                 }
               }

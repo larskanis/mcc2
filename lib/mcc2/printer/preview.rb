@@ -22,7 +22,7 @@ module Mcc2
         FXHorizontalFrame.new(parent, opts: LAYOUT_FILL_X) do |frame1|
           @label_zoom = FXLabel.new(frame1, "") do |label_zoom|
             label_zoom.img = "mcc2/images/zoom-in.png"
-            label_zoom.tipText = I18n.t(:preview_label_zoom_tip, default: "Hier kann die Vorschau vergrößert oder verkleinert werden. Wird die\ntatsächliche Auflösung des angeschlossenen Bildschirms eingestellt,\nerscheint die Vorschau in Originalgröße.")
+            label_zoom.tipText = I18n.t(:preview_label_zoom_tip, default: "Here you can enlarge or reduce the preview. If the\nactual resolution of the connected screen is set,\nthe preview will appear in its original size.")
           end
           @dial_zoom = FXDial.new(frame1, opts: DIAL_HORIZONTAL | LAYOUT_FIX_WIDTH, width: 100) do |dial_zoom|
             dial_zoom.tipText = @label_zoom.tipText
@@ -31,11 +31,11 @@ module Mcc2
             dial_zoom.value = @parent.app.reg.readRealEntry("settings", "preview_dpi", 90)
             dial_zoom.range = 1..1000
           end
-          FXLabel.new(frame1, I18n.t(:preview_optimize_barcodes, default: "Barcodes optimieren auf"))
+          FXLabel.new(frame1, I18n.t(:preview_optimize_barcodes, default: "Optimize barcodes for"))
           @textfield_barcode_dpi = FXTextField.new(frame1, 4) do |tf|
-            tf.tipText = I18n.t(:preview_optimize_barcodes_tip, default: "DPI des Druckers")
+            tf.tipText = I18n.t(:preview_optimize_barcodes_tip, default: "DPI of the printer")
             tf.connect(SEL_COMMAND) do
-              @layout.commit_change(I18n.t(:undo_layout_property, default: "Layout-Einstellung ändern")) do
+              @layout.commit_change(I18n.t(:undo_layout_property, default: "Change layout setting")) do
                 @layout_file.set_attr_value(S_BARCODE_DPI, @textfield_barcode_dpi.text.to_f)
                 @layout.changed_attributes
               end
@@ -43,8 +43,8 @@ module Mcc2
             end
           end
           FXLabel.new(frame1, "DPI")
-          @checkbutton_continous_update = FXCheckButton.new(frame1, I18n.t(:preview_keep_updated, default: "Vorschau aktuell halten")) do |checkbutton|
-            checkbutton.tipText = I18n.t(:preview_keep_updated_tip, default: "Bei Fehlern in den Layout-Einstellungen kann die Vorschau\nabgeschaltet werden, um mehrfache Hinweise zu vermeiden.")
+          @checkbutton_continous_update = FXCheckButton.new(frame1, I18n.t(:preview_keep_updated, default: "Keep preview updated")) do |checkbutton|
+            checkbutton.tipText = I18n.t(:preview_keep_updated_tip, default: "If there are errors in the layout settings, the preview can be\nturned off to avoid multiple warnings.")
             checkbutton.connect(SEL_COMMAND) do
               draw_preview(true, @row) if checkbutton.checked?
               @parent.app.reg.writeBoolEntry("settings", "preview_continous_update", checkbutton.checked?)
@@ -85,7 +85,7 @@ module Mcc2
         draw_preview false, @row
       end
 
-      # DPI zuweisen ohne Exception wegen Unstimmigkeit
+      # Assign DPI without raising an exception because of a mismatch
       def dpi=(v)
         v = v.to_f
         @dpi = v
@@ -141,14 +141,14 @@ module Mcc2
         end
       end
 
-      # verändert die Zoomstufe, wenn am Rädchen gedreht wird
+      # changes the zoom level when the mouse wheel is turned
       def set_zoom
         self.dpi = @dial_zoom.value
         @label_zoom.text = "#{dpi} DPI"
         @parent.app.reg.writeRealEntry("settings", "preview_dpi", dpi)
       end
 
-      # zeichnet die Vorschau im Layout-Modus
+      # draws the preview in layout mode
       def draw_preview(immediately = false, row = nil)
         @row = row
         return unless @checkbutton_continous_update.checked?
@@ -204,7 +204,7 @@ module Mcc2
       # Attention: This method is called from the render thread.
       # Be careful accessing instance variables!
       def draw_preview_now(row = nil)
-        # allgemeine Einstellungen des Image vornehmen
+        # set general properties of the image
         layout_width_mm = @layout_file.get_attr_value(S_WIDTH).to_f
         layout_height_mm = @layout_file.get_attr_value(S_HEIGHT).to_f
         duplex = @layout_file.get_attr_value(S_DUPLEX) == S_TRUE
@@ -261,13 +261,13 @@ module Mcc2
         end
       rescue Printer::Base::PrintError => e
         @layout.run_on_ui_thread do
-          enable_error_view(*I18n.t(:preview_error_printing_object, default: [["Fehler beim Erstellen eines Grafikobjekts", "%{e}"]], e: e.to_s))
+          enable_error_view(*I18n.t(:preview_error_printing_object, default: [["Error creating a graphic object", "%{e}"]], e: e.to_s))
         end
         @printing = false
       rescue => e
         DebugTools.write_exception("draw_preview_thread", e)
         @layout.run_on_ui_thread do
-          enable_error_view(*I18n.t(:preview_error_printing_exception, default: [["Fehler beim Erstellen der Layoutvorschau", "%{e}"]], e: DebugTools.unkown_error_message(e)))
+          enable_error_view(*I18n.t(:preview_error_printing_exception, default: [["Error creating the preview of the layout", "%{e}"]], e: DebugTools.unkown_error_message(e)))
         end
       end
     end

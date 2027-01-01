@@ -8,9 +8,9 @@ module Mcc2
     JobSetupObjID = -1
     DRAG_TYPE_NAME = "application/x-mcc2+xml"
 
-    # initialisiert zusätzliche Elemente im Layout-Dialog, die nicht oder schlecht im Fox-GUI-Builder erzeugt werden können
-    # setzt Parameter bei Dialog-Elementen
-    # definiert die Aktionen, welche bei bestimmten Ereignissen auf bestimmten Elementen des Dialogs ausgeführt werden sollen
+    # initializes additional elements in the layout dialog, which are impossible or difficult to create in the Fox GUI builder
+    # sets parameters of dialog elements
+    # defines the actions to be executed at particular events on particular elements of the dialog
     # ==== Parameter
     # +parent+:: ??
     def initialize(parent, layout)
@@ -24,8 +24,8 @@ module Mcc2
       @lf.splitter_layoutview.reparent parent, nil
       @lf.dialogbox_layoutview.close
       columns = I18n.t(:columns_object_list, default:
-             [[["Name", 160],
-               ["Typ", 100],
+             [[["Name", 130],
+               ["Type", 100],
                ]])
       columns.each do |name, width|
         @lf.iconlist_objects.appendHeader(name, nil, width * $gui_scale)
@@ -38,16 +38,16 @@ module Mcc2
       @lf.splitter12.setSplit(0, 70 * $gui_scale)
 
       # .............................................................................................
-      # die Aktionen definieren, die ausgeführt werden, wenn am Layout irgend etwas gearbeitet wird
+      # define the actions to be executed when anything is changed in the layout
 
-      # die Buttons für das Ändern der Objektreihenfolge
+      # the buttons for changing the object order
       @lf.button_up.connect(SEL_COMMAND) { object_move_up_down(UP) }
       @lf.button_down.connect(SEL_COMMAND) { object_move_up_down(DOWN) }
 
       @text_field_trigger = SEL_CHANGED
-      #      text_field_trigger = SEL_CHANGED # geht sehr langsam und macht bei Barcode und Bild Probleme
+      #      text_field_trigger = SEL_CHANGED # is very slow and causes problems with barcode and picture
 
-      # Objektliste
+      # object list
       @lf.iconlist_objects.connect(SEL_SELECTED) { object_selected }
       @lf.iconlist_objects.connect(SEL_DESELECTED) { object_selected }
       @lf.iconlist_objects.connect(SEL_KEYPRESS) do |sender, sel, event|
@@ -59,10 +59,10 @@ module Mcc2
         end
       end
 
-      # die allgemeinen Objektattribute
+      # the general object attributes
       @lf.textfield_name.connect(SEL_COMMAND) { obj_attr_changed(GOA_NAME, @lf.textfield_name.text) }
 
-      # die Daten-Attribute
+      # the data attributes
       @lf.textfield_data_non_text.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_DATA) }
       @lf.textfield_data_non_text.connect(SEL_COMMAND) { |sender, sel, event| textfield_exit(sender, GOA_DATA) }
       @lf.textfield_data.connect(SEL_CHANGED) { |sender, sel, event| textfield_exit(sender, GOA_DATA) }
@@ -73,7 +73,7 @@ module Mcc2
         obj_attr_changed(GOA_DATA_FROM_SAMPLE, @lf.checkbutton_data_from_sample.state)
       end
 
-      # die Font-Attribute
+      # the font attributes
       @lf.textfield_text_color.connect(SEL_COMMAND) { |sender, sel, event| textfield_exit(sender, GOA_FONT_COLOR) }
       @lf.button_text_color.connect(SEL_COMMAND) { text_color_dialog(@lf.textfield_text_color) }
       @lf.radiomutex_justify.on_event_selected do |r|
@@ -84,24 +84,24 @@ module Mcc2
         obj_attr_changed(GOA_JUSTIFICATION, v)
       end
 
-      # die Positions-Attribute
+      # the position attributes
       @lf.textfield_x.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_X) }
       @lf.textfield_y.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_Y) }
       @lf.textfield_width.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_WIDTH) }
       @lf.textfield_height.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_HEIGHT) }
       @lf.textfield_rotation.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_ROTATION) }
 
-      # die Textfelder für die allgemeine Layoutoptionen
+      # the text fields for the general layout options
       @lf.textfield_x_offset.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_X_OFFSET) }
       @lf.textfield_y_offset.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_Y_OFFSET) }
       @lf.textfield_page_width.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_WIDTH) }
       @lf.textfield_page_height.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_HEIGHT) }
       l = @lf.combobox_datasource_typ
       l.clearItems
-      l.appendItem(I18n.t(:datasource_type_none, default: "keine Daten - statisches Layout"), NONE)
-      l.appendItem(I18n.t(:datasource_type_csv, default: "CSV-Datei"), CSV)
-      l.appendItem(I18n.t(:datasource_type_dbf, default: "DBF-Datei"), DBF)
-      l.appendItem(I18n.t(:datasource_type_database, default: "Datenbank"), DATABASE)
+      l.appendItem(I18n.t(:datasource_type_none, default: "no data - static layout"), NONE)
+      l.appendItem(I18n.t(:datasource_type_csv, default: "CSV file"), CSV)
+      l.appendItem(I18n.t(:datasource_type_dbf, default: "DBF file"), DBF)
+      l.appendItem(I18n.t(:datasource_type_database, default: "Database"), DATABASE)
       l.connect(SEL_COMMAND) do
         value = @lf.combobox_datasource_typ.getItemData(@lf.combobox_datasource_typ.currentItem)
         attr_changed(S_DATASOURCETYP, value)
@@ -115,21 +115,21 @@ module Mcc2
         attr_changed(S_DATASOURCEENCODING, value)
       end
 
-      # die Auswahl auf welche Seite das Objekt soll
+      # the selection on which side the object shall be printed
       @lf.spinner_seiten_nr.connect(SEL_COMMAND) { obj_attr_changed(GOA_PAGE_NR, @lf.spinner_seiten_nr.value - 1, merge: true) }
       @lf.spinner_seiten_nr.range = (1..999)
       @lf.spinner_layer.connect(SEL_COMMAND) { obj_attr_changed(GOA_LAYER, @lf.spinner_layer.value, merge: true) }
       @lf.spinner_image_page.connect(SEL_COMMAND) { obj_attr_changed(GOA_IMAGE_PAGE, @lf.spinner_image_page.value, merge: true) }
       @lf.spinner_image_page.range = (1..999)
 
-      # der Checkbutton für die Einstellung Simplex/Duplex
+      # the check button for the simplex/duplex setting
       @lf.checkbutton_duplex.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_DUPLEX) }
       @lf.checkbutton_flip_front.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_FRONT_FLIP) }
       @lf.checkbutton_flop_front.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_FRONT_FLOP) }
       @lf.checkbutton_flip_back.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_BACK_FLIP) }
       @lf.checkbutton_flop_back.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_BACK_FLOP) }
 
-      # der Button auf den Objektattributen, mit dem die Daten erweitert bearbeitet werden können (Variablen aus der Datenquelle verwenden usw.)
+      # the button at the object attributes for extended editing of the data (use variables of the data source etc.)
       @lf.menubutton_enhanced_data_edit.connect(SEL_LEFTBUTTONPRESS) { variable_insertion_button_clicked(@lf.menubutton_enhanced_data_edit, @lf.textfield_data_non_text) }
       @lf.menubutton_enhanced_data_text_edit.connect(SEL_LEFTBUTTONPRESS) { variable_insertion_button_clicked(@lf.menubutton_enhanced_data_text_edit, @lf.textfield_data) }
       @lf.menubutton_insert_style_into_data.connect(SEL_LEFTBUTTONPRESS) { data_edit_text_style(@lf.menubutton_insert_style_into_data, @lf.textfield_data) }
@@ -138,7 +138,7 @@ module Mcc2
       @lf.menubutton_sample_data.connect(SEL_LEFTBUTTONPRESS) { button_sample_data }
       @layout.add_tipText_to_filedialog_for_textfield(@lf.textfield_sample_data)
 
-      # die Listbox zum Auswählen der Schriftart
+      # the list box for selecting the font
       @lf.listbox_fonts.connect(SEL_COMMAND) { |sender, sel, event| sel_list_box_changed(sender) }
       @lf.textfield_font_file.connect(SEL_COMMAND) { |sender, sel, event| textfield_exit(sender, GOA_FONT_FILE) }
       @layout.connect_filebutton_to_textfield(@lf.button_fontfile_select, @lf.textfield_font_file,
@@ -146,7 +146,7 @@ module Mcc2
       @lf.textfield_fontsize.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_FONT_HEIGHT) }
       @lf.textfield_line_spacing.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_LINE_SPACING) }
 
-      # der Checkbuttons für die Einstellung, ob Magnestreifen, Kontaktchip und Kontaktlos personalisiert werden sollen
+      # the check buttons for setting whether magnetic stripe, contact chip and contactless chip shall be personalized
       @lf.checkbutton_contactless.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_CONTACTLESS) }
       @lf.checkbutton_contact.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_CONTACT) }
       @lf.checkbutton_magstripe.connect(SEL_COMMAND) { |sender, sel, event| change_chkbtn(sender, S_MAGSTRIPE) }
@@ -158,7 +158,7 @@ module Mcc2
       @lf.textfield_box_border_width.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_BORDER_WIDTH) }
       @lf.textfield_box_corner_radius.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, GOA_CORNER_RADIUS) }
 
-      # die Checkbuttons für das Löschen und Kopieren von Graphik-Objekten
+      # the check buttons for deleting and copying graphic objects
       @lf.button_copy.enabled = false
       @lf.button_copy.connect(SEL_COMMAND) { manage_objects(COPY) }
       @lf.button_delete.enabled = false
@@ -168,7 +168,7 @@ module Mcc2
       @lf.button_move_left.connect(SEL_COMMAND) {|sender, sel, event| move_selected(-1, 0) }
       @lf.button_move_right.connect(SEL_COMMAND) {|sender, sel, event| move_selected(1, 0) }
 
-      # die Textfelder für die Magnetstreifenattribute
+      # the text fields for the magnetic stripe attributes
       @lf.textfield_spur1.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_MSSPUR1) }
       @lf.textfield_spur2.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_MSSPUR2) }
       @lf.textfield_spur3.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_MSSPUR3) }
@@ -248,9 +248,9 @@ module Mcc2
       end
     end
 
-    # erzeugt Textfelder für die Eingabe der Chip-Parameter
-    # erzeugt so viele Felder, wie in der Methode anz_params der Klasse Chip definiert sind
-    # erzeugt ein Array, in welchem alle Felder gespeichert sind
+    # creates text fields for entering the chip parameters
+    # creates as many fields as defined in the method anz_params of class Chip
+    # creates an array in which all fields are stored
     def create_chipparam_fields
       @chipparam_textfields = []
 
@@ -311,19 +311,19 @@ module Mcc2
     end
 
     private def fill_widgets
-      # füllt die Liste mit der Übersicht über die graphischen Objekte
+      # fills the list with the overview of the graphic objects
       fill_objectlist
 
-      # die allgemeinen Layout-Attribute
+      # the general layout attributes
       fill_layout_attr_tab
 
-      # die Chip-Attribute
+      # the chip attributes
       chip = @layout_file.chip_object
       chip.params.each_with_index do |param, idx|
         @chipparam_textfields[idx].text = param
       end
 
-      # die Magnetstreifenattribute
+      # the magnetic stripe attributes
       mag_attrs = @layout_file.magstripe_object
       @lf.textfield_spur1.text = mag_attrs[S_MSSPUR1]
       @lf.textfield_spur2.text = mag_attrs[S_MSSPUR2]
@@ -359,40 +359,40 @@ module Mcc2
       end
     end
 
-    # die Reaktion, wenn der Status eines Checkbuttons geänderrt wurde
-    # setzt das changed-Flag
+    # the reaction when the state of a check button was changed
+    # sets the changed flag
     # ==== Parameter
-    # +sender+::    das Objekt, welches das Ereignis gesendet hat
-    # +attr_name+:: der Name des Attributs
+    # +sender+::    the object that sent the event
+    # +attr_name+:: the name of the attribute
     def change_chkbtn(sender, attr_name)
       attr_changed(attr_name, sender.state.to_s)
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # mit dieser Methode kann ein Objekt in der Liste der Objekte nach oben oder unten verschoben werden
-    # die Position hat einen Einfluss auf das Druckbild, wird zum Beispiel ein Bild gedruckt werden Objekte,
-    # die weiter oben stehen, hinter diesem Bild gedruckt
+    # this method moves an object up or down in the list of objects
+    # The position affects the print image. If a picture is printed for example, objects
+    # which are further up in the list, are printed behind this picture.
     # ==== Parameter
-    # +dest+:: die Richtung (UP, oder DOWN)
+    # +dest+:: the direction (UP or DOWN)
     def object_move_up_down(dest)
-      @layout.commit_change(I18n.t(:undo_reorder_objects, default: "Reihenfolge ändern")) do
+      @layout.commit_change(I18n.t(:undo_reorder_objects, default: "Change order")) do
         reorder_selected_objects(dest)
       end
     end
 
     private def reorder_selected_objects(dest)
-      # erst einmal eine sortierte Liste aller ID's der Grafikobjekte holen
+      # first get a sorted list of all IDs of the graphic objects
       obj_arr = @layout_file.sorted_id_list
 
-      # die Positionen in dieser Liste ermitteln und von oben nach unten abarbeiten
+      # determine the positions in this list and process them from top to bottom
       positions = @selected_object_ids.map do |object_id|
         obj_arr.index(object_id)
       end.sort
-      # bzw. von unten nach oben, wenn Objekte nach unten geschoben werden
+      # or from bottom to top, if objects are moved down
       positions.reverse! if dest == DOWN
 
       positions.each do |pos|
-        # dann das entsprechende Objekt mit dem nächstgelegenen tauschen
+        # then swap the corresponding object with the nearest one
         if dest == UP
           obj_arr[pos], obj_arr[pos - 1] = obj_arr[pos - 1], obj_arr[pos]
         elsif dest == DOWN
@@ -400,19 +400,19 @@ module Mcc2
         end
       end
 
-      # Nun im XML reindexieren
+      # Now reindex in the XML
       @layout_file.reorder_id_list(obj_arr)
 
-      # changed-Flag setzen
+      # set changed flag
       changed_attributes
 
-      # Objekt-Liste aktualisieren
+      # update object list
       currentItem = @lf.iconlist_objects.currentItem
       selected_items = @lf.iconlist_objects.map.with_index.select { |i, x| i.selected? }.map(&:last)
       fill_objectlist
       @selected_object_ids = []
 
-      # Cursor in Liste setzen
+      # set cursor in the list
       notify = true
       if currentItem > 1 && dest == UP
         @lf.iconlist_objects.setCurrentItem(currentItem - 1, notify)
@@ -427,11 +427,11 @@ module Mcc2
       end
     end
 
-    # öffnet einen Dialog, mit dem die Textfarbe gewählt werden kann und
-    # trägt diese in das Textfeld für die Farbangabe ein
-    # zeichnet anschließend die Vorschau neu
+    # opens a dialog for selecting the text color and
+    # enters it into the text field for the color
+    # redraws the preview afterwards
     def text_color_dialog(textfield)
-      cdlg = FXColorDialog.new(@parent, I18n.t(:text_color_dialog_caption, default: "Textfarbe"))
+      cdlg = FXColorDialog.new(@parent, I18n.t(:text_color_dialog_caption, default: "Text color"))
       if cdlg.execute > 0 && textfield.text != cdlg.rgba
         s = cdlg.rgba.to_i.to_s(16)
         textfield.setText([s[6, 2], s[4, 2], s[2, 2], s[0, 2]].join, true)
@@ -439,14 +439,14 @@ module Mcc2
     end
 
     def attr_changed(attr, value, base: S_LAYOUT, merge: false)
-      label = I18n.t(:undo_layout_property, default: "Layout-Einstellung ändern")
+      label = I18n.t(:undo_layout_property, default: "Change layout setting")
       @layout.commit_change(label, merge_key: merge ? [base, attr] : nil) do
         changed_attributes if @layout_file.set_attr_value(attr, value, base)
       end
     end
 
     def obj_attr_changed(attr, value, merge: false)
-      label = I18n.t(:undo_object_property, default: "Objekteigenschaft ändern")
+      label = I18n.t(:undo_object_property, default: "Change object property")
       @layout.commit_change(label, merge_key: merge ? [@selected_object_ids.dup, attr] : nil) do
         if @layout_file.set_object_by_ids(@selected_object_ids, attr, value.to_s)
           changed_attributes
@@ -456,30 +456,30 @@ module Mcc2
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # händelt für bestimmte Textfelder das Eintragen des Textes in das jeweilige Attribut in der XML-Struktur
-    # setzt das changed-Flag
+    # writes the text of particular text fields to the respective attribute in the XML structure
+    # sets the changed flag
     # ==== Parameter
-    # +sender+::    das Objekt, welches das Ereignis gesendet hat
-    # +attr_name+:: der Name des Attributs
+    # +sender+::    the object that sent the event
+    # +attr_name+:: the name of the attribute
     def textfield_exit(sender, attr_name)
       @edited_textfield = sender
       if attr_name == S_CHIPPARAMS
-        # aus dem Namen des Textfeldes die ID ermitteln (sind durchnummeriert)
+        # determine the ID from the name of the text field (they are numbered consecutively)
         id = sender.wdg_name.split("_")[-1].to_i
 
-        # den entsprechenden Parameter suchen
+        # find the corresponding parameter
         attr_changed("#{S_PARAM}_#{id + 1}", sender.text, base: S_CHIP, merge: true)
       elsif [S_X_OFFSET, S_Y_OFFSET, S_WIDTH, S_HEIGHT].include?(attr_name)
         attr_changed(attr_name, sender.text, merge: true)
       elsif [S_MSSPUR1, S_MSSPUR2, S_MSSPUR3].include?(attr_name)
         attr_changed(attr_name, sender.text, base: S_MAGSTRIPEPARAMS, merge: true)
       else
-        # in diesem Zweig werden alle Graphik-Objekte bearbeitet
+        # all graphic objects are processed in this branch
         obj_attr_changed(attr_name, sender.text, merge: true)
       end
     end
 
-    # deaktivieren der Anzeige der Objektattribute, wenn kein Objekt selektiert ist
+    # disable the display of the object attributes, if no object is selected
     def activate_object_tabs(on = true)
       @lf.tabitem_object.shown = on
       @lf.tabitem_posit.shown = on
@@ -494,7 +494,7 @@ module Mcc2
       @lf.tabitem_magstripe.shown = on
     end
 
-    # deaktiviert die Buttons für das Verschieben der Objekte in der Objektliste (zum Beispiel, wenn kein Objekt selektiert ist)
+    # disables the buttons for moving the objects in the object list (for example if no object is selected)
     def activate_up_down(on = true)
       @lf.button_up.enabled = on
       @lf.button_down.enabled = on
@@ -520,8 +520,8 @@ module Mcc2
       object_selection_changed
     end
 
-    # wenn in der Objektliste ein anderes Objekt selektiert wird, dann werden mit dieser Methode die Anzeigen aktualisiert,
-    # z.Bsp, nur die Tabs aktiviert, die zum Objekttyp passen, usw.
+    # when another object is selected in the object list, this method updates the displayed values,
+    # e.g. enables only the tabs matching the object type, etc.
     def object_selection_changed
       if @selected_object_ids.empty?
         # No object selected
@@ -546,12 +546,12 @@ module Mcc2
           @lf.iconlist_objects.selectItem(pos)
         end
 
-        # erst einmal alle Objekt-Tabs deaktivieren, damit sicher gestellt ist, dass nur die Objekt-typischen angezeigt werden
+        # first disable all object tabs to ensure that only those specific to the object type are shown
         activate_object_tabs(false)
         activate_job_tabs(false)
         activate_copy_delete
 
-        # die Buttons für das Ändern der Reihenfolge aktivieren
+        # enable the buttons for changing the order
         positions = @selected_object_ids.map { |id| @lf.iconlist_objects.findItemByData(id) }
         @lf.button_up.enabled = positions.all? { |po| po > 1 }
         num_objects = @layout_file.sorted_id_list.length
@@ -560,14 +560,14 @@ module Mcc2
         obj = @layout_file.find_graphic_object_by_id(@selected_object_ids.last)
 
         @lf.tabitem_object.shown = true
-        # Daten-Attribute
+        # data attributes
         @lf.textfield_name.text = obj[GOA_NAME]
 
-        # allgemeine Attribute auslesen
+        # read general attributes
         if [BARCODEOBJECT, TEXTOBJECT, PICTUREOBJECT, EMBEDOBJECT, BOXOBJECT].include?(obj[GOA_TYP])
           @lf.tabitem_posit.shown = true
 
-          # Positionsattribute
+          # position attributes
           @lf.textfield_x.text = obj[GOA_X]
           @lf.textfield_y.text = obj[GOA_Y]
           @lf.textfield_width.text = obj[GOA_WIDTH]
@@ -578,7 +578,7 @@ module Mcc2
           @lf.spinner_layer.value = obj[GOA_LAYER].to_i
         end
 
-        # Typ-spezifische Attribute auslesen
+        # read type specific attributes
         if [BARCODEOBJECT, TEXTOBJECT, PICTUREOBJECT, EMBEDOBJECT].include?(obj[GOA_TYP])
           @lf.textfield_sample_data.text = obj[GOA_SAMPLE_DATA]
           @lf.textfield_data.text = obj[GOA_DATA]
@@ -588,12 +588,12 @@ module Mcc2
           enable_fxtext( @lf.textfield_data_non_text, !@lf.checkbutton_data_from_sample.checked?)
         end
 
-        # Attribute, die Barcode und Texte haben
+        # attributes of barcodes and texts
         if [TEXTOBJECT, BARCODEOBJECT, TEXTSTYLE].include?(obj[GOA_TYP])
           @lf.tabitem_font.shown = true
           @lf.textfield_text_color.text = obj[GOA_FONT_COLOR]
 
-          # den Radiobutton der Ausrichtung setzen
+          # set the radio button of the alignment
           @lf.radiobutton_just_l.state = false
           @lf.radiobutton_just_m.state = false
           @lf.radiobutton_just_r.state = false
@@ -610,7 +610,7 @@ module Mcc2
           fill_font_fields(obj)
         end
 
-        # Attribute, die nur Texte haben
+        # attributes of texts only
         if obj[GOA_TYP] == TEXTOBJECT
           @lf.radiomutex_justify.shown = true
           @lf.checkbutton_justify.shown = true
@@ -629,7 +629,7 @@ module Mcc2
           no_data_shown
         end
 
-        # Attribute, die nur Barcodes haben
+        # attributes of barcodes only
         if obj[GOA_TYP] == BARCODEOBJECT
           @lf.radiomutex_justify.shown = true
           @lf.checkbutton_justify.shown = false
@@ -645,7 +645,7 @@ module Mcc2
           data_shown
         end
 
-        # Attribute, die nur Bilder haben
+        # attributes of pictures only
         if obj[GOA_TYP] == PICTUREOBJECT
           data_shown
           @lf.spinner_image_page.enable
@@ -688,7 +688,7 @@ module Mcc2
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # füllt die Barcode-Typ-Auswahlliste mit den möglichen Barcodes
+    # fills the barcode type selection list with the available barcodes
     def fill_barcode_typ_list
       @lf.listbox_barcode_typ.clearItems
       @barcodes.each do |bc|
@@ -697,23 +697,23 @@ module Mcc2
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # füllt die Barcode-spezifischen Felder mit den gewählten Optionen aus dem Layout
+    # fills the barcode specific fields with the selected options from the layout
     def fill_barcode_fields(obj)
-      # den gewählten Parameter in den entsprechenden Listen markieren
+      # mark the selected parameter in the corresponding lists
       bc_typ = obj[GOA_BARCODE_TYP]
       bc_id = @barcodes.index(bc_typ.to_sym)
-      FXSelectionDialog.new(@parent.app, I18n.t(:barcode_is_not_avaliable, default: "Der Barcode-Typ %{bc_typ} existiert nicht in der Liste der verfügbaren Barcodes. Der Wert wird auf 'NONE' gesetzt.", bc_typ: ), [I18n.t(:ok_button, default: "&OK")]) unless bc_id
+      FXSelectionDialog.new(@parent.app, I18n.t(:barcode_is_not_avaliable, default: "The barcode type %{bc_typ} does not exist in the list of available barcodes. The value is set to 'NONE'.", bc_typ: ), [I18n.t(:ok_button, default: "&OK")]) unless bc_id
       @lf.listbox_barcode_typ.currentItem = bc_id if bc_id
     end
 
-    # füllt die Font-Auswahlliste mit den möglichen Fonts
+    # fills the font selection list with the available fonts
     def fill_font_list
-      # Font-Name
+      # font name
       rmfl = Fonts.installed.keys
       rmfl.sort!
       @lf.listbox_fonts.clearItems
-      @lf.listbox_fonts.appendItem(I18n.t(:font_selection_please_select_entry, default: "Bitte auswählen"))
-      idx = @lf.listbox_fonts.appendItem(I18n.t(:font_selection_from_file, default: "aus Font-Datei")) # humanreadable
+      @lf.listbox_fonts.appendItem(I18n.t(:font_selection_please_select_entry, default: "Please select"))
+      idx = @lf.listbox_fonts.appendItem(I18n.t(:font_selection_from_file, default: "from font file")) # humanreadable
       @lf.listbox_fonts.setItemData(idx, "from_file")      # font name or file
 
       rmfl.each do |rmf|
@@ -722,21 +722,21 @@ module Mcc2
       end
     end
 
-    # füllt die Font-spezifischen Felder mit den gewählten Optionen aus dem Layout
+    # fills the font specific fields with the selected options from the layout
     def fill_font_fields(obj)
-      # die Schriftgröße zurücklesen
+      # read back the font size
       @lf.textfield_fontsize.text = obj[GOA_FONT_HEIGHT]
       @lf.textfield_line_spacing.text = obj[GOA_LINE_SPACING]
 
       font_typ = obj[GOA_FONT_TYP]
-      # den gewählten Parameter in den entsprechenden Listen markieren
+      # mark the selected parameter in the corresponding lists
       set_listbox_value(:listbox_fonts, font_typ)
       @lf.textfield_font_file.enabled = font_typ == "from_file"
       @lf.textfield_font_file.text = obj[GOA_FONT_FILE]
     end
 
-    # selectiert in der über listbox_name angegebenen Listbox den Eintrag, der Value entspricht
-    # wird beim Laden benötigt, um aus den Layoutdaten die Einstellungen zu restaurieren
+    # selects the entry matching value in the list box given by listbox_name
+    # is required at loading to restore the settings from the layout data
     def set_listbox_value(listbox_name, value)
       ft_idx = nil
       idx = 0
@@ -752,7 +752,7 @@ module Mcc2
       end
     end
 
-    # aktiviert ein einzeiliges Textfeld für die Eingabe der Daten (wird für Barcode und Bilder gebraucht)
+    # enables a single-line text field for entering the data (used for barcode and pictures)
     def data_shown
       @lf.textfield_data.shown = false
       @lf.label_textblock.shown = false
@@ -762,7 +762,7 @@ module Mcc2
       @lf.menubutton_enhanced_data_text_edit.shown = false
     end
 
-    # deaktiviert die Textfelder für Dateneingabe
+    # disables the text fields for data input
     def no_data_shown
       @lf.textfield_data.shown = false
       @lf.label_textblock.shown = false
@@ -772,7 +772,7 @@ module Mcc2
       @lf.menubutton_enhanced_data_text_edit.shown = false
     end
 
-    # aktiviert ein mehrzeiliges Textfeld für die Eingabe der Daten (wird für Text gebraucht)
+    # enables a multi-line text field for entering the data (used for text)
     def data_block_shown
       @lf.textfield_data.shown = true
       @lf.label_textblock.shown = true
@@ -784,9 +784,9 @@ module Mcc2
 
     def clipboard_action(action)
       label = if action == :cut
-        I18n.t(:undo_cut_objects, default: "Ausschneiden")
+        I18n.t(:undo_cut_objects, default: "Cut")
       else
-        I18n.t(:undo_paste_objects, default: "Einfügen")
+        I18n.t(:undo_paste_objects, default: "Paste")
       end
       @layout.commit_change(label) { execute_clipboard_action(action) }
     end
@@ -811,14 +811,14 @@ module Mcc2
       end
     end
 
-    # fügt ein GraphicObjekt zur Objektliste hinzu und zeichnet die Vorschau und die Objektliste neu
+    # adds a graphic object to the object list and redraws the preview and the object list
     # ==== Parameter
-    # +typ+:: der Typ des Objekts (Bild, Text, Barcode)
+    # +typ+:: the type of the object (picture, text, barcode)
     def manage_objects(action, typ = nil)
       label = case action
-      when ADD then I18n.t(:undo_add_object, default: "%{typ} hinzufügen", typ:)
-      when COPY then I18n.t(:undo_copy_objects, default: "Objekte kopieren")
-      when DELETE then I18n.t(:undo_delete_objects, default: "Objekte löschen")
+      when ADD then I18n.t(:undo_add_object, default: "Add %{typ}", typ:)
+      when COPY then I18n.t(:undo_copy_objects, default: "Copy objects")
+      when DELETE then I18n.t(:undo_delete_objects, default: "Delete objects")
       end
       @layout.commit_change(label) { execute_manage_objects(action, typ) }
     end
@@ -844,7 +844,7 @@ module Mcc2
       fill_objectlist
 
       if action == ADD || action == COPY
-        # neu hinzugefügtes Objekt aktiv schalten
+        # activate the newly added object
         notify = true
         @lf.iconlist_objects.setCurrentItem(@lf.iconlist_objects.numItems - 1, notify)
         (@lf.iconlist_objects.numItems - num_objs..@lf.iconlist_objects.numItems - 1).each do |pos|
@@ -867,14 +867,14 @@ module Mcc2
       EMBEDOBJECT => "libreoffice-oasis-master-document",
     }
 
-    # füllt die Objektliste des Layout-Dialogs mit den Name der graphischen Objekte
+    # fills the object list of the layout dialog with the names of the graphic objects
     def fill_objectlist
-      # Objekt-Liste leeren
+      # clear object list
       @lf.iconlist_objects.clearItems
-      @lf.iconlist_objects.appendItem(["", I18n.t(:objectlist_job_settings, default: "Job-Einstellungen")].join("\t"), nil, nil, JobSetupObjID)
+      @lf.iconlist_objects.appendItem(["", I18n.t(:objectlist_job_settings, default: "Job Settings")].join("\t"), nil, nil, JobSetupObjID)
 
       if @layout_file
-        # Array mit sortierten Objekt-ID's holen
+        # get array of sorted object IDs
         @layout_file.sorted_id_list.each do |id|
           go = @layout_file.find_graphic_object_by_id(id)
           @lf.iconlist_objects.appendItem([go[GOA_NAME], go[GOA_TYP]].join("\t"), nil, loadImage("mcc2/images/#{OBJTYP_TO_IMAGE[go[GOA_TYP]]}.png"), id)
@@ -882,7 +882,7 @@ module Mcc2
       end
     end
 
-    # diese Methode liest die allgemeinen Einstellungen des Layouts aus dem XML aus und befüllt damit die Bearbeitungsfelder im Tab 'Allgemein'
+    # this method reads the general settings of the layout from the XML and fills the edit fields in the tab 'General' with them
     def fill_layout_attr_tab
       @lf.textfield_x_offset.text = @layout_file.get_attr_value(S_X_OFFSET)
       @lf.textfield_y_offset.text = @layout_file.get_attr_value(S_Y_OFFSET)
@@ -913,7 +913,7 @@ module Mcc2
       else
         1
       end
-      label = I18n.t(:undo_move_objects, default: "Verschieben")
+      label = I18n.t(:undo_move_objects, default: "Move")
       @layout.commit_change(label, merge_key: [:move, @selected_object_ids.dup]) do
         @selected_object_ids.each do |id|
           next if id < 0

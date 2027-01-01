@@ -1,6 +1,6 @@
 module Mcc2
   module LayoutObject
-    # diese Klasse ist für die Personalisierung der Chips verantwortlich
+    # this class is responsible for the personalization of the chips
     class Chip
       class InvalidScriptType < RuntimeError
       end
@@ -33,15 +33,15 @@ module Mcc2
         @xml_elem.at_xpath(attr).content
       end
 
-      # personalisiert eine Karte
+      # personalizes a card
       # === Parameter
-      # +xml_doc+::   die XML-Struktur mit den Definitionen des Kartenlayouts
-      # +row+::       ein Datensatz im FasteCSV-Format
+      # +xml_doc+::   the XML structure with the definitions of the card layout
+      # +row+::       a record in FasterCSV format
       def pers_chip(row)
         require "chipcoding"
 
         p "pers_chip #{row.inspect}"
-        # die Chip-Parameter auslesen
+        # read the chip parameters
         params = self.params_hash(row)
 
         Chipcoding::Client.personalize_card( params )
