@@ -380,7 +380,7 @@ module Mcc2
             if match_data[1].empty?
               go_style = go
             else
-              go_style = @layout_file.find_graphic_object_by_name(match_data[1])
+              go_style = go.layout_file.find_graphic_object_by_name(match_data[1])
               raise "object #{match_data[1]} not found" unless go_style
             end
             section_start = match_data.byteend(0) # no + 1 needed; byteend is already after '}'
