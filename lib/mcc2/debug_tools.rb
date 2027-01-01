@@ -4,7 +4,7 @@ module Mcc2
       f_out = $stderr
       f_out.puts "-" * 100
       f_out.puts Time.now.strftime("%Y-%m-%d  %H:%M:%S")
-      f_out.puts "Programmversion: #{Mcc2::VERSION}"
+      f_out.puts "Program version: #{Mcc2::VERSION}"
       f_out.puts "." * 50
       f_out.puts message
     end

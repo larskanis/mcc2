@@ -124,7 +124,7 @@ module Mcc2
       end
 
       def prepare_gdi_page(hPrinter, initdata, row, page_nr)
-        raise "unterschiedliche X- und Y-Auflösung wird beim Druck nicht unterstützt (#{initdata[:dmPrintQuality].inspect}x#{initdata[:dmYResolution].inspect})" if initdata[:dmYResolution] != initdata[:dmPrintQuality] && initdata[:dmYResolution] != 0 && initdata[:dmPrintQuality] != 0
+        raise "different X and Y resolutions are not supported for printing (#{initdata[:dmPrintQuality].inspect}x#{initdata[:dmYResolution].inspect})" if initdata[:dmYResolution] != initdata[:dmPrintQuality] && initdata[:dmYResolution] != 0 && initdata[:dmPrintQuality] != 0
         self.dpi = [initdata[:dmYResolution], initdata[:dmPrintQuality]].max
 
         page_width = @layout_file.get_attr_value(S_WIDTH).to_f + card_margin_left + card_margin_right
