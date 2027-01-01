@@ -56,6 +56,8 @@ module Mcc2
           options.size = "#{image_width}x#{image_height}"
           options.depth = 8 # Bits per pixel channel
         end.first
+        # The page is opaque and quantize can return a single color only, if there is an alpha channel
+        pic.alpha(Magick::OffAlphaChannel)
 
         page_commands.gsub!("\\e", "\e")
         page_commands.gsub!("\n", "\r\n")
