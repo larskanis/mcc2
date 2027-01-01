@@ -124,7 +124,7 @@ module Mcc2
       end
       #--------------------------------------------------------------------------------------------------------------
 
-      # dies ist nur ein Platzhalter, die eigentlichen Methoden müssen bei den jeweiligen Druckern definiert werden
+      # this is only a placeholder, the actual methods must be defined in the respective printers
       def personalize_ms(hPrinter)
       end
       #--------------------------------------------------------------------------------------------------------------

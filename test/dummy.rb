@@ -8,10 +8,10 @@ class Dummy < ChipSystemReader
   end
 end
 
-# Simulation der Maschinenaufrufe bei direktem Start der Datei
+# Simulation of the machine calls when the file is started directly
 if __FILE__ == $0
   cs = AtrTest.new
-  # Einstellung Kartenleser fuer Simulation
+  # Card reader setting for simulation
   cs.on_open_reader { Grinsen::Target::Towitoko.new }
 
   cs.host_name, cs.port_no = "192.168.1.1", "5001"

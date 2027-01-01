@@ -1,5 +1,5 @@
 module Mcc2
-  # FehlerAuswahlDialog mit variablen Buttons zur Eingabe der Batchnummer
+  # Error selection dialog with variable buttons for entering the batch number
   class FXSelectionDialog < Fox::FXDialogBox
     include Fox
     attr_accessor :selection

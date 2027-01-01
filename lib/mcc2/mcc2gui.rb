@@ -26,7 +26,7 @@ require "mcc2/mcc2_mainwin"
 
 # *****************************************************************************
 module Mcc2
-  # die Haupklasse des Programms
+  # the main class of the program
   class Mcc2Gui < MainWindow
     include Fox
 
@@ -39,7 +39,7 @@ module Mcc2
       @xpath_changes = {}
 
       super(parent)
-      # Titel des Hauptfensters mit Programmname und Version setzen
+      # Set the title of the main window with program name and version
 
       @topwin.title = "mcc2 Version #{Mcc2::VERSION}"
 
@@ -54,7 +54,7 @@ module Mcc2
         @mdititle.text = mdichild&.title || ""
       end
       # ......................................................................
-      # die Menue-Einträge modifizieren
+      # modify the menu entries
 
       # Add & accelText to menu captions
       [@menutitle_datei, @menutitle_edit, @menutitle_object, @menutitle_language, @menutitle_window].each do |m|

@@ -16,7 +16,7 @@ module Mcc2
       @visible = false
 
       # .............................................................................................
-      # alle Aktionen definieren
+      # define all actions
 
       @textfield_datasource.connect(SEL_COMMAND) do
         @layout.commit_change(I18n.t(:undo_layout_property, default: "Change layout setting")) do
@@ -24,7 +24,7 @@ module Mcc2
           changed_attributes
         end
       end
-      # Button für das Auswählen einer Datenquelle an Textfeld knüpfen
+      # attach the button for selecting a data source to the text field
       @layout.connect_filebutton_to_textfield(@button_datasource, @textfield_datasource,
         filepatterns: ["Semicolon seperated file (*.csv,*.dbf)", "All Files (*)"])
 
@@ -88,9 +88,9 @@ module Mcc2
     end
 
     def fill_datalist
-      # todo im Moment werden in der Liste der zu druckenden Datensätze alle Felder des Datensatzes angezeigt,
-      # eigentlichh soll auswählbar sein, welche Felder angezeigt werden sollen, in den graphischen Objekten ist schon ein Feld vorgesehen, welches dieses Verhalten steuern sollen
-      # es ist zu überlegen, welche Daten man dort anzeigt
+      # todo At the moment all fields of the record are shown in the list of records to be printed.
+      # Actually it should be selectable which fields are shown. There is already a field in the graphic objects, which is intended to control this behaviour.
+      # It has to be considered which data is shown there.
       @iconlist_data.clearItems
       @iconlist_data.header.clearItems
 
@@ -155,7 +155,7 @@ module Mcc2
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # sucht in allen Feldern nach dem Text, der ins Suchfeld eingegeben wurde
+    # searches all fields for the text entered into the search field
     def search
       search_text = @textfield_search.text
       if @old_search_text != search_text
@@ -210,7 +210,7 @@ module Mcc2
     #---------------------------------------------------------------------------------------------------------
 
     def update_preview
-      if !@printing # Vorschau nicht während dem Druck, da es sonst zu Druckfehlern kommt und der Druck länger dauert
+      if !@printing # No preview while printing, since this leads to printing errors and slows down printing
         row_nr = @iconlist_data.currentItem
         if row_nr >= 0
           @iconlist_data.makeItemVisible(row_nr)
@@ -284,13 +284,13 @@ module Mcc2
 
           @layout.run_on_ui_thread do
             @parent.app.show_on_statusline I18n.t(:dataman_records_printed, default: "%{recno} of %{of} records printed", recno: itemidx + 1, of: marked_items.length)
-            # den aktuellen Datensatz deselektieren, wenn er erfolgreich gedruckt wurde
+            # deselect the current record, if it was printed successfully
             @iconlist_data.deselectItem(itemidx) if erg
             @iconlist_data.repaint
           end
 
           if !erg || !@printing
-            # abbrechen, wenn ein Fehler aufgetreten ist, oder wenn der Bediener es gefordert hat
+            # abort if an error occurred or if requested by the operator
             break
           end
         end

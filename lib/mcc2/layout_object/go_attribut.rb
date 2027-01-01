@@ -1,4 +1,4 @@
-# GraphicObject-Attribut
+# GraphicObject attribute
 module Mcc2
   module LayoutObject
     class GO_Attribut

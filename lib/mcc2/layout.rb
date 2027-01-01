@@ -1,19 +1,19 @@
 module Mcc2
-  # definiert ein Clientfenster mit allen Einstellungen und Attributen, die für ein bestimmtes Kartenlayout benötigt werden
+  # defines a client window with all settings and attributes required for a particular card layout
   class Layout
     include Fox
 
-    # enthält die kompletten Einstellungen des Kartenlayouts
+    # contains all settings of the card layout
     attr_reader :layout_file
 
-    # der Datamanager
+    # the data manager
     attr_accessor :dataman
 
     #---------------------------------------------------------------------------------------------------------
 
-    # initialisiert zusätzliche Elemente im Layout-Dialog, die nicht oder schlecht im Fox-GUI-Builder erzeugt werden können
-    # setzt Parameter bei Dialog-Elementen
-    # definiert die Aktionen, welche bei bestimmten Ereignissen auf bestimmten Elementen des Dialogs ausgeführt werden sollen
+    # initializes additional elements in the layout dialog, which are impossible or difficult to create in the Fox GUI builder
+    # sets parameters of dialog elements
+    # defines the actions to be executed at particular events on particular elements of the dialog
     # ==== Parameter
     # +parent+:: parent-fx-window
     def initialize(parent, mdititle, filename: nil, xpath_changes: {}, new_file: false)
@@ -100,7 +100,7 @@ module Mcc2
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # schließt den Datenmanager
+    # closes the data manager
     def close_dataman
       @dataman = nil
       @current_dataman_settings = {}
@@ -109,7 +109,7 @@ module Mcc2
 
     DatamanAttributes = [S_DATASOURCE, S_DATASOURCETYP, S_DATASOURCEENCODING]
 
-    # erzeugt einen Datenmanager abhängig davon welcher Datensourcetyp im Layout definiert ist (momentan DATABASE oder CSV)
+    # creates a data manager depending on the data source type defined in the layout (currently DATABASE or CSV)
     def open_dataman
       @dataman = @layout_file.build_dataman_instance
       @dataview.dataman = @dataman
@@ -122,8 +122,8 @@ module Mcc2
     end
     #---------------------------------------------------------------------------------------------------------
 
-    # sollte jedesmal dann aufgerufen werden, wenn ein Attribut des Layouts geändert wurde
-    # es wird das changed-Flag gesetzt und der Titel aktualisiert und die Vorschau neu gezeichnet
+    # should be called each time an attribute of the layout was changed
+    # sets the changed flag, updates the title and redraws the preview
     def changed_attributes
       set_title
 
@@ -139,17 +139,17 @@ module Mcc2
       set_title
     end
 
-    # aktualisiert den Titel des Layout-Fensters
-    # es werden eingetragen
-    # * der Dateiname des Layouts
-    # * die verbunden Datenquelle (coming soon)
-    # * ein Zeichen *, ob das Layout seit dem letzten Laden oder Speichern geändert wurde
+    # updates the title of the layout window
+    # it contains
+    # * the file name of the layout
+    # * the connected data source (coming soon)
+    # * a character *, if the layout was changed since it was last loaded or saved
     private def set_title
       @parent.title = "#{@layout_file.filename} #{@layout_file.changed? ? " *" : ""}"
       @mdititle.text = @parent.title
     end
 
-    # speichert alle GraphicObjekte und Layout-Einstellungen im XML-File
+    # saves all graphic objects and layout settings to the XML file
     def store_to_xml(filename_dialog = false)
       if filename_dialog || !@layout_file.filename
         dest = @layout_file.expand_path(@layout_file.filename.to_s.empty? ? "./" : @layout_file.filename)
@@ -298,7 +298,7 @@ module Mcc2
       filepatterns = filepatterns.join("\n") if filepatterns.is_a?(Array)
       lds = textfield.text
 
-      # Aktuellen File-Pattern auswählen
+      # Select the current file pattern
       if lds =~ /(\.\w+?)$/i
         ext = $1
         pat_idx = nil
@@ -310,7 +310,7 @@ module Mcc2
         end
       end
 
-      # Aktuelles Verzeichnis auswählen (oder Default: Verzeichnis der Layoutdatei)
+      # Select the current directory (or default: directory of the layout file)
       dest = @layout_file.expand_path(lds.to_s.empty? ? "%D/" : lds)
 
       s = FXFileDialog.getOpenFilename(textfield, textfield.tipText, dest, filepatterns, pat_idx || 0)
@@ -426,11 +426,11 @@ if __FILE__ == $0
   lay = Layout.new(nil, nil)
 
   # ...........................................................
-  # Test für das Erstellen einer neune XML-Datei
+  # Test for creating a new XML file
   lay.filename = 't:\Project\MCC2a\trunk\layouts\test1.xml'
   lay.load_from_xml
   # ...........................................................
-  # Test für das Erstellen einer neune XML-Datei
+  # Test for creating a new XML file
   # ~ lay.create_xml
 
   # ~ lay.add_object(TEXTOBJECT)

@@ -3,7 +3,7 @@ require "zebra_dll"
 
 module Mcc2
   module Printer
-    # Diese Klasse definiert einen Zebra-Drucker.
+    # This class defines a Zebra printer.
     class PrinterZebra < GdiCardPrinter
       attr_accessor :name
 
@@ -25,21 +25,21 @@ module Mcc2
             @type == 430 ||
             @type == 520 ||
             @type == 720
-          # Bei Druckern mit Ausschuss-Fach, Karte in Ausschuss-Fach
-          # TODO geht noch nicht richtig, es werden 2 Karten in das Ausschuss-Fach transportiert
+          # Printers with reject box: move card to reject box
+          # TODO doesn't work properly yet, 2 cards are moved to the reject box
           send_command("MRB", "Move card to reject box")
         else
-          # Bei Druckern ohne Ausschuss-Fach, Karte einfach auswerfen
+          # Printers without reject box: just eject the card
           send_command("MO", "Eject card (reject)")
         end
       end
 
       def print_card(layout_file, row)
-        # Wird für Chip-Perso benötigt
+        # Required for chip personalization
         @layout_file = layout_file
         @chip = layout_file.build_chip_instance
 
-        # Warte, bis Durck der vorherigen Karte beendet ist.
+        # Wait until printing of the previous card has finished.
         st = Time.now
         begin
           puts "Zebra printer: #{send_command_ex("V", "Get firmware version")}"
@@ -52,7 +52,7 @@ module Mcc2
         if chip
           send_command("MCL", "Move card to contactless reader")
           begin
-            # Kartenpersonalisierung
+            # Card personalization
             chip.pers_chip(row)
           rescue => e
             puts "Error at chip personalization: #{e} #{e.class} #{e.backtrace.join("\n")}"
@@ -66,11 +66,11 @@ module Mcc2
           send_command("MIB", "Move card from reader to print position")
         end
 
-        # Jetzt erst den eigentlichen Druck beginnen
+        # Start the actual printing not until now
         super
       end
 
-      # Sendet ein Kommando an den Drucker
+      # Sends a command to the printer
       def send_command(command, msg = nil)
         puts("Zebra: Send command '#{command}' #{msg}")
         open_handle
@@ -81,7 +81,7 @@ module Mcc2
         end
       end
 
-      # Sendet ein Kommando an den Drucker
+      # Sends a command to the printer
       def send_command_ex(command, msg = nil)
         puts("Zebra: Send command ex '#{command}' #{msg}")
         ret = ""

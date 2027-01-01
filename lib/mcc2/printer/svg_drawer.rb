@@ -186,7 +186,7 @@ module Mcc2
         width = layout_file.get_attr_value(S_WIDTH).to_f
         height = layout_file.get_attr_value(S_HEIGHT).to_f
         if preview
-          # todo -0.5, damit die rechten und unteren Ränder zu sehen sind, jetzt sitzt die Karte aber unsymetrisch auf dem Rechteck
+          # todo -0.5 to make the right and bottom borders visible, but now the card is placed asymmetrically on the rectangle
           # drawing.fill("none")
           # drawing.stroke("black")
           drawing.rect(x: transform.x, y: transform.y, width: mm(width_with_margins(width)).round-1, height: mm(height_with_margins(height)).round-1, fill: "white", stroke: "black", "stroke-width": 1)
@@ -205,16 +205,16 @@ module Mcc2
           # drawing.roundrectangle(tra.x, tra.y, cpos.x, cpos.y, rx, rx)
           # canvas1.rect(mm(width), mm(height)).round(rx).styles(fill: "lightgray", stroke: "none")
         end
-        # die graphischen Elemnte zeichnen
+        # draw the graphic elements
 
-        # Text-Objekte
+        # text objects
         sorted_id_list = layout_file.sorted_id_list
         sorted_id_list.each do |id|
           go = layout_file.find_graphic_object_by_id(id)
-          # nur die Objekte zeichnen, die auf diese Seite sollen
+          # draw only the objects that belong to this page
           if go[GOA_PAGE_NR].to_i == page_nr && (layers == :all || layers.include?(go[GOA_LAYER].to_i))
 
-            # die allgemeinen Attribute ermitteln
+            # determine the general attributes
             x = DataMan.replace_variables(go[GOA_X], row).to_f
             y = DataMan.replace_variables(go[GOA_Y], row).to_f
             gos_width = DataMan.replace_variables(go[GOA_WIDTH].to_s, row)
@@ -233,7 +233,7 @@ module Mcc2
             drawing.g transform: "rotate(#{rec.a})" do
               opos = rec.inverse
 
-              # die Objekt-spezifischen Attribute ermitteln
+              # determine the object specific attributes
               go_dx, go_dy, go_width, go_height = if typ == TEXTOBJECT
                 draw_textobject(drawing, opos, go, go_width, go_height, data)
               elsif typ == PICTUREOBJECT
@@ -452,7 +452,7 @@ module Mcc2
 
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
-        # kein Bildname angegeben -> dieses Objekt ignorieren
+        # no image name given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
         require "rmagick"
 
@@ -540,7 +540,7 @@ module Mcc2
         rescue => e
           raise Printer::Base::InvalidBarcodeData, I18n.t(:error_generating_barcode, default: "Error generating barcode %{data}: %{e}", data: data.inspect, e: )
         else
-          # TODO: bar_ratio wird nicht gesetzt
+          # TODO: bar_ratio isn't set
           # barcode.narrow_width = 1
           # barcode.wide_width = bar_ratio
           barcode.input_mode = Zint::DATA_MODE #  Zint::UNICODE_MODE | Zint::ESCAPE_MODE
@@ -646,7 +646,7 @@ module Mcc2
       # Attention: keep this in sync with LayoutFile#count_pages
 
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
-        # kein Layout angegeben -> dieses Objekt ignorieren
+        # no layout given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
         layout_file = LayoutFile.load_from_xml(path, go.layout_file.xpath_changes)
 

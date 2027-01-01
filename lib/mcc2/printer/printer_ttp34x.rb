@@ -7,7 +7,7 @@ module Mcc2
     class PrinterTTP34x < CardPrinter
       include SvgDrawer
 
-      # die Ränder außerhalb der Karte, auf den maximal gedruckt werden darf (für vollflächige Bilder notwendig)
+      # the margins outside of the card, which may be printed on at most (required for full-surface images)
       def card_margin_left
         0
       end
@@ -77,13 +77,13 @@ module Mcc2
           pic = pic.level2(Magick::QuantumRange / 2, Magick::QuantumRange / 2)
           pic.class_type = Magick::PseudoClass
           pic.image_type = Magick::BilevelType
-          # wir müssen die Farben invertieren, da TTP anscheinend das Negativ druckt !!!
+          # we have to invert the colors, since TTP apparently prints the negative !!!
           pic_negate = pic.negate
           data = pic_negate.to_blob do |image|
             image.format = "pcx"
           end
 
-          # pic_negate.display # bitte NUR unter LINUX aktivieren
+          # pic_negate.display # please enable on LINUX ONLY
           # File.write("TSC-TTP346M.pcx", data)
 
           "#{data.bytesize},#{data}"

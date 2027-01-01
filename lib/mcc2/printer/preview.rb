@@ -85,7 +85,7 @@ module Mcc2
         draw_preview false, @row
       end
 
-      # DPI zuweisen ohne Exception wegen Unstimmigkeit
+      # Assign DPI without raising an exception because of a mismatch
       def dpi=(v)
         v = v.to_f
         @dpi = v
@@ -141,14 +141,14 @@ module Mcc2
         end
       end
 
-      # verändert die Zoomstufe, wenn am Rädchen gedreht wird
+      # changes the zoom level when the mouse wheel is turned
       def set_zoom
         self.dpi = @dial_zoom.value
         @label_zoom.text = "#{dpi} DPI"
         @parent.app.reg.writeRealEntry("settings", "preview_dpi", dpi)
       end
 
-      # zeichnet die Vorschau im Layout-Modus
+      # draws the preview in layout mode
       def draw_preview(immediately = false, row = nil)
         @row = row
         return unless @checkbutton_continous_update.checked?
@@ -204,7 +204,7 @@ module Mcc2
       # Attention: This method is called from the render thread.
       # Be careful accessing instance variables!
       def draw_preview_now(row = nil)
-        # allgemeine Einstellungen des Image vornehmen
+        # set general properties of the image
         layout_width_mm = @layout_file.get_attr_value(S_WIDTH).to_f
         layout_height_mm = @layout_file.get_attr_value(S_HEIGHT).to_f
         duplex = @layout_file.get_attr_value(S_DUPLEX) == S_TRUE
