@@ -53,21 +53,21 @@ module Mcc2
             @dataview.dataview_tab_activated(event == 2)
           end
           FX::TabItem.new(tabbook) do |tabitem_layoutview|
-            tabitem_layoutview.text = I18n.t(:tab_layout_header, default: "&Entwurf")
+            tabitem_layoutview.text = I18n.t(:tab_layout_header, default: "&Layout")
             tabitem_layoutview.img = "mcc2/images/document-edit.png"
           end
           FXVerticalFrame.new(tabbook) do |frame_layoutview|
             @layoutview = Layoutview.new frame_layoutview, self
           end
           FX::TabItem.new(tabbook) do |tabitem_printerview|
-            tabitem_printerview.text = I18n.t(:tab_printer_header, default: "D&rucker")
+            tabitem_printerview.text = I18n.t(:tab_printer_header, default: "P&rinter")
             tabitem_printerview.img = "mcc2/images/document-print.png"
           end
           FXVerticalFrame.new(tabbook) do |frame_printerview|
             @printerview = Printerview.new frame_printerview, self
           end
           FX::TabItem.new(tabbook) do |tabitem_dataview|
-            tabitem_dataview.text = I18n.t(:tab_data_header, default: "Da&ten")
+            tabitem_dataview.text = I18n.t(:tab_data_header, default: "Da&ta")
             tabitem_dataview.img = "mcc2/images/documentation.png"
           end
           FXVerticalFrame.new(tabbook) do |frame_dataview|
@@ -118,7 +118,7 @@ module Mcc2
         s[a] = @layout_file.get_attr_value(a)
       end
     rescue => e
-      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:dataman_error_at_open_dataman, default: [["Fehler bei Datenverbindung", "Die Datenverbindung konnte nicht hergestellt werden.\n\n%{e}"]], e: ))
+      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:dataman_error_at_open_dataman, default: [["Data connection error", "The data connection could not be established.\n\n%{e}"]], e: ))
     end
     #---------------------------------------------------------------------------------------------------------
 
@@ -153,7 +153,7 @@ module Mcc2
     def store_to_xml(filename_dialog = false)
       if filename_dialog || !@layout_file.filename
         dest = @layout_file.expand_path(@layout_file.filename.to_s.empty? ? "./" : @layout_file.filename)
-        fn = FXFileDialog.getSaveFilename(@parent, I18n.t(:save_layout_file_dialog_caption, default: "Speichern"), dest, "*.mcc2,*.xml", 0)
+        fn = FXFileDialog.getSaveFilename(@parent, I18n.t(:save_layout_file_dialog_caption, default: "Save"), dest, "*.mcc2,*.xml", 0)
         return if fn.empty?
         unless ["mcc2", "xml"].include?(fn.split(".")[-1].downcase)
           fn = "#{fn}.mcc2"
@@ -168,7 +168,7 @@ module Mcc2
     def can_close?
       return true if !@layout_file.changed?
 
-      res = FXMessageBox.question(@parent.app, MBOX_YES_NO_CANCEL, *I18n.t(:save_layout_file_dialog_question, default: [["Datei speichern", "Datei %{filename} speichern ?"]], filename: @layout_file.filename))
+      res = FXMessageBox.question(@parent.app, MBOX_YES_NO_CANCEL, *I18n.t(:save_layout_file_dialog_question, default: [["Save file", "Save file %{filename}?"]], filename: @layout_file.filename))
       case res
       when MBOX_CLICKED_YES
         store_to_xml
@@ -202,7 +202,7 @@ module Mcc2
         wa = warnings.join("\n\n")
 
         @parent.app.addChore do
-          msg_box = FXMessageBox.new(@parent.app, I18n.t(:open_layout_file_warning, default: "Warnung beim Laden von %{filename}", filename:), wa, opts: MBOX_OK, ic: loadImage("mcc2/images/messagebox_warning.png"))
+          msg_box = FXMessageBox.new(@parent.app, I18n.t(:open_layout_file_warning, default: "Warning while loading %{filename}", filename:), wa, opts: MBOX_OK, ic: loadImage("mcc2/images/messagebox_warning.png"))
           msg_box.create
           msg_box.show(PLACEMENT_OWNER)
         end
@@ -285,12 +285,12 @@ module Mcc2
 
     def add_tipText_to_filedialog_for_textfield(textfield)
       textfield.tipText += I18n.t(:filepath_textfield_tip, default: <<~EOT)
-        Folgende Ersetzungszeichen können verwendet werden:
-        %D  - Pfad der aktuellen Layoutdatei
-        %F  - Name der aktuellen Layoutdatei ohne ".mcc2"
-        %f  - Name der aktuellen Layoutdatei ohne jegliche Dateierweiterungen
-        ~   - Benutzerverzeichnis
-        relativer Pfad - aktuelles Verzeichnis in dem MCC2 gestartet wurde
+        The following replacement characters can be used:
+        %D - Path of the current layout file
+        %F - Name of the current layout file without ".mcc2"
+        %f - Name of the current layout file, excluding any file extensions
+        ~  - User directory
+        relative path - current directory in which MCC2 was started
       EOT
     end
 

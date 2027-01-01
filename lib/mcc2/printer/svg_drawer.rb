@@ -501,7 +501,7 @@ module Mcc2
         end
         drawing.image(x: apos.x.round, y: apos.y.round, width: mm(im_width), height: mm(im_height), "href": "data:image/png;base64,#{[pngdata].pack("m")}")
       else
-        raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "Das Bild '%{path}' konnte nicht gefunden werden.", path: )
+        raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "The image '%{path}' could not be found.", path: )
       end
 
       return 0, 0, go_width, go_height
@@ -538,7 +538,7 @@ module Mcc2
         begin
           barcode = Zint.const_get(BARCODE_ALIAS[barcode_typ.to_sym] || barcode_typ).new(value: data)
         rescue => e
-          raise Printer::Base::InvalidBarcodeData, I18n.t(:error_generating_barcode, default: "Fehler beim Generieren des Barcodes %{data}: %{e}", data: data.inspect, e: )
+          raise Printer::Base::InvalidBarcodeData, I18n.t(:error_generating_barcode, default: "Error generating barcode %{data}: %{e}", data: data.inspect, e: )
         else
           # TODO: bar_ratio wird nicht gesetzt
           # barcode.narrow_width = 1
@@ -652,7 +652,7 @@ module Mcc2
 
         barcode_dpi2 = layout_file.get_attr_value(S_BARCODE_DPI).to_f
         unless ((barcode_dpi - 0.01)..(barcode_dpi + 0.01)) === barcode_dpi2
-          raise Printer::Base::DpiDoesntMatch, I18n.t(:embedded_object_dpi_differs, default: "Barcode-DPI in der Vorschau (%{document_dpi}) und %{obj} (%{embedded_obj_dpi}) sind verschieden. Bitte DPI anpassen und Barcodes neu prüfen!", document_dpi: format("%0.1f", barcode_dpi), obj: go[GOA_NAME].inspect, embedded_obj_dpi: format("%0.1f", barcode_dpi2))
+          raise Printer::Base::DpiDoesntMatch, I18n.t(:embedded_object_dpi_differs, default: "The barcode DPI in the preview (%{document_dpi}) and %{obj} (%{embedded_obj_dpi}) are different.\nPlease adjust the DPI and recheck the barcodes!\n", document_dpi: format("%0.1f", barcode_dpi), obj: go[GOA_NAME].inspect, embedded_obj_dpi: format("%0.1f", barcode_dpi2))
         end
 
         obj_w = layout_file.get_attr_value(S_WIDTH).to_f
@@ -678,7 +678,7 @@ module Mcc2
           end
         end
       else
-        raise Printer::Base::ResourceNotFoundError, I18n.t(:embedded_object_not_found, default: "Das Layout '%{path}' konnte nicht gefunden werden.", path: )
+        raise Printer::Base::ResourceNotFoundError, I18n.t(:embedded_object_not_found, default: "The layout '%{path}' could not be found.\n", path: )
       end
       return 0, 0, go_width, go_height
     end
@@ -687,7 +687,7 @@ module Mcc2
       raise "add_fonts_from_layout wasn't called" unless font_map
       font_info = font_map[font]
       unless font_info
-        raise Printer::Base::ResourceNotFoundError, I18n.t(:font_not_found, default: "Die Schriftart '%{font}' in Object %{obj} konnte nicht gefunden werden.", font:, obj: obj[GOA_NAME].inspect )
+        raise Printer::Base::ResourceNotFoundError, I18n.t(:font_not_found, default: "The font '%{font}' in Object %{obj} could not be found.", font:, obj: obj[GOA_NAME].inspect )
       end
       font_info
     end

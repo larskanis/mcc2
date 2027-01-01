@@ -24,8 +24,8 @@ module Mcc2
       @lf.splitter_layoutview.reparent parent, nil
       @lf.dialogbox_layoutview.close
       columns = I18n.t(:columns_object_list, default:
-             [[["Name", 160],
-               ["Typ", 100],
+             [[["Name", 130],
+               ["Type", 100],
                ]])
       columns.each do |name, width|
         @lf.iconlist_objects.appendHeader(name, nil, width * $gui_scale)
@@ -98,10 +98,10 @@ module Mcc2
       @lf.textfield_page_height.connect(@text_field_trigger) { |sender, sel, event| textfield_exit(sender, S_HEIGHT) }
       l = @lf.combobox_datasource_typ
       l.clearItems
-      l.appendItem(I18n.t(:datasource_type_none, default: "keine Daten - statisches Layout"), NONE)
-      l.appendItem(I18n.t(:datasource_type_csv, default: "CSV-Datei"), CSV)
-      l.appendItem(I18n.t(:datasource_type_dbf, default: "DBF-Datei"), DBF)
-      l.appendItem(I18n.t(:datasource_type_database, default: "Datenbank"), DATABASE)
+      l.appendItem(I18n.t(:datasource_type_none, default: "no data - static layout"), NONE)
+      l.appendItem(I18n.t(:datasource_type_csv, default: "CSV file"), CSV)
+      l.appendItem(I18n.t(:datasource_type_dbf, default: "DBF file"), DBF)
+      l.appendItem(I18n.t(:datasource_type_database, default: "Database"), DATABASE)
       l.connect(SEL_COMMAND) do
         value = @lf.combobox_datasource_typ.getItemData(@lf.combobox_datasource_typ.currentItem)
         attr_changed(S_DATASOURCETYP, value)
@@ -375,7 +375,7 @@ module Mcc2
     # ==== Parameter
     # +dest+:: die Richtung (UP, oder DOWN)
     def object_move_up_down(dest)
-      @layout.commit_change(I18n.t(:undo_reorder_objects, default: "Reihenfolge ändern")) do
+      @layout.commit_change(I18n.t(:undo_reorder_objects, default: "Change order")) do
         reorder_selected_objects(dest)
       end
     end
@@ -431,7 +431,7 @@ module Mcc2
     # trägt diese in das Textfeld für die Farbangabe ein
     # zeichnet anschließend die Vorschau neu
     def text_color_dialog(textfield)
-      cdlg = FXColorDialog.new(@parent, I18n.t(:text_color_dialog_caption, default: "Textfarbe"))
+      cdlg = FXColorDialog.new(@parent, I18n.t(:text_color_dialog_caption, default: "Text color"))
       if cdlg.execute > 0 && textfield.text != cdlg.rgba
         s = cdlg.rgba.to_i.to_s(16)
         textfield.setText([s[6, 2], s[4, 2], s[2, 2], s[0, 2]].join, true)
@@ -439,14 +439,14 @@ module Mcc2
     end
 
     def attr_changed(attr, value, base: S_LAYOUT, merge: false)
-      label = I18n.t(:undo_layout_property, default: "Layout-Einstellung ändern")
+      label = I18n.t(:undo_layout_property, default: "Change layout setting")
       @layout.commit_change(label, merge_key: merge ? [base, attr] : nil) do
         changed_attributes if @layout_file.set_attr_value(attr, value, base)
       end
     end
 
     def obj_attr_changed(attr, value, merge: false)
-      label = I18n.t(:undo_object_property, default: "Objekteigenschaft ändern")
+      label = I18n.t(:undo_object_property, default: "Change object property")
       @layout.commit_change(label, merge_key: merge ? [@selected_object_ids.dup, attr] : nil) do
         if @layout_file.set_object_by_ids(@selected_object_ids, attr, value.to_s)
           changed_attributes
@@ -702,7 +702,7 @@ module Mcc2
       # den gewählten Parameter in den entsprechenden Listen markieren
       bc_typ = obj[GOA_BARCODE_TYP]
       bc_id = @barcodes.index(bc_typ.to_sym)
-      FXSelectionDialog.new(@parent.app, I18n.t(:barcode_is_not_avaliable, default: "Der Barcode-Typ %{bc_typ} existiert nicht in der Liste der verfügbaren Barcodes. Der Wert wird auf 'NONE' gesetzt.", bc_typ: ), [I18n.t(:ok_button, default: "&OK")]) unless bc_id
+      FXSelectionDialog.new(@parent.app, I18n.t(:barcode_is_not_avaliable, default: "The barcode type %{bc_typ} does not exist in the list of available barcodes. The value is set to 'NONE'.", bc_typ: ), [I18n.t(:ok_button, default: "&OK")]) unless bc_id
       @lf.listbox_barcode_typ.currentItem = bc_id if bc_id
     end
 
@@ -712,8 +712,8 @@ module Mcc2
       rmfl = Fonts.installed.keys
       rmfl.sort!
       @lf.listbox_fonts.clearItems
-      @lf.listbox_fonts.appendItem(I18n.t(:font_selection_please_select_entry, default: "Bitte auswählen"))
-      idx = @lf.listbox_fonts.appendItem(I18n.t(:font_selection_from_file, default: "aus Font-Datei")) # humanreadable
+      @lf.listbox_fonts.appendItem(I18n.t(:font_selection_please_select_entry, default: "Please select"))
+      idx = @lf.listbox_fonts.appendItem(I18n.t(:font_selection_from_file, default: "from font file")) # humanreadable
       @lf.listbox_fonts.setItemData(idx, "from_file")      # font name or file
 
       rmfl.each do |rmf|
@@ -784,9 +784,9 @@ module Mcc2
 
     def clipboard_action(action)
       label = if action == :cut
-        I18n.t(:undo_cut_objects, default: "Ausschneiden")
+        I18n.t(:undo_cut_objects, default: "Cut")
       else
-        I18n.t(:undo_paste_objects, default: "Einfügen")
+        I18n.t(:undo_paste_objects, default: "Insert")
       end
       @layout.commit_change(label) { execute_clipboard_action(action) }
     end
@@ -816,9 +816,9 @@ module Mcc2
     # +typ+:: der Typ des Objekts (Bild, Text, Barcode)
     def manage_objects(action, typ = nil)
       label = case action
-      when ADD then I18n.t(:undo_add_object, default: "%{typ} hinzufügen", typ:)
-      when COPY then I18n.t(:undo_copy_objects, default: "Objekte kopieren")
-      when DELETE then I18n.t(:undo_delete_objects, default: "Objekte löschen")
+      when ADD then I18n.t(:undo_add_object, default: "Add %{typ}", typ:)
+      when COPY then I18n.t(:undo_copy_objects, default: "Copy objects")
+      when DELETE then I18n.t(:undo_delete_objects, default: "Delete objects")
       end
       @layout.commit_change(label) { execute_manage_objects(action, typ) }
     end
@@ -871,7 +871,7 @@ module Mcc2
     def fill_objectlist
       # Objekt-Liste leeren
       @lf.iconlist_objects.clearItems
-      @lf.iconlist_objects.appendItem(["", I18n.t(:objectlist_job_settings, default: "Job-Einstellungen")].join("\t"), nil, nil, JobSetupObjID)
+      @lf.iconlist_objects.appendItem(["", I18n.t(:objectlist_job_settings, default: "Job Settings")].join("\t"), nil, nil, JobSetupObjID)
 
       if @layout_file
         # Array mit sortierten Objekt-ID's holen
@@ -913,7 +913,7 @@ module Mcc2
       else
         1
       end
-      label = I18n.t(:undo_move_objects, default: "Verschieben")
+      label = I18n.t(:undo_move_objects, default: "Move")
       @layout.commit_change(label, merge_key: [:move, @selected_object_ids.dup]) do
         @selected_object_ids.each do |id|
           next if id < 0

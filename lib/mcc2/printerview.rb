@@ -113,9 +113,9 @@ module Mcc2
       @spinner_cx320_printer_nr.connect(SEL_COMMAND) {
         attr_changed(S_CX320_PRINTER_NR, @spinner_cx320_printer_nr.value.to_s, merge: true)
       }
-      @combobox_cx320_parallel_print.appendItem(I18n.t(:on, default: "Ein"), "on")
-      @combobox_cx320_parallel_print.appendItem(I18n.t(:off, default: "Aus"), "off")
-      @combobox_cx320_parallel_print.appendItem(I18n.t(:cx320_from_second_card, default: "ab zweiter Karte"), "second_card")
+      @combobox_cx320_parallel_print.appendItem(I18n.t(:on, default: "On"), "on")
+      @combobox_cx320_parallel_print.appendItem(I18n.t(:off, default: "Off"), "off")
+      @combobox_cx320_parallel_print.appendItem(I18n.t(:cx320_from_second_card, default: "from the second card on"), "second_card")
       @combobox_cx320_parallel_print.connect(SEL_COMMAND) { combobox_changed(@combobox_cx320_parallel_print, S_CX320_PARALLEL_PRINT) }
 
       @button_cx320_reset.connect(SEL_COMMAND) { cx320_run_command { |printer, dev| dev.rezero_unit } }
@@ -167,7 +167,7 @@ module Mcc2
     end
 
     private def commit_change(merge_key: nil, &)
-      @layout.commit_change(I18n.t(:undo_printer_property, default: "Druckereinstellung ändern"), merge_key:, &)
+      @layout.commit_change(I18n.t(:undo_printer_property, default: "Change printer setting"), merge_key:, &)
     end
 
     def combobox_changed(combobox, attr)
@@ -198,7 +198,7 @@ module Mcc2
     end
 
     def selected_GdiPrinter(combobox = @combobox_gdi_printer, attr = S_GDIPRINTER_NAME)
-      if_driver_loadable("win32api4ruby", "win32api4ruby", I18n.t(:gdi_printer_driver_load_caption, default: "die Windows-Druckerschnittstelle"), verify_code: "Win32api4ruby::Winspool") do
+      if_driver_loadable("win32api4ruby", "win32api4ruby", I18n.t(:gdi_printer_driver_load_caption, default: "the Windows printer interface"), verify_code: "Win32api4ruby::Winspool") do
         Win32api4ruby::Base.unicode = true
 
         combobox.clearItems
@@ -229,7 +229,7 @@ module Mcc2
         begin
           devmod = Win32api4ruby::Winspool.document_properties(nil, nil, prname.to_s_win32, initdata, flags)
         rescue => e
-          FXMessageBox.error(@parent.app, MBOX_OK, I18n.t(:gdi_printer_error_at_setup, default: "Fehler beim Einrichten des Druckers"), e.to_s)
+          FXMessageBox.error(@parent.app, MBOX_OK, I18n.t(:gdi_printer_error_at_setup, default: "Error setting up the printer"), e.to_s)
         end
         if devmod
           commit_change do
@@ -255,14 +255,14 @@ module Mcc2
         printer.close_handle
       end
     rescue => e
-      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:zebra_printer_error_send_cmd, default: [["Fehler beim Senden des Kommandos '%{command}' an den Drucker:", "%{e}\n\n%{backtrace}"]], command:, e:, backtrace: e.backtrace.join("\n")))
+      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:zebra_printer_error_send_cmd, default: [["Error sending command '%{command}' to the printer:", "%{e}\n\n%{backtrace}"]], command:, e:, backtrace: e.backtrace.join("\n")))
     end
 
     def selected_FilePrinter
     end
 
     def selected_LinuxCupsPrinter
-      if_driver_loadable("ffi-cups2", "ffi-cups", I18n.t(:linux_cups_printer_driver_load_caption, default: "die Linux-Druckerschnittstelle (also libcups2)")) do
+      if_driver_loadable("ffi-cups2", "ffi-cups", I18n.t(:linux_cups_printer_driver_load_caption, default: "the Linux printer interface (i.e. libcups2)")) do
         combobox = @combobox_linux_printer
         combobox.clearItems
 
@@ -352,7 +352,7 @@ module Mcc2
     end
 
     def selected_PrinterZebra
-      if_driver_loadable("zebra_dll", "zebra_dll", I18n.t(:zebra_printer_driver_load_caption, default: "Zebra-Drucker")) do
+      if_driver_loadable("zebra_dll", "zebra_dll", I18n.t(:zebra_printer_driver_load_caption, default: "Zebra printer")) do
         selected_GdiPrinter(@combobox_zebra_printer, S_ZEBRAPRINTER_NAME)
       end
     end
@@ -367,13 +367,13 @@ module Mcc2
     end
 
     def selected_PrinterCx320Direct
-      if_driver_loadable("libcx320", "libcx320", I18n.t(:cx320_printer_driver_load_caption, default: "CX320-Drucker")) do
+      if_driver_loadable("libcx320", "libcx320", I18n.t(:cx320_printer_driver_load_caption, default: "CX320 Printer")) do
         cx320_update_config_widgets
       end
     end
 
     def selected_PrinterCx320Gdi
-      if_driver_loadable("libcx320", "libcx320", I18n.t(:cx320_printer_driver_load_caption, default: "CX320-Drucker")) do
+      if_driver_loadable("libcx320", "libcx320", I18n.t(:cx320_printer_driver_load_caption, default: "CX320 Printer")) do
         #       selected_GdiPrinter(@combobox_zebra_printer, S_ZEBRAPRINTER_NAME)
       end
     end
@@ -383,7 +383,7 @@ module Mcc2
       require require_name
       eval(verify_code) if verify_code
     rescue LoadError, RuntimeError => e
-      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:printer_driver_load_error, default: [["Fehler beim Laden des Treibers für %{human_name}", "Der Treiber für %{human_name} konnte nicht geladen werden.\nBitte stellen Sie sicher, dass das Gem-Paket '%{gem_name}' installiert ist.\n\n%{e}"]], human_name:, gem_name:, e: e.to_s.force_encoding("UTF-8")))
+      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:printer_driver_load_error, default: [["Error loading the driver for %{human_name}", "The driver for %{human_name} could not be loaded.\nPlease ensure that the gem package '%{gem_name}' is installed.\n\n%{e}"]], human_name:, gem_name:, e: e.to_s.force_encoding("UTF-8")))
     else
       yield
     end
@@ -393,7 +393,7 @@ module Mcc2
       @text_cab_output.text = cab.send_command(@layout_file, data, &).to_s
     rescue => e
       DebugTools.write_exception("cab_send_command", e)
-      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:cab_send_command_error, default: [["Fehler beim Senden", "Das Kommando konnte nicht ausgeführt werden\nBitte stellen Sie sicher, dass die Verbindungsparameter korrekt sind.\n\n%{e}"]], e: e.to_s))
+      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:cab_send_command_error, default: [["Error sending", "The command could not be executed\nPlease ensure that the connection parameters are correct.\n\n%{e}"]], e: e.to_s))
     end
 
     def cx320_run_command(&block)
@@ -404,7 +404,7 @@ module Mcc2
       end
     rescue => e
       DebugTools.write_exception("cx320_run_command", e)
-      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:cx320_send_command_error, default: [["Fehler beim Senden", "Das Kommando konnte nicht ausgeführt werden\n\n%{e}"]], e: e.to_s))
+      FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:cx320_send_command_error, default: [["Error sending", "The command could not be executed\n\n%{e}"]], e: e.to_s))
     end
 
     def cx320_move_to(pos)

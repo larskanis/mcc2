@@ -198,14 +198,16 @@ PRINT 1
       @xml_doc.root["version"] ||= "1"
       filever = @xml_doc.root["version"].to_i
       unless FILE_VERSION_RANGE.include?(filever)
-        raise InvalidFileVersion, I18n.t(:open_layout_version_error, default: "Die Datei %{filename} ist nach Version %{filever} aufgebaut, dieses Programm kann aber nur die Versionen %{supported} verarbeiten", filename: filename.inspect, filever: , supported: FILE_VERSION_RANGE.inspect)
+        raise InvalidFileVersion, I18n.t(:open_layout_version_error, default: "The file %{filename} is structured according to version %{filever}, but this program can only process versions %{supported}.", filename: filename.inspect, filever: , supported: FILE_VERSION_RANGE.inspect)
       end
 
       if filever == 1 && have_barcode_objects?
         @warnings << I18n.t(:open_layout_old_barby, default: <<~EOT)
-          Diese Datei ist noch mit Barby-, statt den neueren Zint-Barcodes aufgebaut.
-          Daher müssen alle Barcodes geprüft und ggf. neu justiert werden!
-          Diese Warnung entfällt, sobald diese Datei einmal gespeichert wird.
+          This file uses Barby barcodes instead of the newer Zint barcodes.
+
+          Therefore, all barcodes must be checked and, if necessary, readjusted!
+
+          This warning will disappear once the file is saved.
         EOT
       end
 
@@ -274,9 +276,9 @@ PRINT 1
       # and object's Y means the text baseline, not the bounding box.
       if filever < 4
         @warnings << I18n.t(:open_layout_old_text_box, default: <<~EOT)
-          Diese Datei wurde mit MCC2 version < 1.5.0 erstellt und wurde nun konvertiert.
+          This file was created with an MCC2 version < 1.5.0 and has now been converted.
 
-          Bitte prüfen Sie, dass alle Texte an der richtigen Position stehen.
+          Please verify that all text elements are in the correct position.
         EOT
 
         converter = Class.new(Printer::Base) do
@@ -602,8 +604,8 @@ PRINT 1
 
     def change_first_xpath_value(xpath, value)
       attr = @xml_doc.at_xpath(xpath)
-      raise I18n.t(:set_xpath_no_element_error, default: "Kein Element unter XPath %{xpath} in Datei %{filename} gefunden", xpath: xpath.inspect, filename: @filename) unless attr
-      puts I18n.t(:set_xpath_element, default: "Setze Element unter XPath %{xpath} in Datei %{filename} auf %{value}", xpath: xpath.inspect, filename: @filename, value: value.inspect)
+      raise I18n.t(:set_xpath_no_element_error, default: "No element found under XPath %{xpath} in file %{filename}", xpath: xpath.inspect, filename: @filename) unless attr
+      puts I18n.t(:set_xpath_element, default: "Set element under XPath %{xpath} in file %{filename} to %{value}", xpath: xpath.inspect, filename: @filename, value: value.inspect)
       if attr.content != value
         attr.content = value
         changed!
@@ -633,14 +635,14 @@ PRINT 1
         default = @attributes[S_DATASOURCETYP].attr_value
         set_attr_value(S_DATASOURCETYP, default)
         raise WrongDataSourceType, I18n.t(:open_layout_invalid_datasource_type, default: <<~EOTXT, datasourcetyp:, valid_types: VALID_DATASOURCES.join("', '"), new: default )
-          Der eingestellte Datenquellentyp '%{datasourcetyp}' ist ungültig.
+          The data source type '%{datasourcetyp}' is invalid.
 
-          Gültige Werte sind '%{valid_types}'.
+          Valid values are '%{valid_types}'.
 
-          Der Wert wird jetzt auf den Standardwert '%{new}'  gesetzt.
+          The value is now set to the default value '%{new}'.
 
-          Bitte stellen Sie in den Layouteigenschaften den korrekten Datenquellentyp
-          ein und speichern Sie die Einstellungen.
+          Please set the correct data source type in the layout properties
+          and save the settings.
         EOTXT
       end
     end
@@ -652,13 +654,13 @@ PRINT 1
       unless DataMan.valid_datasource_encoding?(datasource_encoding)
         default = "UTF-8"
         set_attr_value(S_DATASOURCEENCODING, default)
-        raise WrongDataSourceEncoding, I18n.t(:open_layout_invalid_datasource_encoding, default: <<-EOTXT, datasource_encoding:, valid_encodings: VALID_ENCODINGS.join("', '"))
-        Das eingestellte Encoding der Datenquelle '%{datasource_encoding}' ist ungültig.
+        raise WrongDataSourceEncoding, I18n.t(:open_layout_invalid_datasource_encoding, default: <<~EOTXT, datasource_encoding:, valid_encodings: VALID_ENCODINGS.join("', '"))
+          The data source encoding set to '%{datasource_encoding}' is invalid.
 
-        Gültige Werte sind '%{valid_encodings}'.
+          Valid values are '%{valid_encodings}'.
 
-        Bitte stellen Sie in den Layouteigenschaften das korrekte Encoding
-        ein und speichern Sie die Einstellungen.
+          Please set the correct encoding in the layout properties
+          and save the settings.
         EOTXT
       end
     end
@@ -821,14 +823,14 @@ PRINT 1
       end.join("\n")
 
       @warnings << I18n.t(:open_layout_font_substituted, default: <<~EOT, fonts:)
-        Folgende Schriftarten sind auf diesem Computer nicht installiert und werden durch ähnliche Schriftarten mit gleicher Zeichenbreite ersetzt:
+        The following fonts are not installed on this computer and are replaced by similar fonts with the same character widths:
 
         %{fonts}
 
-        Beim Speichern wird die neue Schriftart in die Layout-Datei übernommen.
+        The new font is written to the layout file when it is saved.
 
-        Empfehlung: Legen Sie eine Font-Datei neben die Layout-Datei und wählen Sie diese als Schriftart "aus Font-Datei" aus.
-        Dann sieht das Layout auf jedem Computer gleich aus.
+        Recommendation: Place a font file next to the layout file and select it as font "from font file".
+        Then the layout looks the same on every computer.
       EOT
     end
 

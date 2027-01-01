@@ -50,7 +50,7 @@ class Dialogbox_printerview
               w_tabitem_gdi_printer.y = 6
               w_tabitem_gdi_printer.width = 89
               w_tabitem_gdi_printer.height = 26
-              w_tabitem_gdi_printer.text = I18n.t("tabitem_gdi_printer_text", scope: "dialogbox_printerview", default: "Windows-GDI")
+              w_tabitem_gdi_printer.text = I18n.t("tabitem_gdi_printer_text", scope: "dialogbox_printerview", default: "Windows GDI")
             }
             FX::VerticalFrame.new(@tabbook_printers) { |w_verticalframe6|
               @verticalframe6 = w_verticalframe6
@@ -74,7 +74,7 @@ class Dialogbox_printerview
                   w_label_gdi_printer.y = 4
                   w_label_gdi_printer.width = 51
                   w_label_gdi_printer.height = 22
-                  w_label_gdi_printer.text = I18n.t("label_gdi_printer_text", scope: "dialogbox_printerview", default: "Drucker")
+                  w_label_gdi_printer.text = I18n.t("label_gdi_printer_text", scope: "dialogbox_printerview", default: "Printer")
                 }
                 FX::ComboBox.new(@matrix_gdi) { |w_combobox_gdi_printer|
                   @combobox_gdi_printer = w_combobox_gdi_printer
@@ -94,8 +94,8 @@ class Dialogbox_printerview
                   w_button_gdi_printersetup.y = 4
                   w_button_gdi_printersetup.width = 68
                   w_button_gdi_printersetup.height = 26
-                  w_button_gdi_printersetup.text = I18n.t("button_gdi_printersetup_text", scope: "dialogbox_printerview", default: "Einrichten")
-                  w_button_gdi_printersetup.tipText = I18n.t("button_gdi_printersetup_tipText", scope: "dialogbox_printerview", default: "Dateiauswahl")
+                  w_button_gdi_printersetup.text = I18n.t("button_gdi_printersetup_text", scope: "dialogbox_printerview", default: "Setup")
+                  w_button_gdi_printersetup.tipText = I18n.t("button_gdi_printersetup_tipText", scope: "dialogbox_printerview", default: "File selection")
                 }
               }
             }
@@ -106,7 +106,7 @@ class Dialogbox_printerview
               w_tabitem_file_printer.y = 4
               w_tabitem_file_printer.width = 39
               w_tabitem_file_printer.height = 26
-              w_tabitem_file_printer.text = I18n.t("tabitem_file_printer_text", scope: "dialogbox_printerview", default: "Datei")
+              w_tabitem_file_printer.text = I18n.t("tabitem_file_printer_text", scope: "dialogbox_printerview", default: "File")
             }
             FX::VerticalFrame.new(@tabbook_printers) { |w_verticalframe7|
               @verticalframe7 = w_verticalframe7
@@ -130,7 +130,7 @@ class Dialogbox_printerview
                   w_label_fileprinter_save_as.y = 4
                   w_label_fileprinter_save_as.width = 99
                   w_label_fileprinter_save_as.height = 22
-                  w_label_fileprinter_save_as.text = I18n.t("label_fileprinter_save_as_text", scope: "dialogbox_printerview", default: "Speichern unter")
+                  w_label_fileprinter_save_as.text = I18n.t("label_fileprinter_save_as_text", scope: "dialogbox_printerview", default: "Save as")
                 }
                 FX::TextField.new(@matrix_file) { |w_textfield_file_save_as|
                   @textfield_file_save_as = w_textfield_file_save_as
@@ -141,7 +141,7 @@ class Dialogbox_printerview
                   w_textfield_file_save_as.width = 405
                   w_textfield_file_save_as.height = 24
                   w_textfield_file_save_as.numColumns = 10
-                  w_textfield_file_save_as.tipText = I18n.t("textfield_file_save_as_tipText", scope: "dialogbox_printerview", default: "Speicherort der generierten Dateien\n%d - Nummer des Datensatzes\n%p - Seitennummer\n%i - Nummer der Karte im Druckjob")
+                  w_textfield_file_save_as.tipText = I18n.t("textfield_file_save_as_tipText", scope: "dialogbox_printerview", default: "Storage location of the generated files\n%d - Record number\n%p - Page number\n%i - Number of the card in the print job")
                 }
                 FX::Button.new(@matrix_file) { |w_button_file_save_as|
                   @button_file_save_as = w_button_file_save_as
@@ -152,7 +152,7 @@ class Dialogbox_printerview
                   w_button_file_save_as.width = 23
                   w_button_file_save_as.height = 26
                   w_button_file_save_as.text = I18n.t("button_file_save_as_text", scope: "dialogbox_printerview", default: "...")
-                  w_button_file_save_as.tipText = I18n.t("button_file_save_as_tipText", scope: "dialogbox_printerview", default: "Dateiauswahl")
+                  w_button_file_save_as.tipText = I18n.t("button_file_save_as_tipText", scope: "dialogbox_printerview", default: "File selection")
                 }
                 FX::Label.new(@matrix_file) { |w_label_fileprinter_resolution|
                   @label_fileprinter_resolution = w_label_fileprinter_resolution
@@ -161,7 +161,7 @@ class Dialogbox_printerview
                   w_label_fileprinter_resolution.y = 34
                   w_label_fileprinter_resolution.width = 65
                   w_label_fileprinter_resolution.height = 22
-                  w_label_fileprinter_resolution.text = I18n.t("label_fileprinter_resolution_text", scope: "dialogbox_printerview", default: "Auflösung")
+                  w_label_fileprinter_resolution.text = I18n.t("label_fileprinter_resolution_text", scope: "dialogbox_printerview", default: "Resolution")
                 }
                 FX::Spinner.new(@matrix_file) { |w_spinner_file_dpi|
                   @spinner_file_dpi = w_spinner_file_dpi
@@ -191,7 +191,7 @@ class Dialogbox_printerview
                   w_label_file_page_label.y = 62
                   w_label_file_page_label.width = 118
                   w_label_file_page_label.height = 22
-                  w_label_file_page_label.text = I18n.t("label_file_page_label_text", scope: "dialogbox_printerview", default: "Seitenbezeichnung")
+                  w_label_file_page_label.text = I18n.t("label_file_page_label_text", scope: "dialogbox_printerview", default: "Page label")
                 }
                 FX::TextField.new(@matrix_file) { |w_textfield_file_page_label|
                   @textfield_file_page_label = w_textfield_file_page_label
@@ -202,7 +202,7 @@ class Dialogbox_printerview
                   w_textfield_file_page_label.width = 405
                   w_textfield_file_page_label.height = 24
                   w_textfield_file_page_label.numColumns = 10
-                  w_textfield_file_page_label.tipText = I18n.t("textfield_file_page_label_tipText", scope: "dialogbox_printerview", default: "Name der PDF-Seite, die im PDF-Viewer für die jeweilige Seite angezeigt wird.\nSollte leer bleiben oder eine Variable aud den Daten beinhalten.")
+                  w_textfield_file_page_label.tipText = I18n.t("textfield_file_page_label_tipText", scope: "dialogbox_printerview", default: "Name of the PDF page as displayed in the PDF viewer for the respective page.\nShould be left empty or contain a variable from the data.")
                 }
                 FX::MenuButton.new(@matrix_file) { |w_menubutton_file_page_label|
                   @menubutton_file_page_label = w_menubutton_file_page_label
@@ -212,7 +212,7 @@ class Dialogbox_printerview
                   w_menubutton_file_page_label.width = 19
                   w_menubutton_file_page_label.height = 13
                   w_menubutton_file_page_label.text = I18n.t("menubutton_file_page_label_text", scope: "dialogbox_printerview", default: "")
-                  w_menubutton_file_page_label.tipText = I18n.t("menubutton_file_page_label_tipText", scope: "dialogbox_printerview", default: "Variable einfügen")
+                  w_menubutton_file_page_label.tipText = I18n.t("menubutton_file_page_label_tipText", scope: "dialogbox_printerview", default: "Insert variable")
                   FX::MenuPane.new(@menubutton_file_page_label) { |w_menupane1|
                     @menupane1 = w_menupane1
                     w_menupane1.wdg_name = "menupane1"
@@ -252,7 +252,7 @@ class Dialogbox_printerview
                   w_label_linux_cups_printer.y = 4
                   w_label_linux_cups_printer.width = 51
                   w_label_linux_cups_printer.height = 22
-                  w_label_linux_cups_printer.text = I18n.t("label_linux_cups_printer_text", scope: "dialogbox_printerview", default: "Drucker")
+                  w_label_linux_cups_printer.text = I18n.t("label_linux_cups_printer_text", scope: "dialogbox_printerview", default: "Printer")
                 }
                 FX::ComboBox.new(@matrix_linux_cups) { |w_combobox_linux_printer|
                   @combobox_linux_printer = w_combobox_linux_printer
@@ -281,7 +281,7 @@ class Dialogbox_printerview
                   w_label_linux_cups_resolution.y = 32
                   w_label_linux_cups_resolution.width = 65
                   w_label_linux_cups_resolution.height = 22
-                  w_label_linux_cups_resolution.text = I18n.t("label_linux_cups_resolution_text", scope: "dialogbox_printerview", default: "Auflösung")
+                  w_label_linux_cups_resolution.text = I18n.t("label_linux_cups_resolution_text", scope: "dialogbox_printerview", default: "Resolution")
                 }
                 FX::Spinner.new(@matrix_linux_cups) { |w_spinner_linux_cups_dpi|
                   @spinner_linux_cups_dpi = w_spinner_linux_cups_dpi
@@ -347,7 +347,7 @@ class Dialogbox_printerview
                   w_label_zebra_printer.y = 6
                   w_label_zebra_printer.width = 51
                   w_label_zebra_printer.height = 22
-                  w_label_zebra_printer.text = I18n.t("label_zebra_printer_text", scope: "dialogbox_printerview", default: "Drucker")
+                  w_label_zebra_printer.text = I18n.t("label_zebra_printer_text", scope: "dialogbox_printerview", default: "Printer")
                 }
                 FX::ComboBox.new(@matrix_zebra) { |w_combobox_zebra_printer|
                   @combobox_zebra_printer = w_combobox_zebra_printer
@@ -371,8 +371,8 @@ class Dialogbox_printerview
                   w_button_zebra_printersetup.y = 4
                   w_button_zebra_printersetup.width = 68
                   w_button_zebra_printersetup.height = 26
-                  w_button_zebra_printersetup.text = I18n.t("button_zebra_printersetup_text", scope: "dialogbox_printerview", default: "Einrichten")
-                  w_button_zebra_printersetup.tipText = I18n.t("button_zebra_printersetup_tipText", scope: "dialogbox_printerview", default: "Dateiauswahl")
+                  w_button_zebra_printersetup.text = I18n.t("button_zebra_printersetup_text", scope: "dialogbox_printerview", default: "Setting up")
+                  w_button_zebra_printersetup.tipText = I18n.t("button_zebra_printersetup_tipText", scope: "dialogbox_printerview", default: "File selection")
                   w_button_zebra_printersetup.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_printersetup.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_printersetup.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -396,7 +396,7 @@ class Dialogbox_printerview
                 w_label_zebra_commands.y = 86
                 w_label_zebra_commands.width = 95
                 w_label_zebra_commands.height = 30
-                w_label_zebra_commands.text = I18n.t("label_zebra_commands_text", scope: "dialogbox_printerview", default: "Druckerbefehle")
+                w_label_zebra_commands.text = I18n.t("label_zebra_commands_text", scope: "dialogbox_printerview", default: "Printer commands")
               }
               FX::VerticalFrame.new(@verticalframe21) { |w_verticalframe27|
                 @verticalframe27 = w_verticalframe27
@@ -414,7 +414,7 @@ class Dialogbox_printerview
                   w_button_zebra_reset.width = 550
                   w_button_zebra_reset.height = 26
                   w_button_zebra_reset.text = I18n.t("button_zebra_reset_text", scope: "dialogbox_printerview", default: "Reset")
-                  w_button_zebra_reset.tipText = I18n.t("button_zebra_reset_tipText", scope: "dialogbox_printerview", default: "Setzt den Drucker zurück.")
+                  w_button_zebra_reset.tipText = I18n.t("button_zebra_reset_tipText", scope: "dialogbox_printerview", default: "Reset the printer.")
                   w_button_zebra_reset.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_reset.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_reset.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -426,8 +426,8 @@ class Dialogbox_printerview
                   w_button_zebra_eject_card.y = 31
                   w_button_zebra_eject_card.width = 550
                   w_button_zebra_eject_card.height = 26
-                  w_button_zebra_eject_card.text = I18n.t("button_zebra_eject_card_text", scope: "dialogbox_printerview", default: "Karte auswerfen")
-                  w_button_zebra_eject_card.tipText = I18n.t("button_zebra_eject_card_tipText", scope: "dialogbox_printerview", default: "Wirft die Karte aus dem Drucker aus (z.B. wenn eine Karte im Drucker hängt).")
+                  w_button_zebra_eject_card.text = I18n.t("button_zebra_eject_card_text", scope: "dialogbox_printerview", default: "Eject card")
+                  w_button_zebra_eject_card.tipText = I18n.t("button_zebra_eject_card_tipText", scope: "dialogbox_printerview", default: "Ejects the card from the printer (e.g. if a card is jammed in the printer).")
                   w_button_zebra_eject_card.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_eject_card.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_eject_card.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -439,8 +439,8 @@ class Dialogbox_printerview
                   w_button_zebra_eject_card2.y = 62
                   w_button_zebra_eject_card2.width = 550
                   w_button_zebra_eject_card2.height = 26
-                  w_button_zebra_eject_card2.text = I18n.t("button_zebra_eject_card2_text", scope: "dialogbox_printerview", default: "Karte auswerfen 2")
-                  w_button_zebra_eject_card2.tipText = I18n.t("button_zebra_eject_card2_tipText", scope: "dialogbox_printerview", default: "Wirft die Karte aus dem Drucker aus (z.B. wenn eine Karte im Drucker hängt). Wirft auch Karten aus, die in der Kartenzufuhr sind.")
+                  w_button_zebra_eject_card2.text = I18n.t("button_zebra_eject_card2_text", scope: "dialogbox_printerview", default: "Eject card 2")
+                  w_button_zebra_eject_card2.tipText = I18n.t("button_zebra_eject_card2_tipText", scope: "dialogbox_printerview", default: "Ejects the card from the printer (e.g., if a card is stuck in the printer). Also ejects cards that are in the card feeder.")
                   w_button_zebra_eject_card2.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_eject_card2.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_eject_card2.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -452,8 +452,8 @@ class Dialogbox_printerview
                   w_button_zebra_move_contactless.y = 93
                   w_button_zebra_move_contactless.width = 550
                   w_button_zebra_move_contactless.height = 26
-                  w_button_zebra_move_contactless.text = I18n.t("button_zebra_move_contactless_text", scope: "dialogbox_printerview", default: "Kontaktlos")
-                  w_button_zebra_move_contactless.tipText = I18n.t("button_zebra_move_contactless_tipText", scope: "dialogbox_printerview", default: "Fährt die Karte an die Position des kontaktlosen Lesers.")
+                  w_button_zebra_move_contactless.text = I18n.t("button_zebra_move_contactless_text", scope: "dialogbox_printerview", default: "Contactless")
+                  w_button_zebra_move_contactless.tipText = I18n.t("button_zebra_move_contactless_tipText", scope: "dialogbox_printerview", default: "Move the card to the position of the contactless reader.")
                   w_button_zebra_move_contactless.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_move_contactless.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_move_contactless.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -465,8 +465,8 @@ class Dialogbox_printerview
                   w_button_zebra_print_testcard.y = 124
                   w_button_zebra_print_testcard.width = 550
                   w_button_zebra_print_testcard.height = 26
-                  w_button_zebra_print_testcard.text = I18n.t("button_zebra_print_testcard_text", scope: "dialogbox_printerview", default: "Testkarte drucken")
-                  w_button_zebra_print_testcard.tipText = I18n.t("button_zebra_print_testcard_tipText", scope: "dialogbox_printerview", default: "Druckt eine Testkarte.")
+                  w_button_zebra_print_testcard.text = I18n.t("button_zebra_print_testcard_text", scope: "dialogbox_printerview", default: "Print test card")
+                  w_button_zebra_print_testcard.tipText = I18n.t("button_zebra_print_testcard_tipText", scope: "dialogbox_printerview", default: "Prints a test card.")
                   w_button_zebra_print_testcard.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_print_testcard.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_print_testcard.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -478,8 +478,8 @@ class Dialogbox_printerview
                   w_button_zebra_printer_info.y = 155
                   w_button_zebra_printer_info.width = 550
                   w_button_zebra_printer_info.height = 26
-                  w_button_zebra_printer_info.text = I18n.t("button_zebra_printer_info_text", scope: "dialogbox_printerview", default: "Druckerinfo")
-                  w_button_zebra_printer_info.tipText = I18n.t("button_zebra_printer_info_tipText", scope: "dialogbox_printerview", default: "Zeigt den Druckertyp und die Firmwareversion an.")
+                  w_button_zebra_printer_info.text = I18n.t("button_zebra_printer_info_text", scope: "dialogbox_printerview", default: "Printer info")
+                  w_button_zebra_printer_info.tipText = I18n.t("button_zebra_printer_info_tipText", scope: "dialogbox_printerview", default: "Displays the printer type and firmware version.")
                   w_button_zebra_printer_info.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_printer_info.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_printer_info.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -502,7 +502,7 @@ class Dialogbox_printerview
                   w_label_zebra_command.y = 6
                   w_label_zebra_command.width = 75
                   w_label_zebra_command.height = 22
-                  w_label_zebra_command.text = I18n.t("label_zebra_command_text", scope: "dialogbox_printerview", default: "Kommando")
+                  w_label_zebra_command.text = I18n.t("label_zebra_command_text", scope: "dialogbox_printerview", default: "Command")
                 }
                 FX::TextField.new(@matrix22) { |w_textfield_zebra_command|
                   @textfield_zebra_command = w_textfield_zebra_command
@@ -526,7 +526,7 @@ class Dialogbox_printerview
                   w_button_zebra_send.y = 4
                   w_button_zebra_send.width = 53
                   w_button_zebra_send.height = 26
-                  w_button_zebra_send.text = I18n.t("button_zebra_send_text", scope: "dialogbox_printerview", default: "Senden")
+                  w_button_zebra_send.text = I18n.t("button_zebra_send_text", scope: "dialogbox_printerview", default: "Send")
                   w_button_zebra_send.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_send.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_send.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -548,7 +548,7 @@ class Dialogbox_printerview
                   w_label_zebra_answer.y = 4
                   w_label_zebra_answer.width = 53
                   w_label_zebra_answer.height = 22
-                  w_label_zebra_answer.text = I18n.t("label_zebra_answer_text", scope: "dialogbox_printerview", default: "Antwort")
+                  w_label_zebra_answer.text = I18n.t("label_zebra_answer_text", scope: "dialogbox_printerview", default: "Answer")
                 }
                 FX::TextField.new(@matrix21) { |w_textfield_zebra_answer|
                   @textfield_zebra_answer = w_textfield_zebra_answer
@@ -638,7 +638,7 @@ class Dialogbox_printerview
                   w_label_cab_resolution.y = 4
                   w_label_cab_resolution.width = 65
                   w_label_cab_resolution.height = 22
-                  w_label_cab_resolution.text = I18n.t("label_cab_resolution_text", scope: "dialogbox_printerview", default: "Auflösung")
+                  w_label_cab_resolution.text = I18n.t("label_cab_resolution_text", scope: "dialogbox_printerview", default: "Resolution")
                 }
                 FX::Spinner.new(@matrix_connection) { |w_spinner_cab_dpi|
                   @spinner_cab_dpi = w_spinner_cab_dpi
@@ -679,7 +679,7 @@ class Dialogbox_printerview
                     w_button_cab_info.layoutHints = 1024
                     w_button_cab_info.width = 414
                     w_button_cab_info.height = 26
-                    w_button_cab_info.text = I18n.t("button_cab_info_text", scope: "dialogbox_printerview", default: "Printer Status Abfrage")
+                    w_button_cab_info.text = I18n.t("button_cab_info_text", scope: "dialogbox_printerview", default: "Printer Status Query")
                   }
                   FX::Button.new(@verticalframe41) { |w_button_cab_extended_info|
                     @button_cab_extended_info = w_button_cab_extended_info
@@ -688,7 +688,7 @@ class Dialogbox_printerview
                     w_button_cab_extended_info.y = 31
                     w_button_cab_extended_info.width = 414
                     w_button_cab_extended_info.height = 26
-                    w_button_cab_extended_info.text = I18n.t("button_cab_extended_info_text", scope: "dialogbox_printerview", default: "Extended Status Abfrage")
+                    w_button_cab_extended_info.text = I18n.t("button_cab_extended_info_text", scope: "dialogbox_printerview", default: "Extended Status Query")
                   }
                   FX::Button.new(@verticalframe41) { |w_button_cab_firmware_version|
                     @button_cab_firmware_version = w_button_cab_firmware_version
@@ -697,7 +697,7 @@ class Dialogbox_printerview
                     w_button_cab_firmware_version.y = 62
                     w_button_cab_firmware_version.width = 414
                     w_button_cab_firmware_version.height = 26
-                    w_button_cab_firmware_version.text = I18n.t("button_cab_firmware_version_text", scope: "dialogbox_printerview", default: "Firmware-Version")
+                    w_button_cab_firmware_version.text = I18n.t("button_cab_firmware_version_text", scope: "dialogbox_printerview", default: "Firmware version")
                   }
                   FX::Button.new(@verticalframe41) { |w_button_cab_self_test|
                     @button_cab_self_test = w_button_cab_self_test
@@ -715,7 +715,7 @@ class Dialogbox_printerview
                     w_button_cab_cancel_jobs.y = 124
                     w_button_cab_cancel_jobs.width = 414
                     w_button_cab_cancel_jobs.height = 26
-                    w_button_cab_cancel_jobs.text = I18n.t("button_cab_cancel_jobs_text", scope: "dialogbox_printerview", default: "Drucker zurücksetzen")
+                    w_button_cab_cancel_jobs.text = I18n.t("button_cab_cancel_jobs_text", scope: "dialogbox_printerview", default: "Reset printer")
                   }
                 }
                 FX::Text.new(@horizontalframe1) { |w_text_cab_output|
@@ -734,7 +734,7 @@ class Dialogbox_printerview
                 w_label_cab_page_commands.y = 206
                 w_label_cab_page_commands.width = 587
                 w_label_cab_page_commands.height = 30
-                w_label_cab_page_commands.text = I18n.t("label_cab_page_commands_text", scope: "dialogbox_printerview", default: "Druckbefehle pro Ausgabeseite (siehe \"Programming Manual\" von cab Produktionstechnik GmbH)")
+                w_label_cab_page_commands.text = I18n.t("label_cab_page_commands_text", scope: "dialogbox_printerview", default: "Print commands per output page (see \"Programming Manual\" by cab Produktionstechnik GmbH)")
               }
               FX::Packer.new(@verticalframe40) { |w_packer3|
                 @packer3 = w_packer3
@@ -784,7 +784,7 @@ class Dialogbox_printerview
                   w_label_epl_device.y = 4
                   w_label_epl_device.width = 77
                   w_label_epl_device.height = 22
-                  w_label_epl_device.text = I18n.t("label_epl_device_text", scope: "dialogbox_printerview", default: "Device-Datei")
+                  w_label_epl_device.text = I18n.t("label_epl_device_text", scope: "dialogbox_printerview", default: "Device file")
                 }
                 FX::TextField.new(@matrix37) { |w_textfield_epl_device|
                   @textfield_epl_device = w_textfield_epl_device
@@ -803,7 +803,7 @@ class Dialogbox_printerview
                   w_label_epl_resolution.y = 4
                   w_label_epl_resolution.width = 65
                   w_label_epl_resolution.height = 22
-                  w_label_epl_resolution.text = I18n.t("label_epl_resolution_text", scope: "dialogbox_printerview", default: "Auflösung")
+                  w_label_epl_resolution.text = I18n.t("label_epl_resolution_text", scope: "dialogbox_printerview", default: "Resolution")
                 }
                 FX::Spinner.new(@matrix37) { |w_spinner_epl_dpi|
                   @spinner_epl_dpi = w_spinner_epl_dpi
@@ -825,7 +825,7 @@ class Dialogbox_printerview
                 w_label_epl_page_commands.y = 32
                 w_label_epl_page_commands.width = 190
                 w_label_epl_page_commands.height = 30
-                w_label_epl_page_commands.text = I18n.t("label_epl_page_commands_text", scope: "dialogbox_printerview", default: "Druckbefehle pro Ausgabeseite")
+                w_label_epl_page_commands.text = I18n.t("label_epl_page_commands_text", scope: "dialogbox_printerview", default: "Print commands per output page")
               }
               FX::Packer.new(@verticalframe50) { |w_packer5|
                 @packer5 = w_packer5
@@ -877,7 +877,7 @@ class Dialogbox_printerview
                   w_label_cx320_driver.y = 4
                   w_label_cx320_driver.width = 46
                   w_label_cx320_driver.height = 22
-                  w_label_cx320_driver.text = I18n.t("label_cx320_driver_text", scope: "dialogbox_printerview", default: "Treiber")
+                  w_label_cx320_driver.text = I18n.t("label_cx320_driver_text", scope: "dialogbox_printerview", default: "Drivers")
                 }
                 FX::ComboBox.new(@matrix_cx320_settings) { |w_combobox_cx320_driver|
                   @combobox_cx320_driver = w_combobox_cx320_driver
@@ -895,7 +895,7 @@ class Dialogbox_printerview
                   w_label_cx320_printer_nr.y = 4
                   w_label_cx320_printer_nr.width = 70
                   w_label_cx320_printer_nr.height = 22
-                  w_label_cx320_printer_nr.text = I18n.t("label_cx320_printer_nr_text", scope: "dialogbox_printerview", default: "Drucker-Nr")
+                  w_label_cx320_printer_nr.text = I18n.t("label_cx320_printer_nr_text", scope: "dialogbox_printerview", default: "Printer No.")
                 }
                 FX::Spinner.new(@matrix_cx320_settings) { |w_spinner_cx320_printer_nr|
                   @spinner_cx320_printer_nr = w_spinner_cx320_printer_nr
@@ -914,7 +914,7 @@ class Dialogbox_printerview
                   w_label_cx320_parallel_print.y = 32
                   w_label_cx320_parallel_print.width = 97
                   w_label_cx320_parallel_print.height = 22
-                  w_label_cx320_parallel_print.text = I18n.t("label_cx320_parallel_print_text", scope: "dialogbox_printerview", default: "Paralleler Druck")
+                  w_label_cx320_parallel_print.text = I18n.t("label_cx320_parallel_print_text", scope: "dialogbox_printerview", default: "Parallel printing")
                 }
                 FX::ComboBox.new(@matrix_cx320_settings) { |w_combobox_cx320_parallel_print|
                   @combobox_cx320_parallel_print = w_combobox_cx320_parallel_print
@@ -942,7 +942,7 @@ class Dialogbox_printerview
                   w_button_cx320_read_config.y = 4
                   w_button_cx320_read_config.width = 102
                   w_button_cx320_read_config.height = 26
-                  w_button_cx320_read_config.text = I18n.t("button_cx320_read_config_text", scope: "dialogbox_printerview", default: "Konfig auslesen")
+                  w_button_cx320_read_config.text = I18n.t("button_cx320_read_config_text", scope: "dialogbox_printerview", default: "Read out config")
                 }
                 FX::Button.new(@matrix49) { |w_button_cx320_write_config|
                   @button_cx320_write_config = w_button_cx320_write_config
@@ -951,7 +951,7 @@ class Dialogbox_printerview
                   w_button_cx320_write_config.y = 4
                   w_button_cx320_write_config.width = 108
                   w_button_cx320_write_config.height = 26
-                  w_button_cx320_write_config.text = I18n.t("button_cx320_write_config_text", scope: "dialogbox_printerview", default: "Konfig schreiben")
+                  w_button_cx320_write_config.text = I18n.t("button_cx320_write_config_text", scope: "dialogbox_printerview", default: "Write config")
                 }
                 FX::Button.new(@matrix49) { |w_button_cx320_set_defaults|
                   @button_cx320_set_defaults = w_button_cx320_set_defaults
@@ -960,7 +960,7 @@ class Dialogbox_printerview
                   w_button_cx320_set_defaults.y = 4
                   w_button_cx320_set_defaults.width = 97
                   w_button_cx320_set_defaults.height = 26
-                  w_button_cx320_set_defaults.text = I18n.t("button_cx320_set_defaults_text", scope: "dialogbox_printerview", default: "Standardwerte")
+                  w_button_cx320_set_defaults.text = I18n.t("button_cx320_set_defaults_text", scope: "dialogbox_printerview", default: "Default values")
                 }
               }
               FX::ScrollWindow.new(@verticalframe60) { |w_scrollwindow_config|
@@ -1000,7 +1000,7 @@ class Dialogbox_printerview
                   w_button_cx320_move_to_0.y = 4
                   w_button_cx320_move_to_0.width = 102
                   w_button_cx320_move_to_0.height = 26
-                  w_button_cx320_move_to_0.text = I18n.t("button_cx320_move_to_0_text", scope: "dialogbox_printerview", default: "zu Druckstation")
+                  w_button_cx320_move_to_0.text = I18n.t("button_cx320_move_to_0_text", scope: "dialogbox_printerview", default: "to print station")
                 }
                 FX::Button.new(@matrix47) { |w_button_cx320_move_to_2|
                   @button_cx320_move_to_2 = w_button_cx320_move_to_2
@@ -1009,7 +1009,7 @@ class Dialogbox_printerview
                   w_button_cx320_move_to_2.y = 4
                   w_button_cx320_move_to_2.width = 73
                   w_button_cx320_move_to_2.height = 26
-                  w_button_cx320_move_to_2.text = I18n.t("button_cx320_move_to_2_text", scope: "dialogbox_printerview", default: "zu kont.los")
+                  w_button_cx320_move_to_2.text = I18n.t("button_cx320_move_to_2_text", scope: "dialogbox_printerview", default: "to contactless")
                 }
                 FX::Button.new(@matrix47) { |w_button_cx320_move_to_4|
                   @button_cx320_move_to_4 = w_button_cx320_move_to_4
@@ -1018,7 +1018,7 @@ class Dialogbox_printerview
                   w_button_cx320_move_to_4.y = 4
                   w_button_cx320_move_to_4.width = 57
                   w_button_cx320_move_to_4.height = 26
-                  w_button_cx320_move_to_4.text = I18n.t("button_cx320_move_to_4_text", scope: "dialogbox_printerview", default: "Auswurf")
+                  w_button_cx320_move_to_4.text = I18n.t("button_cx320_move_to_4_text", scope: "dialogbox_printerview", default: "Eject")
                 }
               }
             }
@@ -1067,7 +1067,7 @@ class Dialogbox_printerview
                   w_label_ttp343_device.y = 4
                   w_label_ttp343_device.width = 77
                   w_label_ttp343_device.height = 22
-                  w_label_ttp343_device.text = I18n.t("label_ttp343_device_text", scope: "dialogbox_printerview", default: "Device-Datei")
+                  w_label_ttp343_device.text = I18n.t("label_ttp343_device_text", scope: "dialogbox_printerview", default: "Device file")
                   w_label_ttp343_device.backColor = Fox::FXRGBA(240, 240, 240, 255)
                   w_label_ttp343_device.baseColor = Fox::FXRGBA(240, 240, 240, 255)
                   w_label_ttp343_device.borderColor = Fox::FXRGBA(100, 100, 100, 255)
@@ -1095,7 +1095,7 @@ class Dialogbox_printerview
                   w_label_ttp343_resolution.y = 4
                   w_label_ttp343_resolution.width = 65
                   w_label_ttp343_resolution.height = 22
-                  w_label_ttp343_resolution.text = I18n.t("label_ttp343_resolution_text", scope: "dialogbox_printerview", default: "Auflösung")
+                  w_label_ttp343_resolution.text = I18n.t("label_ttp343_resolution_text", scope: "dialogbox_printerview", default: "Resolution")
                   w_label_ttp343_resolution.backColor = Fox::FXRGBA(240, 240, 240, 255)
                   w_label_ttp343_resolution.baseColor = Fox::FXRGBA(240, 240, 240, 255)
                   w_label_ttp343_resolution.borderColor = Fox::FXRGBA(100, 100, 100, 255)
@@ -1127,7 +1127,7 @@ class Dialogbox_printerview
                 w_label_ttp343_page_commands.y = 32
                 w_label_ttp343_page_commands.width = 190
                 w_label_ttp343_page_commands.height = 22
-                w_label_ttp343_page_commands.text = I18n.t("label_ttp343_page_commands_text", scope: "dialogbox_printerview", default: "Druckbefehle pro Ausgabeseite")
+                w_label_ttp343_page_commands.text = I18n.t("label_ttp343_page_commands_text", scope: "dialogbox_printerview", default: "Print commands per output page")
                 w_label_ttp343_page_commands.backColor = Fox::FXRGBA(240, 240, 240, 255)
                 w_label_ttp343_page_commands.baseColor = Fox::FXRGBA(240, 240, 240, 255)
                 w_label_ttp343_page_commands.borderColor = Fox::FXRGBA(100, 100, 100, 255)

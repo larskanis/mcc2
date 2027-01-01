@@ -19,7 +19,7 @@ class Dialogbox_dataview
         w_dialogbox_dataview.y = 1091
         w_dialogbox_dataview.width = 500
         w_dialogbox_dataview.height = 400
-        w_dialogbox_dataview.title = I18n.t("dialogbox_dataview_title", scope: "dialogbox_dataview", default: "Entwurfsansicht")
+        w_dialogbox_dataview.title = I18n.t("dialogbox_dataview_title", scope: "dialogbox_dataview", default: "Draft view")
         FX::Splitter.new(@dialogbox_dataview) { |w_splitter_dataview|
           @splitter_dataview = w_splitter_dataview
           w_splitter_dataview.wdg_name = "splitter_dataview"
@@ -55,7 +55,7 @@ class Dialogbox_dataview
                 w_label_datasource.y = 4
                 w_label_datasource.width = 67
                 w_label_datasource.height = 24
-                w_label_datasource.text = I18n.t("label_datasource_text", scope: "dialogbox_dataview", default: "Datenquelle")
+                w_label_datasource.text = I18n.t("label_datasource_text", scope: "dialogbox_dataview", default: "Data source")
                 w_label_datasource.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::TextField.new(@matrix_printbuttons) { |w_textfield_datasource|
@@ -68,7 +68,7 @@ class Dialogbox_dataview
                 w_textfield_datasource.width = 401
                 w_textfield_datasource.height = 24
                 w_textfield_datasource.numColumns = 30
-                w_textfield_datasource.tipText = I18n.t("textfield_datasource_tipText", scope: "dialogbox_dataview", default: "Hier wird die Datendatei angegeben.\nBei statischem Layout kann hier die Anzahl der Seiten angegeben werden\noder %C für eine automatische Ermittlung der Seitenzahl.\n\n")
+                w_textfield_datasource.tipText = I18n.t("textfield_datasource_tipText", scope: "dialogbox_dataview", default: "The data file is specified here.\nFor a static layout, the number of pages can be specified here,\nor %C can be used for an automatic determination of the page count.\n\n")
                 w_textfield_datasource.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Button.new(@matrix_printbuttons) { |w_button_datasource|
@@ -81,7 +81,7 @@ class Dialogbox_dataview
                 w_button_datasource.width = 20
                 w_button_datasource.height = 24
                 w_button_datasource.text = I18n.t("button_datasource_text", scope: "dialogbox_dataview", default: "...")
-                w_button_datasource.tipText = I18n.t("button_datasource_tipText", scope: "dialogbox_dataview", default: "CSV-Datei über Dateiauswahl-Dialog laden")
+                w_button_datasource.tipText = I18n.t("button_datasource_tipText", scope: "dialogbox_dataview", default: "Load CSV file via file selection dialog")
                 w_button_datasource.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Label.new(@matrix_printbuttons) { |w_label_search|
@@ -93,7 +93,7 @@ class Dialogbox_dataview
                 w_label_search.y = 28
                 w_label_search.width = 67
                 w_label_search.height = 21
-                w_label_search.text = I18n.t("label_search_text", scope: "dialogbox_dataview", default: "Suchbegriff")
+                w_label_search.text = I18n.t("label_search_text", scope: "dialogbox_dataview", default: "Search term")
               }
               FX::TextField.new(@matrix_printbuttons) { |w_textfield_search|
                 @textfield_search = w_textfield_search
@@ -105,7 +105,7 @@ class Dialogbox_dataview
                 w_textfield_search.width = 401
                 w_textfield_search.height = 21
                 w_textfield_search.numColumns = 10
-                w_textfield_search.tipText = I18n.t("textfield_search_tipText", scope: "dialogbox_dataview", default: "Durch Eingabe einer Zeichenkette werden alle angezeigten Felder\ndurchsucht und markiert. Durch mehrfaches Drücken der Enter-\nTaste wird zur nächsten Fundstelle gesprungen.")
+                w_textfield_search.tipText = I18n.t("textfield_search_tipText", scope: "dialogbox_dataview", default: "By entering a character string, all displayed fields\n are searched and highlighted. Pressing the Enter\n key multiple times jumps to the next match.")
               }
               FX::Label.new(@matrix_printbuttons) { |w_label_selected|
                 @label_selected = w_label_selected
@@ -135,8 +135,8 @@ class Dialogbox_dataview
                 w_button_select_all.y = 4
                 w_button_select_all.width = 28
                 w_button_select_all.height = 23
-                w_button_select_all.text = I18n.t("button_select_all_text", scope: "dialogbox_dataview", default: "alle")
-                w_button_select_all.tipText = I18n.t("button_select_all_tipText", scope: "dialogbox_dataview", default: "alle Datensätze markieren")
+                w_button_select_all.text = I18n.t("button_select_all_text", scope: "dialogbox_dataview", default: "all")
+                w_button_select_all.tipText = I18n.t("button_select_all_tipText", scope: "dialogbox_dataview", default: "select all data sets")
               }
               FX::Button.new(@matrix18) { |w_button_deselect_all|
                 @button_deselect_all = w_button_deselect_all
@@ -146,8 +146,8 @@ class Dialogbox_dataview
                 w_button_deselect_all.y = 4
                 w_button_deselect_all.width = 24
                 w_button_deselect_all.height = 23
-                w_button_deselect_all.text = I18n.t("button_deselect_all_text", scope: "dialogbox_dataview", default: "nix")
-                w_button_deselect_all.tipText = I18n.t("button_deselect_all_tipText", scope: "dialogbox_dataview", default: "alle Datensatz-Markierungen entfernen")
+                w_button_deselect_all.text = I18n.t("button_deselect_all_text", scope: "dialogbox_dataview", default: "none")
+                w_button_deselect_all.tipText = I18n.t("button_deselect_all_tipText", scope: "dialogbox_dataview", default: "remove all record markers")
               }
               FX::Button.new(@matrix18) { |w_button_print_selected|
                 @button_print_selected = w_button_print_selected
@@ -158,8 +158,8 @@ class Dialogbox_dataview
                 w_button_print_selected.y = 4
                 w_button_print_selected.width = 106
                 w_button_print_selected.height = 23
-                w_button_print_selected.text = I18n.t("button_print_selected_text", scope: "dialogbox_dataview", default: "markierte drucken")
-                w_button_print_selected.tipText = I18n.t("button_print_selected_tipText", scope: "dialogbox_dataview", default: "alle markierten Datensätze drucken")
+                w_button_print_selected.text = I18n.t("button_print_selected_text", scope: "dialogbox_dataview", default: "print selected")
+                w_button_print_selected.tipText = I18n.t("button_print_selected_tipText", scope: "dialogbox_dataview", default: "print all selected records")
               }
               FX::Button.new(@matrix18) { |w_button_print_all|
                 @button_print_all = w_button_print_all
@@ -170,8 +170,8 @@ class Dialogbox_dataview
                 w_button_print_all.y = 4
                 w_button_print_all.width = 75
                 w_button_print_all.height = 23
-                w_button_print_all.text = I18n.t("button_print_all_text", scope: "dialogbox_dataview", default: "alle drucken")
-                w_button_print_all.tipText = I18n.t("button_print_all_tipText", scope: "dialogbox_dataview", default: "Alle Datensätze drucken")
+                w_button_print_all.text = I18n.t("button_print_all_text", scope: "dialogbox_dataview", default: "print all")
+                w_button_print_all.tipText = I18n.t("button_print_all_tipText", scope: "dialogbox_dataview", default: "Print all records")
               }
               FX::Button.new(@matrix18) { |w_button_stop_printing|
                 @button_stop_printing = w_button_stop_printing
@@ -182,8 +182,8 @@ class Dialogbox_dataview
                 w_button_stop_printing.y = 4
                 w_button_stop_printing.width = 40
                 w_button_stop_printing.height = 23
-                w_button_stop_printing.text = I18n.t("button_stop_printing_text", scope: "dialogbox_dataview", default: "Stopp")
-                w_button_stop_printing.tipText = I18n.t("button_stop_printing_tipText", scope: "dialogbox_dataview", default: "Druck nach der aktuellen Karte anhalten")
+                w_button_stop_printing.text = I18n.t("button_stop_printing_text", scope: "dialogbox_dataview", default: "Stop")
+                w_button_stop_printing.tipText = I18n.t("button_stop_printing_tipText", scope: "dialogbox_dataview", default: "Stop printing according to the current map")
               }
             }
             FX::IconList.new(@verticalframe_datalist) { |w_iconlist_data|

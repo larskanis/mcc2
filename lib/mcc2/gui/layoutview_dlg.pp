@@ -23,7 +23,7 @@
       "padRight="=>0,
       "padTop="=>0,
       "shown="=>true,
-      "title="=>"Entwurfsansicht",
+      "title="=>"Draft view",
       "vSpacing="=>4,
       "width="=>480,
       "x="=>1920,
@@ -109,10 +109,9 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "state="=>false,
-                  "text="=>"hoch ^",
+                  "text="=>"up ^",
                   "textColor="=>"0, 0, 0, 255",
-                  "tipText="=>
-                   "Mit diesem Button wird das Objekt eine Zeile nach oben verschoben.",
+                  "tipText="=>"This button moves the object up one line.",
                   "width="=>67,
                   "x="=>2,
                   "y="=>2},
@@ -142,10 +141,9 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "state="=>false,
-                  "text="=>"runter v",
+                  "text="=>"down v",
                   "textColor="=>"0, 0, 0, 255",
-                  "tipText="=>
-                   "Mit diesem Button wird das Objekt eine Zeile nach oben verschoben.",
+                  "tipText="=>"This button moves the object up one line.",
                   "width="=>67,
                   "x="=>2,
                   "y="=>26},
@@ -200,10 +198,10 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "state="=>false,
-                  "text="=>"kopieren",
+                  "text="=>"copy",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>
-                   "kopiert das selektierte Objekt und übernimmt alle Eigenschaften, außer dem Namen",
+                   "copies the selected object and adopts all properties except the name",
                   "width="=>67,
                   "x="=>2,
                   "y="=>50},
@@ -233,10 +231,9 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "state="=>false,
-                  "text="=>"löschen",
+                  "text="=>"delete",
                   "textColor="=>"0, 0, 0, 255",
-                  "tipText="=>
-                   "Löscht die selektierten Objekte (Taste Entf)",
+                  "tipText="=>"Deletes the selected objects (Del key)",
                   "width="=>67,
                   "x="=>2,
                   "y="=>74},
@@ -322,10 +319,10 @@
                      "text="=>"↑",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "markierte Objekte verschieben\n" +
-                      "auch über Cursortasten\n" +
-                      "0.1mm mit Shift-Taste\n" +
-                      "10mm mit Ctrl-Taste",
+                      "move marked objects\n" +
+                      "also using cursor keys\n" +
+                      "0.1mm with Shift key\n" +
+                      "10mm with Ctrl key",
                      "width="=>17,
                      "x="=>25,
                      "y="=>4},
@@ -383,10 +380,10 @@
                      "text="=>"←",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "markierte Objekte verschieben\n" +
-                      "auch über Cursortasten\n" +
-                      "0.1mm mit Shift-Taste\n" +
-                      "10mm mit Ctrl-Taste",
+                      "move selected objects\n" +
+                      "also using cursor keys\n" +
+                      "0.1mm with Shift key\n" +
+                      "10mm with Ctrl key",
                      "width="=>17,
                      "x="=>4,
                      "y="=>30},
@@ -419,10 +416,10 @@
                      "text="=>"↓",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "markierte Objekte verschieben\n" +
-                      "auch über Cursortasten\n" +
-                      "0.1mm mit Shift-Taste\n" +
-                      "10mm mit Ctrl-Taste",
+                      "move selected objects\n" +
+                      "also using arrow keys\n" +
+                      "0.1mm with Shift key\n" +
+                      "10mm with Ctrl key",
                      "width="=>17,
                      "x="=>25,
                      "y="=>30},
@@ -455,10 +452,10 @@
                      "text="=>"→",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "markierte Objekte verschieben\n" +
-                      "auch über Cursortasten\n" +
-                      "0.1mm mit Shift-Taste\n" +
-                      "10mm mit Ctrl-Taste",
+                      "move selected objects\n" +
+                      "also using arrow keys\n" +
+                      "0.1mm with Shift key\n" +
+                      "10mm with Ctrl key",
                      "width="=>17,
                      "x="=>46,
                      "y="=>30},
@@ -584,10 +581,10 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "tabOrientation="=>0,
-                  "text="=>"Allgemein",
+                  "text="=>"General",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>
-                   "Hier werden alle allgemeinen Einstellungen vorgenommen, die das gesamte Layout betreffen.",
+                   "All general settings that affect the entire layout are made here.",
                   "width="=>60,
                   "x="=>6,
                   "y="=>6},
@@ -643,7 +640,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Datenquelle",
+                     "text="=>"Data source",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>67,
@@ -710,7 +707,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Kodierung",
+                     "text="=>"Encoding",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>60,
@@ -777,7 +774,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Kontaktlos",
+                     "text="=>"Contactless",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>60,
@@ -813,7 +810,7 @@
                      "text="=>"",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "Aktivieren Sie dieses Kästchen, wenn bei der Karte ein kontaktloser Chip personalisiert werden soll. ",
+                      "Activate this box if a contactless chip is to be personalized for the card. ",
                      "width="=>17,
                      "x="=>92,
                      "y="=>56},
@@ -877,7 +874,7 @@
                      "text="=>"",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "Aktivieren Sie dieses Kästchen, wenn bei der Karte ein Kontakt-Chip personalisiert werden soll.",
+                      "Activate this check box if a contact chip is to be personalized on the card.",
                      "width="=>17,
                      "x="=>92,
                      "y="=>80},
@@ -905,7 +902,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Magnetstreifen",
+                     "text="=>"Magnetic stripe",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>84,
@@ -941,7 +938,7 @@
                      "text="=>"",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "Aktivieren Sie dieses Kästchen, wenn bei der Karte der Magnetstreifen personalisiert werden soll.",
+                      "Activate this box if the magnetic stripe on the card is to be personalized.",
                      "width="=>17,
                      "x="=>92,
                      "y="=>104},
@@ -969,7 +966,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Seitengröße",
+                     "text="=>"Page size",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>68,
@@ -1029,7 +1026,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>2097152,
                         "tipText="=>
-                         "Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.",
+                         "This value shifts the entire print image along the Y-axis.",
                         "width="=>172,
                         "x="=>0,
                         "y="=>0},
@@ -1062,7 +1059,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>2097152,
                         "tipText="=>
-                         "Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.",
+                         "This value shifts the entire print image along the Y-axis.",
                         "width="=>173,
                         "x="=>172,
                         "y="=>0},
@@ -1180,7 +1177,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>2097152,
                         "tipText="=>
-                         "Mit diesem Wert wird das gesamte Druckbild um die X-Achse verschoben.",
+                         "This value shifts the entire print image along the X-axis.",
                         "width="=>172,
                         "x="=>0,
                         "y="=>0},
@@ -1213,7 +1210,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>2097152,
                         "tipText="=>
-                         "Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.",
+                         "This value shifts the entire print image along the Y-axis.",
                         "width="=>173,
                         "x="=>172,
                         "y="=>0},
@@ -1271,7 +1268,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Duplexdruck",
+                     "text="=>"Duplex printing",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>71,
@@ -1307,7 +1304,7 @@
                      "text="=>"",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "Aktivieren Sie dieses Kästchen, wenn die Karte Duplex personalisiert werden soll.",
+                      "Activate this box if the card is to be personalized in duplex.",
                      "width="=>17,
                      "x="=>92,
                      "y="=>180},
@@ -1335,7 +1332,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"139, 137, 132, 255",
                      "shown="=>true,
-                     "text="=>"Vorderseite",
+                     "text="=>"Front",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>65,
@@ -1393,7 +1390,7 @@
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
                         "state="=>true,
-                        "text="=>"X spiegeln",
+                        "text="=>"mirror X",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>75,
@@ -1426,7 +1423,7 @@
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
                         "state="=>false,
-                        "text="=>"Y spiegeln",
+                        "text="=>"mirror Y",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>74,
@@ -1456,7 +1453,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"139, 137, 132, 255",
                      "shown="=>true,
-                     "text="=>"Rückseite",
+                     "text="=>"Rear",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>53,
@@ -1514,7 +1511,7 @@
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
                         "state="=>false,
-                        "text="=>"X spiegeln",
+                        "text="=>"mirror X",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>75,
@@ -1547,7 +1544,7 @@
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
                         "state="=>false,
-                        "text="=>"Y spiegeln",
+                        "text="=>"mirror Y",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>74,
@@ -1581,7 +1578,7 @@
                   "text="=>"Chip",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>
-                   "Hier werden alle Chipparameter eingetragen, unabhängig davon, ob dann tatsächlich die Chipkodierung stattfindet",
+                   "All chip parameters are entered here, regardless of whether the chip encoding actually takes place or not.",
                   "width="=>32,
                   "x="=>66,
                   "y="=>6},
@@ -1635,7 +1632,7 @@
                      "shadowColor="=>"139, 137, 132, 255",
                      "shown="=>true,
                      "text="=>
-                      "Alle Chip-Parameter sind Schlüssel-Wert-Paare in der Form \"key=value\"",
+                      "All chip parameters are key-value pairs in the form \"key=value\"",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>420,
@@ -1666,10 +1663,10 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "tabOrientation="=>0,
-                  "text="=>"Magnetstreifen",
+                  "text="=>"Magnetic stripe",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>
-                   "Hier werden alle Magnetstreifeneinstellungen vorgenommen, unabhängig davon, ob der Magnetstreifen tatsächlich personalisiert wird.",
+                   "All magnetic stripe settings are made here, regardless of whether the magnetic stripe is actually being personalized.",
                   "width="=>88,
                   "x="=>98,
                   "y="=>6},
@@ -1725,7 +1722,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Spur1",
+                     "text="=>"Track 1",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>35,
@@ -1844,7 +1841,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Spur2",
+                     "text="=>"Track 2",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>35,
@@ -1963,7 +1960,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Spur3",
+                     "text="=>"Track 3",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>35,
@@ -2083,10 +2080,10 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "tabOrientation="=>0,
-                  "text="=>"Objekt",
+                  "text="=>"Object",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>
-                   "Hier werden alle allgemeinen Einstellungen zum ausgewählten Graphik-Objekt durchgeführt.",
+                   "All general settings for the selected graphic object are made here.",
                   "width="=>43,
                   "x="=>186,
                   "y="=>6},
@@ -2202,7 +2199,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Der Name ist nur für die Anzeige in der Objektliste und bei bestimmten Aktionen notwendig, sollte aber dennoch in einen aussagekräftigen Namen geändert werden.",
+                         "The name is only necessary for the display in the object list and for certain actions, but should nevertheless be changed to a meaningful name.",
                         "width="=>355,
                         "x="=>82,
                         "y="=>4},
@@ -2260,7 +2257,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
-                        "text="=>"Daten",
+                        "text="=>"Data",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>35,
@@ -2311,10 +2308,10 @@
                            "textColor="=>"0, 0, 0, 255",
                            "textTextStyle="=>2097152,
                            "tipText="=>
-                            "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\n" +
-                            "In diesem Feld können mehrerer Zeilen eingegeben werden.\n" +
-                            "Platzhalter aus einer Datenquelle werden nach der Syntax\n" +
-                            "{feldname[anfang,laenge]} gebildet.",
+                            "Contains the data to be printed on the card later.\n" +
+                            "Multiple lines can be entered in this field.\n" +
+                            "Placeholders from a data source are formed according to the syntax\n" +
+                            "{fieldname[start,length]}.",
                            "width="=>353,
                            "x="=>1,
                            "y="=>1},
@@ -2372,8 +2369,8 @@
                            "text="=>"",
                            "textColor="=>"0, 0, 0, 255",
                            "tipText="=>
-                            "Fügt an der Cusor-Position ein Datenfeld\n" +
-                            "aus der ausgewälten Datenquelle ein",
+                            "Inserts a data field\n" +
+                            "from the selected data source at the cursor position",
                            "width="=>19,
                            "x="=>0,
                            "xOffset="=>0,
@@ -2426,7 +2423,7 @@
                            "text="=>"",
                            "textColor="=>"0, 0, 0, 255",
                            "tipText="=>
-                            "Fügt um den markierten Text den ausgewählten Textstil ein.",
+                            "Applies the selected text style to the highlighted text.",
                            "width="=>19,
                            "x="=>0,
                            "xOffset="=>0,
@@ -2474,7 +2471,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
-                        "text="=>"Daten",
+                        "text="=>"Data",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>35,
@@ -2509,10 +2506,10 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\n" +
-                         "In diesem Feld kann nur 1 Zeile eingegeben werden.\n" +
-                         "Platzhalter aus einer Datenquelle werden nach der Syntax\n" +
-                         "{feldname[anfang,laenge]} gebildet.",
+                         "Contains the data that will later be printed on the card.\n" +
+                         "Only 1 line can be entered in this field.\n" +
+                         "Placeholders from a data source are formed according to the syntax\n" +
+                         "{fieldname[start,length]}.",
                         "width="=>355,
                         "x="=>82,
                         "y="=>214},
@@ -2570,8 +2567,8 @@
                            "text="=>"",
                            "textColor="=>"0, 0, 0, 255",
                            "tipText="=>
-                            "Fügt an der Cusor-Position ein Datenfeld\n" +
-                            "aus der ausgewälten Datenquelle ein",
+                            "Inserts a data field\n" +
+                            "from the selected data source at the cursor position",
                            "width="=>19,
                            "x="=>0,
                            "xOffset="=>0,
@@ -2619,7 +2616,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
-                        "text="=>"Beispieldaten",
+                        "text="=>"Sample data",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>74,
@@ -2670,10 +2667,10 @@
                            "textColor="=>"0, 0, 0, 255",
                            "textTextStyle="=>2097152,
                            "tipText="=>
-                            "Enthält die Daten, welche später auf der Karte gedruckt werden sollen.\n" +
-                            "In diesem Feld können mehrerer Zeilen eingegeben werden.\n" +
-                            "Platzhalter aus einer Datenquelle werden nach der Syntax\n" +
-                            "{feldname[anfang,laenge]} gebildet.",
+                            "Contains the data to be printed on the card later.\n" +
+                            "Multiple lines can be entered in this field.\n" +
+                            "Placeholders from a data source are formed according to the syntax\n" +
+                            "{fieldname[start,length]}.",
                            "width="=>353,
                            "x="=>1,
                            "y="=>1},
@@ -2731,8 +2728,8 @@
                            "text="=>"",
                            "textColor="=>"0, 0, 0, 255",
                            "tipText="=>
-                            "Auswahl einer Datei\n" +
-                            "(nur bei Bild-Objekten)",
+                            "Selecting a file\n" +
+                            "(only for image objects)",
                            "width="=>19,
                            "x="=>0,
                            "xOffset="=>0,
@@ -2785,7 +2782,7 @@
                            "text="=>"",
                            "textColor="=>"0, 0, 0, 255",
                            "tipText="=>
-                            "Fügt um den markierten Text den ausgewählten Textstil ein.",
+                            "Applies the selected text style to the highlighted text.",
                            "width="=>19,
                            "x="=>0,
                            "xOffset="=>0,
@@ -2861,7 +2858,7 @@
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
                         "state="=>true,
-                        "text="=>"Benutze Beispieldaten für Druck",
+                        "text="=>"Use sample data for printing",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>355,
@@ -2920,7 +2917,7 @@
                   "text="=>"Position",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>
-                   "In diesem Tab werden alle Einstellungen zu Positionierung des Objekts vorgenommen.",
+                   "All settings regarding the positioning of the object are made in this tab.",
                   "width="=>51,
                   "x="=>227,
                   "y="=>4},
@@ -3036,8 +3033,8 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Dieser Wert bezeichnet den Abstand des Objekts von der linken Kartenseite in mm.\n" +
-                         "Der Wert kann aus Datenquelle gesetzt werden über bspw.: {posx[0,9]|10}\n",
+                         "This value indicates the object's distance from the left side of the card, in mm.\n" +
+                         "The value can be set from a data source using, for example: {posx[0,9]|10}",
                         "width="=>66,
                         "x="=>75,
                         "y="=>4},
@@ -3070,9 +3067,9 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Dieser Wert bezeichnet den Abstand des Objekts von der Oberkannte der Karte in mm.\n" +
-                         "Bei Textfeldern ist dieser Wert bezogen auf die Oberkante des Textes.\n" +
-                         "Der Wert kann aus Datenquelle gesetzt werden über bspw.: {posy[0,9]|5}\n",
+                         "This value indicates the distance of the object from the top edge of the map, measured in mm.\n" +
+                         "For text fields, this value is measured from the top edge of the text.\n" +
+                         "The value can be set from a data source, for example: {posy[0,9]|5}",
                         "width="=>66,
                         "x="=>145,
                         "y="=>4},
@@ -3130,7 +3127,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
-                        "text="=>"Größe X/Y",
+                        "text="=>"Size X/Y",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>57,
@@ -3165,10 +3162,9 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Die maximale Breite des Objektes.\n" +
-                         "Kann bei Text leer gelassen werden, wenn kein automatischer Umbruch gewünscht ist.\n" +
-                         "Der Wert kann aus Datenquelle gesetzt werden über bspw.: {objw[0,9]|30}\n" +
-                         "\n",
+                         "The maximum width of the object.\n" +
+                         "For text, this can be left blank if automatic line wrapping is not desired.\n" +
+                         "The value can be set from a data source, for example: {objw[0,9]|30}",
                         "width="=>66,
                         "x="=>75,
                         "y="=>30},
@@ -3201,9 +3197,8 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Maximale Höhe des Objekts.\n" +
-                         "Kann bei Text leer gelassen werden, damit der Text nach unten nicht begrenz wird.\n" +
-                         "Der Wert kann aus Datenquelle gesetzt werden über bspw.: {objh[0,9]|20}\n",
+                         "This value indicates the height of the object in mm.\n" +
+                         "The value can be set from a data source using, for example: {posx[0,9]|10}",
                         "width="=>66,
                         "x="=>145,
                         "y="=>30},
@@ -3261,11 +3256,11 @@
                         "padTop="=>2,
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
-                        "text="=>"Drehung",
+                        "text="=>"Rotation",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Drehung des Objekts in Grad (0 ... 360)\n" +
-                         "Der Wert kann aus Datenquelle gesetzt werden über bspw.: {angle[0,9]|90}\n",
+                         "Rotation of the object in degrees (0 ... 360)\n" +
+                         "The value can be set from a data source, for example: {angle[0,9]|90}\n",
                         "width="=>51,
                         "x="=>4,
                         "y="=>56},
@@ -3298,7 +3293,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Dieser Wert kennzeichnet den Winkel, um den das Objekt gedreht werden soll. Es sind auch Realzahlen möglich (mit Punkt als Dezimaltrenner).",
+                         "This value specifies the angle by which the object is to be rotated. Real numbers are also possible (with a decimal point as the separator).",
                         "width="=>66,
                         "x="=>75,
                         "y="=>56},
@@ -3386,7 +3381,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
-                        "text="=>"Seite",
+                        "text="=>"Page",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>29,
@@ -3422,7 +3417,7 @@
                         "spinnerStyle="=>0,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Dieser Wert kennzeichnet, auf welche Seite das Objekt gedruckt werden soll. Bei Karten ist die Nr. 1 die Vorderseite und die Nr. 2 die Rückseite. Achtung! Wenn im Druckertreiber kein Duplex eingestellt ist, werden 2 Karten gedruckt.",
+                         "This value specifies which side of the object is to be printed. For cards, no. 1 is the front and no. 2 is the rear. Please note! If duplex printing is not set in the printer driver, 2 cards will be printed.",
                         "vSpacing="=>0,
                         "value="=>0,
                         "width="=>38,
@@ -3488,7 +3483,7 @@
                         "spinnerStyle="=>0,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Das Farbband mit dem das Objekt gedruckt werden soll.",
+                         "The ink ribbon with which the object is to be printed.",
                         "vSpacing="=>0,
                         "value="=>0,
                         "width="=>26,
@@ -3518,7 +3513,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
-                        "text="=>"Bild Seite",
+                        "text="=>"Image page",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>52,
@@ -3554,7 +3549,7 @@
                         "spinnerStyle="=>0,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Auswahl der Seite aus dem eingefügten Bild.",
+                         "Selection of the page from the inserted image.",
                         "vSpacing="=>0,
                         "value="=>1,
                         "width="=>38,
@@ -3585,10 +3580,9 @@
                   "shadowColor="=>"128, 128, 128, 255",
                   "shown="=>true,
                   "tabOrientation="=>0,
-                  "text="=>"Schrift",
+                  "text="=>"Font",
                   "textColor="=>"0, 0, 0, 255",
-                  "tipText="=>
-                   "In diesem Tab können die Einstellungen zur Schriftart vorgenommen werden.",
+                  "tipText="=>"In this tab, font settings can be configured.",
                   "width="=>42,
                   "x="=>277,
                   "y="=>6},
@@ -3644,7 +3638,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Schriftart",
+                     "text="=>"Font",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>53,
@@ -3677,7 +3671,7 @@
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
                      "textColor="=>"0, 0, 0, 255",
-                     "tipText="=>"Hier kann die Schriftart ausgewählt werden.",
+                     "tipText="=>"Here the font can be selected.",
                      "vSpacing="=>0,
                      "width="=>379,
                      "x="=>85,
@@ -3820,7 +3814,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Schriftgröße",
+                     "text="=>"Font size",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>70,
@@ -3855,7 +3849,7 @@
                      "textColor="=>"0, 0, 0, 255",
                      "textFieldTextStyle="=>2097152,
                      "tipText="=>
-                      "Hier wird die Schriftgröße in Punkt eingestellt. Es ist auch die Angabe von Realzahlen möglich (Punkt als Dezimaltrenner)",
+                      "Here the font size is set in points. It is also possible to specify real numbers (using a period as the decimal separator).",
                      "width="=>66,
                      "x="=>85,
                      "y="=>60},
@@ -3883,7 +3877,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Textfarbe",
+                     "text="=>"Text color",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>54,
@@ -3943,7 +3937,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "Hier kann die Schriftfarbe als Hexadezimalwert eingetragen werden. Um eine Farbe auszuwählen, nutzen Sie den Button rechts.",
+                         "Here, the font color can be entered as a hexadecimal value. To select a color, use the button on the right.",
                         "width="=>66,
                         "x="=>0,
                         "y="=>0},
@@ -3973,10 +3967,10 @@
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
                         "state="=>false,
-                        "text="=>"auswählen",
+                        "text="=>"select",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Hier kann mit Hilfe eines Dialogs eine Farbe ausgewählt werden.",
+                         "Here, a color can be selected using a dialog.",
                         "width="=>64,
                         "x="=>66,
                         "y="=>0},
@@ -4004,7 +3998,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Ausrichtung",
+                     "text="=>"Alignment",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>68,
@@ -4086,9 +4080,9 @@
                            "shadowColor="=>"128, 128, 128, 255",
                            "shown="=>true,
                            "state="=>true,
-                           "text="=>"Links",
+                           "text="=>"Left",
                            "textColor="=>"0, 0, 0, 255",
-                           "tipText="=>"Richtet den Text linksbündig aus.",
+                           "tipText="=>"Align the text to the left.",
                            "width="=>48,
                            "x="=>0,
                            "y="=>0},
@@ -4118,10 +4112,10 @@
                            "shadowColor="=>"128, 128, 128, 255",
                            "shown="=>true,
                            "state="=>false,
-                           "text="=>"Mitte",
+                           "text="=>"Middle",
                            "textColor="=>"0, 0, 0, 255",
                            "tipText="=>
-                            "Richtet den Text mittig zur Objektbreite aus.",
+                            "Align the text centrally with the object width.",
                            "width="=>48,
                            "x="=>0,
                            "y="=>20},
@@ -4151,10 +4145,10 @@
                            "shadowColor="=>"128, 128, 128, 255",
                            "shown="=>true,
                            "state="=>false,
-                           "text="=>"Rechts",
+                           "text="=>"Right",
                            "textColor="=>"0, 0, 0, 255",
                            "tipText="=>
-                            "Richtet den Text rechtsbündig zur Objektbreite aus.",
+                            "Align the text flush right to the object width.",
                            "width="=>55,
                            "x="=>0,
                            "y="=>40},
@@ -4185,7 +4179,7 @@
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
                         "state="=>false,
-                        "text="=>"Blocksatz",
+                        "text="=>"justify",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>69,
@@ -4215,7 +4209,7 @@
                      "padTop="=>2,
                      "shadowColor="=>"128, 128, 128, 255",
                      "shown="=>true,
-                     "text="=>"Zeilenabstand",
+                     "text="=>"Line spacing",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>"",
                      "width="=>77,
@@ -4250,9 +4244,9 @@
                      "textColor="=>"0, 0, 0, 255",
                      "textFieldTextStyle="=>2097152,
                      "tipText="=>
-                      "Hier wird der Zeilenabstand eingestellt.\n" +
-                      "Es ist auch die Angabe von Realzahlen möglich (Punkt als Dezimaltrenner).\n" +
-                      "Normaler Abstand ist \"1.0\"\n",
+                      "This is where the line spacing is set.\n" +
+                      "You can also enter real numbers (using a decimal point).\n" +
+                      "The standard spacing is \"1.0\".\n",
                      "width="=>66,
                      "x="=>85,
                      "y="=>178},
@@ -4361,7 +4355,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"128, 128, 128, 255",
                         "shown="=>true,
-                        "text="=>"Typ:",
+                        "text="=>"Type:",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>80,
@@ -4395,9 +4389,9 @@
                         "shown="=>true,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Hier kann der Barcodetyp ausgewählt werden.\n" +
+                         "Here the barcode type can be selected.\n" +
                          "\n" +
-                         "Für EAN13 bitte \"Eanx\" wählen.\n",
+                         "For EAN13 please select \"Eanx\".\n",
                         "vSpacing="=>0,
                         "width="=>249,
                         "x="=>80,
@@ -4429,14 +4423,14 @@
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
                         "state="=>true,
-                        "text="=>"Auf DPI optimieren",
+                        "text="=>"Optimize for DPI",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Barcode nicht skalieren, sondern\n" +
-                         "auf Druckerauflösung anpassen.\n" +
-                         "In der Vorschau erfolgt die Anpassung\n" +
-                         "auf die DPI-Angabe über der Vorschau.\n" +
-                         "Aktivieren für bessere Barcode-Qualität.\n",
+                         "Do not scale the barcode, but\n" +
+                         "adjust it to the printer resolution.\n" +
+                         "In the preview, the adjustment is made\n" +
+                         "to the DPI specification above the preview.\n" +
+                         "Activate for better barcode quality.\n",
                         "width="=>135,
                         "x="=>329,
                         "y="=>10},
@@ -4525,11 +4519,11 @@
                         "spinnerStyle="=>0,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Symbolspezifische Optionen.\n" +
-                         "Beispielsweise:\n" +
-                         "QR-Code: ECC-Stufe 1 bis 4\n" +
+                         "Symbol specific options.\n" +
+                         "This is for example:\n" +
+                         "QR code: ECC level 1 to 4\n" +
                          "\n" +
-                         "Weitere Informationen finden Sie unter: https://zint.org.uk/manual/chapter/6/\n",
+                         "See further description at: https://zint.org.uk/manual/chapter/6/\n",
                         "vSpacing="=>0,
                         "value="=>0,
                         "width="=>53,
@@ -4750,7 +4744,7 @@
                         "spinnerStyle="=>0,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Verhältnis zwischen Barcodehöhe und Texthöhe.",
+                         "Relationship between barcode height and text height.",
                         "vSpacing="=>0,
                         "value="=>0,
                         "width="=>57,
@@ -4781,7 +4775,7 @@
                   "shadowColor="=>"139, 137, 132, 255",
                   "shown="=>true,
                   "tabOrientation="=>0,
-                  "text="=>"Rahmen",
+                  "text="=>"Box",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>"",
                   "width="=>51,
@@ -4864,7 +4858,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
-                        "text="=>"Füllfarbe",
+                        "text="=>"Fill color",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>51,
@@ -4958,7 +4952,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
-                        "text="=>"Rahmenfarbe",
+                        "text="=>"Frame color",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>75,
@@ -5052,7 +5046,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
-                        "text="=>"Rahmenbreite",
+                        "text="=>"Frame width",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>78,
@@ -5144,7 +5138,7 @@
                         "padTop="=>2,
                         "shadowColor="=>"139, 137, 132, 255",
                         "shown="=>true,
-                        "text="=>"Eckenradius",
+                        "text="=>"Corner radius",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>"",
                         "width="=>67,
@@ -5209,7 +5203,11 @@
                         "text="=>"mm",
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Fügt um den markierten Text den ausgewählten Textstil ein.",
+                         "Do not scale the barcode, but\n" +
+                         "adjust it to the printer resolution.\n" +
+                         "In the preview, the adjustment is made\n" +
+                         "to the DPI specification above the preview.\n" +
+                         "Enable for better readability.\n",
                         "width="=>24,
                         "x="=>156,
                         "y="=>86},

@@ -166,9 +166,9 @@ module Mcc2
       app.reg.writeStringEntry("settings", "language", lang)
       I18n.locale = app.reg.readStringEntry("settings", "language", "de")
       if language
-        FXMessageBox.warning(app, MBOX_OK, *I18n.t(:language_forced, default: [["Achtung", "Die Sprache kann nicht geändert werden, denn sie ist über die\nOption `--lang` auf der Kommandozeile gesetzt!"]]))
+        FXMessageBox.warning(app, MBOX_OK, *I18n.t(:language_forced, default: [["Attention", "The language cannot be changed, because it is forced by\noption `--lang` on the command line!\n"]]))
       else
-        FXMessageBox.warning(app, MBOX_OK, *I18n.t(:language_change, default: [["Achtung", "Bitte starten Sie das Programm neu,\ndamit die Sprachänderung übernommen wird!"]]))
+        FXMessageBox.warning(app, MBOX_OK, *I18n.t(:language_change, default: [["Attention", "Please restart the app to activate\nthe change of the language.\n"]]))
       end
     end
 
@@ -196,7 +196,7 @@ module Mcc2
         if child = @mdiclient.activeChild
           dest = child.userData.layout_file.expand_path("%D/")
         end
-        filename = FXFileDialog.getOpenFilename(@topwin, I18n.t(:open_layout_file_dialog_caption, default: "Laden"), dest || "./", "*.mcc2,*.xml", 0)
+        filename = FXFileDialog.getOpenFilename(@topwin, I18n.t(:open_layout_file_dialog_caption, default: "Open layout"), dest || "./", "*.mcc2,*.xml", 0)
       end
       return if filename.empty?
       unless FileTest.exist?(filename)
@@ -208,7 +208,7 @@ module Mcc2
           child.userData = Layout.new(child, @mdititle, filename: filename, xpath_changes: @xpath_changes, new_file: false)
         rescue LayoutFile::Error => e
           child.close
-          FXMessageBox.error(@topwin.app, MBOX_OK, I18n.t(:error_loading_layout_file, default: "Fehler beim Laden der Datei"), e.to_s)
+          FXMessageBox.error(@topwin.app, MBOX_OK, I18n.t(:error_loading_layout_file, default: "Error loading file"), e.to_s)
         else
           if @topwin.created?
             child.create

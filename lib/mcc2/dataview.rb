@@ -19,7 +19,7 @@ module Mcc2
       # alle Aktionen definieren
 
       @textfield_datasource.connect(SEL_COMMAND) do
-        @layout.commit_change(I18n.t(:undo_layout_property, default: "Layout-Einstellung ändern")) do
+        @layout.commit_change(I18n.t(:undo_layout_property, default: "Change layout setting")) do
           @layout_file.set_attr_value(S_DATASOURCE, @textfield_datasource.text)
           changed_attributes
         end
@@ -120,7 +120,7 @@ module Mcc2
           end
 
           update_preview
-          @parent.app.show_on_statusline I18n.t(:dataman_loaded_records, default: "%{count} Datensätze geladen", count: @dataman.rows.length)
+          @parent.app.show_on_statusline I18n.t(:dataman_loaded_records, default: "%{count} records loaded", count: @dataman.rows.length)
         end
       end
     end
@@ -184,11 +184,11 @@ module Mcc2
       end
       if first_finding
         @parent.app.show_on_statusline(finding_count > 0 ?
-            I18n.t(:dataman_no_further_record, default: "kein weiterer Datensatz gefunden") :
-            I18n.t(:dataman_no_record, default: "kein Datensatz gefunden"))
+            I18n.t(:dataman_no_further_record, default: "no further record found") :
+            I18n.t(:dataman_no_record, default: "no record found"))
       else
-        curr_text = I18n.t(:dataman_current_record, default: "aktueller Datensatz: %{recno}", recno: @search_pos + 1) if @search_pos >= 0
-        @parent.app.show_on_statusline I18n.t(:dataman_found_n_records, default: "%{finding_count} Datensätze gefunden \n- %{curr_text}", finding_count:, curr_text:)
+        curr_text = I18n.t(:dataman_current_record, default: "current dataset: %{recno}", recno: @search_pos + 1) if @search_pos >= 0
+        @parent.app.show_on_statusline I18n.t(:dataman_found_n_records, default: "%{finding_count} records found \n- %{curr_text}", finding_count:, curr_text:)
       end
       enable_disable_print_select_button(finding_count > 0)
     end
@@ -196,7 +196,7 @@ module Mcc2
 
     def set_label_selected(count = nil)
       count ||= @iconlist_data.inject(0) { |s, i| (s + i.selected?) ? 1 : 0 }
-      @parent.app.show_on_statusline I18n.t(:dataman_n_records_marked, default: "%{count} Datensätze markiert", count: )
+      @parent.app.show_on_statusline I18n.t(:dataman_n_records_marked, default: "%{count} records selected", count: )
     end
 
     def print_list_selection_changed
@@ -283,7 +283,7 @@ module Mcc2
           erg = printer.print_card(layout_file, item)
 
           @layout.run_on_ui_thread do
-            @parent.app.show_on_statusline I18n.t(:dataman_records_printed, default: "%{recno} von %{of} Datensätzen gedruckt", recno: itemidx + 1, of: marked_items.length)
+            @parent.app.show_on_statusline I18n.t(:dataman_records_printed, default: "%{recno} of %{of} records printed", recno: itemidx + 1, of: marked_items.length)
             # den aktuellen Datensatz deselektieren, wenn er erfolgreich gedruckt wurde
             @iconlist_data.deselectItem(itemidx) if erg
             @iconlist_data.repaint
@@ -299,12 +299,12 @@ module Mcc2
 
       rescue Printer::Base::PrintError => e
         app.runOnUiThread do
-          FXMessageBox.error(app, MBOX_OK, *I18n.t(:dataman_error_printing_object, default: [["Fehler beim Erstellen eines Grafikobjekts", "%{e}"]], e: e.to_s))
+          FXMessageBox.error(app, MBOX_OK, *I18n.t(:dataman_error_printing_object, default: [["Error creating graphic object", "%{e}"]], e: e.to_s))
         end
       rescue Exception => e
         DebugTools.write_exception("print_card_thread", e)
         app.runOnUiThread do
-          FXMessageBox.error(app, MBOX_OK, *I18n.t(:dataman_error_printing_exception, default: [["Fehler beim Erstellen des Druckbildes", "%{e}"]], e: DebugTools.unkown_error_message(e)))
+          FXMessageBox.error(app, MBOX_OK, *I18n.t(:dataman_error_printing_exception, default: [["Error creating the print image", "%{e}"]], e: DebugTools.unkown_error_message(e)))
         end
       ensure
         @printing = false
