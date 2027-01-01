@@ -289,7 +289,7 @@ PRINT 1
             end
             fontsize = go[GOA_FONT_HEIGHT].to_f
             begin
-              font = Printer::SvgDrawer.substitute_font_name(font) || font
+              font = Fonts.substitute_name(font) || font
               font_info = get_font_info(font, go)
             rescue Printer::Base::ResourceNotFoundError
               # ignore font error in the migration because
@@ -499,7 +499,7 @@ PRINT 1
     def add_object(typ)
       o = LayoutObject::Graphic.get_object_by_typ(typ)
       # Use a font that is available on this computer
-      o.go_attributes[GOA_FONT_TYP]&.attr_value = Printer::SvgDrawer.default_font_name
+      o.go_attributes[GOA_FONT_TYP]&.attr_value = Fonts.default_name
       id = get_new_id
       node = @xml_doc.at_xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}")
       go = Nokogiri::XML::Node.new(GRAPHICOBJECT, @xml_doc)
@@ -808,7 +808,7 @@ PRINT 1
     private def substitute_missing_fonts
       substitutions = sorted_graphic_object_list.filter_map do |go|
         font = go[GOA_FONT_TYP]
-        substitute = Printer::SvgDrawer.substitute_font_name(font)
+        substitute = Fonts.substitute_name(font)
         next unless substitute
 
         go[GOA_FONT_TYP] = substitute

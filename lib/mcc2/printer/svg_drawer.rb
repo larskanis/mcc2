@@ -65,8 +65,6 @@ module Mcc2
       height + card_margin_bottom + card_margin_top
     end
 
-    FontInfo = Data.define :font_family, :font_weight, :font_style, :font_stretch
-
     private def fontinfo_from_file(font_path)
       ttf = TTFunk::File.open(font_path)
 
@@ -134,54 +132,11 @@ module Mcc2
       end
       css_style = is_italic ? 'italic' : 'normal'
 
-      FontInfo.new(css_family, css_weight, css_style, css_width || '')
-    end
-
-    @@builtin_fonts = nil
-    def self.builtin_font_names
-      @@builtin_fonts ||= begin
-        fm = PangoCairo::FontMap.default
-        fm.families.flat_map do |f|
-          f.faces.map do |ff|
-            [ff.describe.to_s, FontInfo.new(f.name, ff.describe.weight.to_i, ff.describe.style.nick, ff.describe.stretch.nick)]
-          end
-        end.to_h.freeze
-      end
-    end
-    SvgDrawer.builtin_font_names
-
-    # Fonts for new objects in order of preference
-    #
-    # Arial is part of Windows and macOS.
-    # Liberation Sans is part of most Linux distributions and of LibreOffice.
-    # It has the same character widths as Arial, just like Arimo and Nimbus Sans.
-    # "Sans" is an alias of Pango, which is mapped to a different font on each computer.
-    # So it's always found, but the layout can look different there.
-    PREFERRED_FONTS = ["Arial", "Liberation Sans", "Arimo", "Nimbus Sans", "DejaVu Sans", "Sans"].freeze
-
-    # Name of a font, that is installed on this computer and likely on other computers, too
-    def self.default_font_name(available = builtin_font_names.keys)
-      PREFERRED_FONTS.find { |font| available.include?(font) } || available.first || PREFERRED_FONTS.first
-    end
-
-    # Font families with identical character widths, so that they can replace each other without changing the layout
-    SAME_WIDTH_FONTS = ["Arial", "Liberation Sans", "Arimo", "Nimbus Sans"].freeze
-
-    # Find an installed replacement with the same character widths and the same style (like "Bold")
-    #
-    # Returns +nil+ if the font is installed or if there is no such replacement.
-    def self.substitute_font_name(font, available = builtin_font_names.keys)
-      return if available.include?(font)
-
-      family = SAME_WIDTH_FONTS.find { |f| font == f || font.to_s.start_with?("#{f} ") }
-      return unless family
-
-      style = font.delete_prefix(family)
-      SAME_WIDTH_FONTS.map { |f| f + style }.find { |f| available.include?(f) }
+      Fonts::FontInfo.new(css_family, css_weight, css_style, css_width || '')
     end
 
     def add_fonts_from_layout(layout_file)
-      @font_map ||= SvgDrawer.builtin_font_names.dup
+      @font_map ||= Fonts.installed.dup
       layout_file.sorted_id_list.each do |id|
         go = layout_file.find_graphic_object_by_id(id)
         font = go[GOA_FONT_TYP]

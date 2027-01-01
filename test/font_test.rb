@@ -7,35 +7,32 @@ class FontTest < Minitest::Test
     [TEXTOBJECT, TEXTSTYLE, BARCODEOBJECT].each do |typ|
       @layout.add_object(typ)
       font = @layout.layout_file.sorted_graphic_object_list.to_a.last[GOA_FONT_TYP]
-      assert_includes Printer::SvgDrawer.builtin_font_names, font
+      assert_includes Fonts.installed, font
       # The font must be selected in the font list, too
       assert_equal font, @lf.listbox_fonts.getItemData(@lf.listbox_fonts.currentItem)
     end
   end
 
-  def test_default_font_name
-    d = Printer::SvgDrawer
-    assert_equal "Arial", d.default_font_name(["Abc", "Sans", "Liberation Sans", "Arial"])
-    assert_equal "Liberation Sans", d.default_font_name(["Abc", "Sans", "Liberation Sans", "Arial Bold"])
-    assert_equal "Sans", d.default_font_name(["Abc", "Sans"])
-    assert_equal "Abc", d.default_font_name(["Abc"])
+  def test_default_name
+    assert_equal "Arial", Fonts.default_name(["Abc", "Sans", "Liberation Sans", "Arial"])
+    assert_equal "Liberation Sans", Fonts.default_name(["Abc", "Sans", "Liberation Sans", "Arial Bold"])
+    assert_equal "Sans", Fonts.default_name(["Abc", "Sans"])
+    assert_equal "Abc", Fonts.default_name(["Abc"])
   end
 
-  def test_substitute_font_name
-    d = Printer::SvgDrawer
+  def test_substitute_name
     linux = ["Liberation Sans", "Liberation Sans Bold", "Sans"]
-    assert_equal "Liberation Sans", d.substitute_font_name("Arial", linux)
-    assert_equal "Liberation Sans Bold", d.substitute_font_name("Arial Bold", linux)
-    assert_equal "Arial", d.substitute_font_name("Liberation Sans", ["Arial"])
-    assert_nil d.substitute_font_name("Arial", ["Arial", "Liberation Sans"])
-    assert_nil d.substitute_font_name("Arial Black", linux)
-    assert_nil d.substitute_font_name("Courier", linux)
-    assert_nil d.substitute_font_name(nil, linux)
+    assert_equal "Liberation Sans", Fonts.substitute_name("Arial", linux)
+    assert_equal "Liberation Sans Bold", Fonts.substitute_name("Arial Bold", linux)
+    assert_equal "Arial", Fonts.substitute_name("Liberation Sans", ["Arial"])
+    assert_nil Fonts.substitute_name("Arial", ["Arial", "Liberation Sans"])
+    assert_nil Fonts.substitute_name("Arial Black", linux)
+    assert_nil Fonts.substitute_name("Courier", linux)
+    assert_nil Fonts.substitute_name(nil, linux)
   end
 
   def missing_font
-    d = Printer::SvgDrawer
-    d::SAME_WIDTH_FONTS.find { |f| d.substitute_font_name(f) } || skip("no font to be substituted")
+    Fonts::SAME_WIDTH.find { |f| Fonts.substitute_name(f) } || skip("no font to be substituted")
   end
 
   # Save a layout with a text using the given font
@@ -48,7 +45,7 @@ class FontTest < Minitest::Test
 
   def test_substituted_font_opens_warning
     font = missing_font
-    substitute = Printer::SvgDrawer.substitute_font_name(font)
+    substitute = Fonts.substitute_name(font)
     @layout.close
     save_layout_with_font(font, @file)
 
