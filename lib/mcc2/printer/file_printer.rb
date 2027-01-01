@@ -1,4 +1,3 @@
-require 'rsvg2'
 require 'cairo'
 
 module Mcc2
@@ -114,21 +113,15 @@ module Mcc2
           end
         end
 
-        draw_objects = lambda do |svg|
-          tra = Transformation.new
-          draw(svg, tra.translate(mm(draw_pos_x).round, mm(draw_pos_y).round), layout_file, false, nil, row, page_nr)
-        end
-
         if @context.target.is_a?(Cairo::PDFSurface)
+          page_size = [mm_to_pt(page_width), mm_to_pt(page_height)]
           # Add the page label with a postfix " " to bypass cairos numerification in split_label():
           # https://gitlab.freedesktop.org/cairo/cairo/-/blob/master/src/cairo-pdf-interchange.c?ref_type=heads#L1426
           @context.target.set_page_label(page_label+" ") unless page_label.empty?
-          draw_page(@context, mm_to_pt(page_width), mm_to_pt(page_height), image_width, image_height, &draw_objects)
-        else
-          # Create an SVG document with all the objects on it
-          svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}", &draw_objects)
-          svg_handle = RSVG::Handle.new_from_data(svg_data)
-          @context.render_rsvg_handle(svg_handle)
+        end
+        draw_page(@context, image_width, image_height, page_size: page_size) do |svg|
+          tra = Transformation.new
+          draw(svg, tra.translate(mm(draw_pos_x).round, mm(draw_pos_y).round), layout_file, false, nil, row, page_nr)
         end
 
         @last_documentName = documentName

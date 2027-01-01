@@ -147,7 +147,7 @@ class ImageTest < Minitest::Test
     refute_empty svg.xpath("//*[local-name()='path']")
   end
 
-  def test_pdf_with_transparency_is_embedded_in_print_resolution
+  def test_pdf_with_transparency
     fname = File.join(@dir, "image.pdf")
     Cairo::PDFSurface.new(fname, 40, 20) do |surface|
       Cairo::Context.new(surface) do |cr|
@@ -165,26 +165,6 @@ class ImageTest < Minitest::Test
     out = print_image(fname)
     assert_pixel [255, 0, 0, 255], out, 50, 50
     assert_pixel [0, 0, 255, 128], out, 150, 50
-
-    print_images([{image: fname}], filename: "out.svg")
-    image = Nokogiri::XML(File.read(File.join(@dir, "out.svg"))).at_xpath("//*[local-name()='image']")
-    # 40 pt at 254 dpi
-    assert_operator image["width"].to_i, :>=, 141
-  end
-
-  def test_ids_of_several_pdfs_are_unique
-    svg = nil
-    printer = Printer::FilePrinter.new
-    pdf = create_pdf
-    ids = Array.new(2) do
-      svg, = printer.load_pdf_page(pdf, 0)
-      refs = svg.xpath(".//@*[local-name()='href']").map { |a| a.value.delete_prefix("#") }
-      svg.xpath(".//@id").map(&:value).tap do |list|
-        refute_empty refs
-        assert_empty refs - list
-      end
-    end
-    assert_empty ids[0] & ids[1]
   end
 
   def test_broken_pdf
@@ -201,10 +181,10 @@ class ImageTest < Minitest::Test
     assert_raises(RuntimeError) { print_image(@png, page: 2, rmagick: true) }
   end
 
-  def test_large_image_uses_rmagick
+  def test_large_png
     # Data after the end of the PNG image is ignored
-    File.open(@png, "ab") { |f| f.write("\0" * 8_000_000) }
-    assert_image print_image(@png, rmagick: true), 200, 100
+    File.open(@png, "ab") { |f| f.write("\0" * 11_000_000) }
+    assert_image print_image(@png), 200, 100
   end
 
   def test_broken_image
@@ -357,5 +337,29 @@ class ImageTest < Minitest::Test
     2.times { |page| assert_image render_page(page), 200, 100 }
   ensure
     Cups::Printer.define_singleton_method(:get_destination, orig) if orig
+  end
+
+  # Check the drawn page only, but not the conversion to the printer specific format
+  def test_label_printers
+    jpeg = convert("jpeg")
+    {"PrinterCab" => S_CABPRINTER_DPI, "PrinterEpl" => S_EPLPRINTER_DPI, "PrinterTTP34x" => S_TTP34XPRINTER_DPI}.each do |klass, dpi|
+      lf = create_layout
+      lf.set_attr_value(dpi, 254)
+      add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: jpeg)
+      printer = Printer.const_get(klass).new
+      png = File.join(@dir, "#{klass}.png")
+      printer.define_singleton_method(:draw_page) do |context, *args, **opts, &block|
+        super(context, *args, **opts, &block)
+        context.target.write_to_png(png)
+      end
+      printer.define_singleton_method(:open_socket) { |*| }
+      printer.print_card(lf, nil)
+
+      out = GdkPixbuf::Pixbuf.new(file: png)
+      assert_equal [800, 500], [out.width, out.height], klass
+      assert_pixel [255, 0, 0], out, 50, 50
+      assert_pixel [0, 0, 255], out, 150, 50
+      assert_pixel [255, 255, 255], out, 250, 50
+    end
   end
 end

@@ -1,6 +1,5 @@
 require "win32api4ruby"
 require "mcc2_c_helper"
-require 'rsvg2'
 require 'cairo'
 
 Win32api4ruby::Base.unicode = true
@@ -132,26 +131,23 @@ module Mcc2
         draw_pos_x = @layout_file.get_attr_value(S_X_OFFSET).to_f - card_margin_left
         draw_pos_y = @layout_file.get_attr_value(S_Y_OFFSET).to_f - card_margin_top
 
-        # create an image as RVG (vector graphic) on which all objects are placed
         selected_object_id = nil # is only used for display on the screen
         preview = false          # is only used for display on the screen
 
         image_width = mm(page_width).round
         image_height = mm(page_height).round
 
-        svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}") do |svg|
+        surface = Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, image_width, image_height)
+        context = Cairo::Context.new(surface)
+        context.set_source_rgb(1.0, 1.0, 1.0)
+        context.paint
+        draw_page(context, image_width, image_height) do |svg|
           svg.g(transform: "scale(1 -1) translate(0 -#{image_height})") do
             tra = Transformation.new
             draw(svg, tra, layout_file, preview, selected_object_id, row, page_nr)
           end
         end
 
-        svg_handle = RSVG::Handle.new_from_data(svg_data)
-        surface = Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, image_width, image_height)
-        context = Cairo::Context.new(surface)
-        context.set_source_rgb(1.0, 1.0, 1.0)
-        context.paint
-        context.render_rsvg_handle(svg_handle)
         lpvBits = surface.data
         # Convert BGRA data of librsvg to BGR of Win32 print API
         # lpvBits = lpvBits.unpack("a3x"*(lpvBits.bytesize/4)).join

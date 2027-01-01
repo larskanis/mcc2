@@ -6,10 +6,11 @@ require "stringio"
 
 module Mcc2
   module Printer
-    # Draw images directly to a cairo PDF surface instead of embedding them into the SVG document
+    # Draw images directly to a cairo surface instead of embedding them into the SVG document
     #
-    # This way cairo stores each image only once per PDF file, even if it's used on several pages.
-    # JPEG images are stored in their original compression and PDF images retain text and vector graphics.
+    # This way images are loaded only once for several pages and there's no size limit per librsvg.
+    # In PDF files each image is stored only once, JPEG images are stored in their original compression
+    # and PDF images retain text and vector graphics.
     module CairoImages
       # Attribute of the SVG element with the index of the image to be drawn
       PLACEHOLDER = "data-mcc2-image"
@@ -20,18 +21,25 @@ module Mcc2
       # columns and rows are the size in pixels, whereas width and height are in units of the surface
       CairoImage = Data.define(:surface, :width, :height, :columns, :rows)
 
-      # Draw a page to the cairo context of a PDF surface
+      # librsvg rejects attribute values above 10 MB, which is exceeded by the base64 encoding of larger files
+      MAX_RSVG_IMAGE_SIZE = 7_000_000
+
+      # Draw a page to the cairo context
       #
-      # Page size is in points and image size in pixels.
+      # The page has a size of image_width x image_height pixels and is scaled to page_size, if given in points.
+      # origin is the coordinate of the upper left corner.
       # The block has to draw the page to the yielded SVG builder.
-      def draw_page(context, page_width, page_height, image_width, image_height)
+      def draw_page(context, image_width, image_height, page_size: nil, origin: 0)
         # TODO where comes the factor 0.8 from?
-        svg_attrs = {width: "#{page_width / 72.0 * 25.4 * 0.8}mm", height: "#{page_height / 72.0 * 25.4 * 0.8}mm"}
+        svg_attrs = {width: "#{page_size[0] / 72.0 * 25.4 * 0.8}mm", height: "#{page_size[1] / 72.0 * 25.4 * 0.8}mm"} if page_size
         @cairo_images = []
-        svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}", **svg_attrs) { |svg| yield svg }
+        # PDF surfaces write the JPEG data only, so that there's no need to decode the image
+        @use_jpeg_data = context.target.is_a?(Cairo::PDFSurface)
+        svg_data = svg_builder(viewBox: "#{origin} #{origin} #{image_width} #{image_height}", **(svg_attrs || {})) { |svg| yield svg }
 
         # Same as the default of preserveAspectRatio in SVG
-        scale = [page_width / image_width, page_height / image_height].min
+        page_width, page_height = page_size || [image_width, image_height]
+        scale = [page_width / image_width.to_f, page_height / image_height.to_f].min
         offset_x = (page_width - image_width * scale) / 2
         offset_y = (page_height - image_height * scale) / 2
 
@@ -42,6 +50,7 @@ module Mcc2
             else
               context.translate(offset_x, offset_y)
               context.scale(scale, scale)
+              context.translate(-origin, -origin)
               transforms.each { |transform| apply_svg_transform(context, transform) }
               draw_cairo_image(context, placeholder)
             end
@@ -49,6 +58,26 @@ module Mcc2
         end
       ensure
         @cairo_images = nil
+      end
+
+      # Draw a placeholder for an image returned by load_image, which is replaced in draw_page
+      def draw_image(drawing, image, x, y, width, height)
+        drawing.image(x: x, y: y, width: width, height: height, PLACEHOLDER => @cairo_images.size)
+        @cairo_images << image
+      end
+
+      # Load a page of an image file as CairoImage
+      def load_image(path, image_page)
+        # Cairo stores images with equal ID only once per PDF file
+        id = "#{Digest::SHA256.file(path).hexdigest}-#{image_page}-#{dpi}"
+        key = [id, @use_jpeg_data]
+        @cairo_image_cache ||= {}
+        image = @cairo_image_cache.delete(key) || load_pdf_page(path, image_page) || load_bitmap(path, image_page)
+        image.surface.set_mime_data(Cairo::MimeType::UNIQUE_ID, id)
+        # Move to the end and drop the least recently used image
+        @cairo_image_cache[key] = image
+        @cairo_image_cache.shift if @cairo_image_cache.size > MAX_CACHED_IMAGES
+        image
       end
 
       private
@@ -119,21 +148,7 @@ module Mcc2
         context.paint
       end
 
-      def load_image_for_cairo(path, image_page)
-        # Cairo stores images with equal ID only once per PDF file
-        id = "#{Digest::SHA256.file(path).hexdigest}-#{image_page}-#{dpi}"
-        @cairo_image_cache ||= {}
-        image = @cairo_image_cache.delete(id) || begin
-          load_pdf_page_for_cairo(path, image_page) || load_bitmap_for_cairo(path, image_page)
-        end
-        image.surface.set_mime_data(Cairo::MimeType::UNIQUE_ID, id)
-        # Move to the end and drop the least recently used image
-        @cairo_image_cache[id] = image
-        @cairo_image_cache.shift if @cairo_image_cache.size > MAX_CACHED_IMAGES
-        image
-      end
-
-      def load_pdf_page_for_cairo(path, image_page)
+      def load_pdf_page(path, image_page)
         page = open_pdf_page(path, image_page)
         return unless page
 
@@ -143,28 +158,23 @@ module Mcc2
         CairoImage.new(surface, width, height, pt(width), pt(height))
       end
 
-      def load_bitmap_for_cairo(path, image_page)
+      def load_bitmap(path, image_page)
         mime_type, data, width, height = load_native_image(path, image_page)
-        unless mime_type == "image/png" || jpeg_for_cairo?(mime_type, data)
-          # Let librsvg decode the other formats
-          surface = decode_per_rsvg(mime_type, data, width, height) if data && data.bytesize <= SvgDrawer::MAX_NATIVE_IMAGE_SIZE
-          mime_type, data, width, height = load_image_per_rmagick(path, image_page) unless surface
-        end
-
-        surface ||= if mime_type == "image/jpeg"
-          # Cairo writes the JPEG data only, so that there's no need to decode the image
-          Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, width, height).tap do |sf|
-            sf.set_mime_data(Cairo::MimeType::JPEG, data)
-          end
+        if @use_jpeg_data && jpeg_for_cairo?(mime_type, data)
+          surface = Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, width, height)
+          surface.set_mime_data(Cairo::MimeType::JPEG, data)
+        elsif data && mime_type != "image/png" && data.bytesize <= MAX_RSVG_IMAGE_SIZE
+          surface = decode_per_rsvg(mime_type, data, width, height)
         else
-          Cairo::ImageSurface.from_png(StringIO.new(data))
+          mime_type, data, width, height = load_image_per_rmagick(path, image_page) unless mime_type == "image/png"
+          surface = Cairo::ImageSurface.from_png(StringIO.new(data))
         end
         CairoImage.new(surface, width, height, width, height)
       end
 
       def decode_per_rsvg(mime_type, data, width, height)
         svg_data = svg_builder(width: width, height: height) do |svg|
-          svg.image(width: width, height: height, href: image_data_uri(mime_type, data))
+          svg.image(width: width, height: height, href: "data:#{mime_type};base64,#{[data].pack("m")}")
         end
         surface = Cairo::ImageSurface.new(Cairo::FORMAT_ARGB32, width, height)
         Cairo::Context.new(surface) { |context| context.render_rsvg_handle(RSVG::Handle.new_from_data(svg_data)) }

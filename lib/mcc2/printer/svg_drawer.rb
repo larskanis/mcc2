@@ -1,9 +1,7 @@
 require "i18n"
 require "ttfunk"
 require "pango"
-require "cairo"
 require "gdk_pixbuf2"
-require "stringio"
 
 using Mcc2::CompatMatchDataByteOffsets
 
@@ -455,21 +453,12 @@ module Mcc2
       return 0, 0, 1, 1
     end
 
-    # Image formats which are drawn by librsvg and cairo without conversion
+    # Image formats which are loaded without conversion per RMagick
     NATIVE_IMAGE_TYPES = {
       "png" => "image/png",
       "jpeg" => "image/jpeg",
       "gif" => "image/gif"
     }
-
-    # librsvg rejects larger attribute values
-    MAX_SVG_ATTRIBUTE_SIZE = 10_000_000
-    # Larger files exceed the above limit by their base64 encoding
-    MAX_NATIVE_IMAGE_SIZE = 7_000_000
-
-    def image_data_uri(mime_type, data)
-      "data:#{mime_type};base64,#{[data].pack("m")}"
-    end
 
     # Returns [mime_type, data, width, height] with the unchanged file content
     # or nil if the image can not be drawn natively
@@ -505,62 +494,6 @@ module Mcc2
       nil
     end
 
-    # Draw a PDF page per poppler to a cairo surface
-    #
-    # The page is embedded as vector graphic if possible.
-    # Returns [svg_element or data_uri, width, height] with the size in pixels
-    def load_pdf_page(path, image_page)
-      page = open_pdf_page(path, image_page)
-      return unless page
-
-      width, height = page.size
-      [pdf_page_to_svg(page) || pdf_page_to_png(page), pt(width), pt(height)]
-    end
-
-    # SVG features which are drawn by librsvg as bitmap with only 72 dpi, when the output is a PDF file
-    SVG_BITMAP_FEATURES = "descendant::*[local-name()='filter' or local-name()='mask' or @opacity or contains(@style, 'mix-blend-mode')]"
-
-    # Returns the PDF page as SVG element or nil if it can not be drawn as vector graphic
-    def pdf_page_to_svg(page)
-      io = StringIO.new("".b)
-      Cairo::SVGSurface.new(io, *page.size) do |surface|
-        Cairo::Context.new(surface) { |context| page.render(context) }
-      end
-      svg = Nokogiri::XML(io.string, &:huge).root
-      return if svg.at_xpath(SVG_BITMAP_FEATURES)
-
-      # Cairo uses the same IDs in each SVG, so make them unique within our document
-      @pdf_page_count = (@pdf_page_count || 0) + 1
-      prefix = "pdf#{@pdf_page_count}-"
-      svg.xpath("descendant-or-self::*/@*").each do |attr|
-        value = attr.value
-        return if value.bytesize > MAX_SVG_ATTRIBUTE_SIZE
-
-        if attr.name == "id"
-          attr.value = prefix + value
-        elsif attr.name == "href" && value.start_with?("#")
-          attr.value = "##{prefix}#{value[1..]}"
-        elsif value.include?("url(#")
-          attr.value = value.gsub("url(#", "url(##{prefix}")
-        end
-      end
-      svg
-    end
-
-    # Returns the PDF page as PNG image in the resolution of the printer
-    def pdf_page_to_png(page)
-      width, height = page.size
-      io = StringIO.new("".b)
-      Cairo::ImageSurface.new(Cairo::FORMAT_ARGB32, pt(width).ceil, pt(height).ceil) do |surface|
-        Cairo::Context.new(surface) do |context|
-          context.scale(surface.width / width, surface.height / height)
-          page.render(context)
-        end
-        surface.write_to_png(io)
-      end
-      image_data_uri("image/png", io.string)
-    end
-
     # Convert other formats (TIFF, BMP, ...) and further pages of multi-page files to PNG
     def load_image_per_rmagick(path, image_page)
       require "rmagick"
@@ -585,27 +518,13 @@ module Mcc2
       ["image/png", pngdata, go_image.columns, go_image.rows]
     end
 
-    # Returns [svg_element or data_uri, width, height] to be embedded into the SVG document
-    def load_image_for_svg(path, image_page)
-      image = load_pdf_page(path, image_page)
-      return image if image
-
-      mime_type, data, width, height = load_native_image(path, image_page) if File.size(path) <= MAX_NATIVE_IMAGE_SIZE
-      mime_type, data, width, height = load_image_per_rmagick(path, image_page) unless data
-      [image_data_uri(mime_type, data), width, height]
-    end
-
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
         # no image name given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
         image_page = go[GOA_IMAGE_PAGE].to_i - 1
-        if @cairo_images
-          image = load_image_for_cairo(path, image_page)
-          columns, rows = image.columns, image.rows
-        else
-          image, columns, rows = load_image_for_svg(path, image_page)
-        end
+        image = load_image(path, image_page)
+        columns, rows = image.columns, image.rows
 
         # if object size is not given, print one image pixel per device pixel
         im_width = go_width == 0 ? px_to_mm(columns.to_f) : go_width
@@ -629,17 +548,7 @@ module Mcc2
           apos = tra
         end
 
-        image_attrs = {x: apos.x.round, y: apos.y.round, width: mm(im_width), height: mm(im_height)}
-        if @cairo_images
-          # Only a placeholder, which is replaced in CairoImages#draw_page
-          drawing.image(**image_attrs, CairoImages::PLACEHOLDER => @cairo_images.size)
-          @cairo_images << image
-        elsif image.is_a?(String)
-          drawing.image(**image_attrs, href: image)
-        else
-          image_attrs.each { |name, value| image[name.to_s] = value.to_s }
-          drawing.parent.add_child(image)
-        end
+        draw_image(drawing, image, apos.x.round, apos.y.round, mm(im_width), mm(im_height))
       else
         raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "The image '%{path}' could not be found.", path: )
       end

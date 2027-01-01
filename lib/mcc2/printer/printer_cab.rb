@@ -1,6 +1,5 @@
 require "socket"
 require "rmagick"
-require 'rsvg2'
 require 'cairo'
 
 module Mcc2
@@ -44,12 +43,10 @@ module Mcc2
           context.set_source_rgb(1.0, 1.0, 1.0) # make white background
           context.paint
 
-          svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}") do |svg|
+          draw_page(context, image_width, image_height) do |svg|
             tra = Transformation.new
             draw(svg, tra, layout_file, false, nil, row, 0)
           end
-          svg_handle = RSVG::Handle.new_from_data(svg_data)
-          context.render_rsvg_handle(svg_handle)
         end
 
         # Convert to ImageMagick image

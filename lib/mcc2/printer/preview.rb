@@ -1,4 +1,3 @@
-require 'rsvg2'
 require 'cairo'
 
 module Mcc2
@@ -220,7 +219,9 @@ module Mcc2
 
         rect_list = nil
 
-        svg_data = svg_builder(viewBox: "0.5 0.5 #{image_width} #{image_height}") do |svg|
+        surface = Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, image_width, image_height)
+        context = Cairo::Context.new(surface)
+        draw_page(context, image_width, image_height, origin: 0.5) do |svg|
           svg.g(transform: "scale(-1 -1) translate(-#{image_width} -#{image_height})") do
 
             # Front
@@ -236,12 +237,6 @@ module Mcc2
             end
           end
         end
-        # puts svg_data
-        svg_handle = RSVG::Handle.new_from_data(svg_data)
-
-        surface = Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, image_width, image_height)
-        context = Cairo::Context.new(surface)
-        context.render_rsvg_handle(svg_handle)
 
         fx_image = FXImage.new(@app, nil, 0, image_width, image_height)
         argb = surface.data
