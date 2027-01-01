@@ -102,10 +102,33 @@ class UndoTest < Minitest::Test
   def test_delete_restores_objects_and_selection
     select(1, 2)
     assert_undoable do
-      @layout.commit_change("Delete") { @layout.layout_file.delete_objects([1, 2]) }
+      @view.manage_objects(DELETE)
+      assert_empty @view.selected_object_ids
+      assert_empty @layout.instance_variable_get(:@preview).instance_variable_get(:@selected_object_ids)
+      refute @lf.button_delete.enabled?
     end
     assert_equal [1, 2], @view.selected_object_ids
     assert_equal @layout.layout_file.sorted_id_list.size + 1, @lf.iconlist_objects.numItems
+  end
+
+  def test_delete_without_graphic_object_does_nothing
+    before = xml
+    [[], [Layoutview::JobSetupObjID]].each do |ids|
+      select(*ids)
+      @layout.delete_selected_objects
+      assert_equal ids, @view.selected_object_ids
+    end
+    assert_equal before, xml
+    assert_equal 0, @list.undoCount
+  end
+
+  def test_job_settings_are_kept_on_delete
+    select(Layoutview::JobSetupObjID, 0)
+    count = @layout.layout_file.sorted_id_list.size
+    assert_undoable do
+      @layout.delete_selected_objects
+      assert_equal count - 1, @layout.layout_file.sorted_id_list.size
+    end
   end
 
   def test_object_property_and_widgets

@@ -237,6 +237,10 @@ module Mcc2
       @layoutview.manage_objects(ADD, typ)
     end
 
+    def delete_selected_objects
+      @layoutview.manage_objects(DELETE)
+    end
+
     def move_selected(x, y, modifier)
       @layoutview.move_selected(x, y, modifier)
     end

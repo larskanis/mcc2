@@ -12,7 +12,6 @@ rs:
     Молимо вас да проверите да ли су параметри везе тачни.
 
     %{e}
-  cancel_button: Откажи
   chipparam_label: Параметар %{i}
   columns_object_list:
   - - Име
@@ -50,8 +49,6 @@ rs:
   datasource_type_database: База података
   datasource_type_dbf: DBF датотека
   datasource_type_none: нема података – статични распоред
-  delete_button: "&Обриши"
-  delete_object_confirmation: Да li zaista želite da obrišete %{count} %{nameslist}?
   dialogbox_dataview:
     button_datasource_text: "..."
     button_datasource_tipText: Учитај ЦСВ датотеку преко дијалога за избор датотеке
@@ -84,7 +81,7 @@ rs:
     button_copy_text: копирај
     button_copy_tipText: копира изабрани објекат и преузима сва својства осим имена
     button_delete_text: обриши
-    button_delete_tipText: Брише изабрани објекат након потврде сигурносног упита.
+    button_delete_tipText: Брише изабране објекте (тастер Del)
     button_down_text: доле v
     button_down_tipText: Оvo dugme pomera objekat za jednu liniju nagore.
     button_fontfile_select_text: "..."

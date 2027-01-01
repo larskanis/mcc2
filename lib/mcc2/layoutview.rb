@@ -50,6 +50,14 @@ module Mcc2
       # Objektliste
       @lf.iconlist_objects.connect(SEL_SELECTED) { object_selected }
       @lf.iconlist_objects.connect(SEL_DESELECTED) { object_selected }
+      @lf.iconlist_objects.connect(SEL_KEYPRESS) do |sender, sel, event|
+        if [KEY_Delete, KEY_KP_Delete].include?(event.code)
+          manage_objects(DELETE)
+          1
+        else
+          0 # let the list handle all other keys
+        end
+      end
 
       # die allgemeinen Objektattribute
       @lf.textfield_name.connect(SEL_COMMAND) { obj_attr_changed(GOA_NAME, @lf.textfield_name.text) }
@@ -821,18 +829,11 @@ module Mcc2
         changed_attributes
         num_objs = 1
       elsif action == DELETE
-        names = @selected_object_ids.map do |id|
-          obj = @layout_file.find_graphic_object_by_id(id)
-          "'#{obj[GOA_NAME]}'"
-        end
-        nn = names.join(", ")
-        s = I18n.t(:delete_object_confirmation, default: "Wollen Sie wirklich %{count} %{nameslist} löschen?", count: names.size, nameslist: nn)
-        error_WahlMessage = FXSelectionDialog.new(@parent.app, s, [I18n.t(:delete_button, default: "&Löschen"), I18n.t(:cancel_button, default: "&Abbrechen")])
-        error_WahlMessage.execute
-        if error_WahlMessage.selection == 0
-          @layout_file.delete_objects(@selected_object_ids)
-          changed_attributes
-        end
+        ids = @selected_object_ids - [JobSetupObjID]
+        return if ids.empty?
+
+        @layout_file.delete_objects(ids)
+        changed_attributes
       elsif action == COPY
         @layout_file.copy_objects(@selected_object_ids)
         changed_attributes
@@ -849,6 +850,9 @@ module Mcc2
         (@lf.iconlist_objects.numItems - num_objs..@lf.iconlist_objects.numItems - 1).each do |pos|
           @lf.iconlist_objects.selectItem(pos, notify)
         end
+      elsif action == DELETE
+        # The ids of the remaining objects have changed, so that the preview must forget the old selection
+        @layout.selected_object_ids = []
       end
 
       draw_preview(true)

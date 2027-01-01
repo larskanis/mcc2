@@ -12,7 +12,6 @@ en:
     Please ensure that the connection parameters are correct.
 
     %{e}
-  cancel_button: Cancel
   chipparam_label: Parameter %{i}
   columns_object_list:
   - - Name
@@ -50,8 +49,6 @@ en:
   datasource_type_database: Database
   datasource_type_dbf: DBF file
   datasource_type_none: no data - static layout
-  delete_button: "&Delete"
-  delete_object_confirmation: Do you really want to delete %{count} %{nameslist}?
   dialogbox_dataview:
     button_datasource_text: "..."
     button_datasource_tipText: Load CSV file via file selection dialog
@@ -84,7 +81,7 @@ en:
     button_copy_text: copy
     button_copy_tipText: copies the selected object and adopts all properties except the name
     button_delete_text: delete
-    button_delete_tipText: Deletes the selected object after confirming a security prompt.
+    button_delete_tipText: Deletes the selected objects (Del key)
     button_down_text: down v
     button_down_tipText: This button moves the object up one line.
     button_fontfile_select_text: "..."

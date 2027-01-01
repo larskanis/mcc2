@@ -133,6 +133,8 @@ module Mcc2
             @layout.move_selected(-1, 0, event.state)
           when Fox::KEY_Right
             @layout.move_selected(1, 0, event.state)
+          when Fox::KEY_Delete, Fox::KEY_KP_Delete
+            @layout.delete_selected_objects
           else
             0
           end
