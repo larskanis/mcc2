@@ -83,7 +83,7 @@ de:
     button_delete_text: löschen
     button_delete_tipText: Löscht die selektierten Objekte (Taste Entf)
     button_down_text: runter v
-    button_down_tipText: Mit diesem Button wird das Objekt eine Zeile nach oben verschoben.
+    button_down_tipText: Mit diesem Button wird das Objekt eine Zeile nach unten verschoben.
     button_fontfile_select_text: "..."
     button_move_down_text: "↓"
     button_move_down_tipText: |-
@@ -147,7 +147,7 @@ de:
     label_box_border_width_mm_text: mm
     label_box_border_width_text: Rahmenbreite
     label_box_corner_radius_mm_text: mm
-    label_box_corner_radius_mm_tipText: Fügt um den markierten Text den ausgewählten Textstil ein.
+    label_box_corner_radius_mm_tipText: Radius der abgerundeten Ecken in mm.
     label_box_corner_radius_text: Eckenradius
     label_box_fill_color_text: Füllfarbe
     label_chip_description_text: Alle Chip-Parameter sind Schlüssel-Wert-Paare in der Form "key=value"
@@ -260,8 +260,8 @@ de:
       Es ist auch die Angabe von Realzahlen möglich (Punkt als Dezimaltrenner).
       Normaler Abstand ist "1.0"
     textfield_name_tipText: Der Name ist nur für die Anzeige in der Objektliste und bei bestimmten Aktionen notwendig, sollte aber dennoch in einen aussagekräftigen Namen geändert werden.
-    textfield_page_height_tipText: Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.
-    textfield_page_width_tipText: Mit diesem Wert wird das gesamte Druckbild um die Y-Achse verschoben.
+    textfield_page_height_tipText: Höhe der Seite in mm.
+    textfield_page_width_tipText: Breite der Seite in mm.
     textfield_rotation_tipText: Dieser Wert kennzeichnet den Winkel, um den das Objekt gedreht werden soll. Es sind auch Realzahlen möglich (mit Punkt als Dezimaltrenner).
     textfield_sample_data_tipText: |-
       Enthält die Daten, welche später auf der Karte gedruckt werden sollen.
@@ -299,7 +299,7 @@ de:
     button_file_save_as_text: "..."
     button_file_save_as_tipText: Dateiauswahl
     button_gdi_printersetup_text: Einrichten
-    button_gdi_printersetup_tipText: Dateiauswahl
+    button_gdi_printersetup_tipText: Öffnet den Einrichtungsdialog des Druckers.
     button_zebra_eject_card2_text: Karte auswerfen 2
     button_zebra_eject_card2_tipText: Wirft die Karte aus dem Drucker aus (z.B. wenn eine Karte im Drucker hängt). Wirft auch Karten aus, die in der Kartenzufuhr sind.
     button_zebra_eject_card_text: Karte auswerfen
@@ -311,7 +311,7 @@ de:
     button_zebra_printer_info_text: Druckerinfo
     button_zebra_printer_info_tipText: Zeigt den Druckertyp und die Firmwareversion an.
     button_zebra_printersetup_text: Einrichten
-    button_zebra_printersetup_tipText: Dateiauswahl
+    button_zebra_printersetup_tipText: Öffnet den Einrichtungsdialog des Druckers.
     button_zebra_reset_text: Reset
     button_zebra_reset_tipText: Setzt den Drucker zurück.
     button_zebra_send_text: Senden
