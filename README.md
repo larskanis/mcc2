@@ -21,7 +21,7 @@ Layout editor and card printer GUI
 
 Install mcc2 on Debian/Ubuntu Linux as:
 
-    $ sudo apt install libcairo2-dev libgdk-pixbuf-2.0-dev libmagickwand-dev g++ libxrandr-dev libfox-1.6-dev
+    $ sudo apt install libcairo2-dev libgdk-pixbuf-2.0-dev libpoppler-glib-dev libmagickwand-dev g++ libxrandr-dev libfox-1.6-dev
     $ sudo apt install ruby-dev  # in case you want to use system ruby
     $ gem install mcc2
 

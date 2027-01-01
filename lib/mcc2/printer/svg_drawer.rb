@@ -1,6 +1,8 @@
 require "i18n"
 require "ttfunk"
 require "pango"
+require "gdk_pixbuf2"
+require "stringio"
 
 using Mcc2::CompatMatchDataByteOffsets
 
@@ -450,32 +452,144 @@ module Mcc2
       return 0, 0, 1, 1
     end
 
+    # Image formats which are drawn by librsvg and cairo without conversion
+    NATIVE_IMAGE_TYPES = {
+      "png" => "image/png",
+      "jpeg" => "image/jpeg",
+      "gif" => "image/gif"
+    }
+
+    # librsvg rejects larger attribute values
+    MAX_SVG_ATTRIBUTE_SIZE = 10_000_000
+    # Larger files exceed the above limit by their base64 encoding
+    MAX_NATIVE_IMAGE_SIZE = 7_000_000
+
+    def image_data_uri(mime_type, data)
+      "data:#{mime_type};base64,#{[data].pack("m")}"
+    end
+
+    # Returns [data_uri, width, height] with the unchanged file content
+    # or nil if the image can not be drawn natively
+    def load_native_image(path, image_page)
+      return if image_page != 0 || File.size(path) > MAX_NATIVE_IMAGE_SIZE
+
+      format, = GdkPixbuf::Pixbuf.get_file_info(path)
+      mime_type = NATIVE_IMAGE_TYPES[format&.name]
+      return unless mime_type
+
+      # Decode the image, since librsvg silently omits broken images
+      pixbuf = GdkPixbuf::Pixbuf.new(file: path)
+      [image_data_uri(mime_type, File.binread(path)), pixbuf.width, pixbuf.height]
+    rescue GLib::ErrorInfo
+      # Let rmagick try to read the image or raise a proper error
+      nil
+    end
+
+    # Draw a PDF page per poppler to a cairo surface
+    #
+    # The page is embedded as vector graphic if possible.
+    # Returns [svg_element or data_uri, width, height] with the size in pixels
+    # or nil if the file is no PDF or the page can not be read
+    def load_pdf_page(path, image_page)
+      return unless File.binread(path, 1024).to_s.include?("%PDF-")
+
+      require "poppler"
+
+      document = Poppler::Document.new(path: File.expand_path(path))
+      # Page 0 selects the last page, like with other formats
+      image_page += document.n_pages if image_page < 0
+      return unless (0...document.n_pages).cover?(image_page)
+
+      page = document.get_page(image_page)
+      width, height = page.size
+      [pdf_page_to_svg(page) || pdf_page_to_png(page), pt(width), pt(height)]
+    rescue GLib::ErrorInfo
+      # Let rmagick try to read the file or raise a proper error
+      nil
+    end
+
+    # SVG features which are drawn by librsvg as bitmap with only 72 dpi, when the output is a PDF file
+    SVG_BITMAP_FEATURES = "descendant::*[local-name()='filter' or local-name()='mask' or @opacity or contains(@style, 'mix-blend-mode')]"
+
+    # Returns the PDF page as SVG element or nil if it can not be drawn as vector graphic
+    def pdf_page_to_svg(page)
+      io = StringIO.new("".b)
+      Cairo::SVGSurface.new(io, *page.size) do |surface|
+        Cairo::Context.new(surface) { |context| page.render(context) }
+      end
+      svg = Nokogiri::XML(io.string, &:huge).root
+      return if svg.at_xpath(SVG_BITMAP_FEATURES)
+
+      # Cairo uses the same IDs in each SVG, so make them unique within our document
+      @pdf_page_count = (@pdf_page_count || 0) + 1
+      prefix = "pdf#{@pdf_page_count}-"
+      svg.xpath("descendant-or-self::*/@*").each do |attr|
+        value = attr.value
+        return if value.bytesize > MAX_SVG_ATTRIBUTE_SIZE
+
+        if attr.name == "id"
+          attr.value = prefix + value
+        elsif attr.name == "href" && value.start_with?("#")
+          attr.value = "##{prefix}#{value[1..]}"
+        elsif value.include?("url(#")
+          attr.value = value.gsub("url(#", "url(##{prefix}")
+        end
+      end
+      svg
+    end
+
+    # Returns the PDF page as PNG image in the resolution of the printer
+    def pdf_page_to_png(page)
+      width, height = page.size
+      io = StringIO.new("".b)
+      Cairo::ImageSurface.new(Cairo::FORMAT_ARGB32, pt(width).ceil, pt(height).ceil) do |surface|
+        Cairo::Context.new(surface) do |context|
+          context.scale(surface.width / width, surface.height / height)
+          page.render(context)
+        end
+        surface.write_to_png(io)
+      end
+      image_data_uri("image/png", io.string)
+    end
+
+    # Convert other formats (TIFF, BMP, ...) and further pages of multi-page files to PNG
+    def load_image_per_rmagick(path, image_page)
+      require "rmagick"
+
+      self_dpi = dpi
+      go_image = Magick::ImageList.new(path) { |img|
+        # use view DPI for vector-graphics (PDF)
+        img.density = self_dpi
+      }[image_page]
+      raise "image page #{image_page + 1} not found in file #{path.inspect}" unless go_image
+
+      # workaround: ImageMagick uses wrong colors when inserting into RVG
+      if defined?(Magick::ColorSeparationMatteType)
+        if [Magick::ColorSeparationType, Magick::ColorSeparationMatteType].include?(go_image.image_type)
+          go_image.image_type = Magick::TrueColorMatteType
+        end
+      end
+
+      pngdata = go_image.to_blob do |i|
+        i.format = "PNG"
+      end
+      [image_data_uri("image/png", pngdata), go_image.columns, go_image.rows]
+    end
+
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
         # no image name given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
-        require "rmagick"
-
-        self_dpi = dpi
         image_page = go[GOA_IMAGE_PAGE].to_i - 1
-        go_image = Magick::ImageList.new(path) { |img|
-          # use view DPI for vector-graphics (PDF)
-          img.density = self_dpi
-        }[image_page]
-        raise "image page #{image_page + 1} not found in file #{path.inspect}" unless go_image
+        image, columns, rows = load_pdf_page(path, image_page) ||
+          load_native_image(path, image_page) ||
+          load_image_per_rmagick(path, image_page)
 
-        # workaround: ImageMagick uses wrong colors when inserting into RVG
-        if defined?(Magick::ColorSeparationMatteType)
-          if [Magick::ColorSeparationType, Magick::ColorSeparationMatteType].include?(go_image.image_type)
-            go_image.image_type = Magick::TrueColorMatteType
-          end
-        end
+        # if object size is not given, print one image pixel per device pixel
+        im_width = go_width == 0 ? px_to_mm(columns.to_f) : go_width
+        im_height = go_height == 0 ? px_to_mm(rows.to_f) : go_height
 
-        # if object size is not given, try to determine object size based on the DPI of the image
-        im_width = (go_width == 0 && go_image.x_resolution > 0) ? go_image.columns / go_image.x_resolution * 25.4 : go_width
-        im_height = (go_height == 0 && go_image.y_resolution > 0) ? go_image.rows / go_image.y_resolution * 25.4 : go_height
-
-        aspect_ratio_img = go_image.columns.to_f / go_image.rows.to_f
+        aspect_ratio_img = columns.to_f / rows.to_f
         aspect_ratio_box = im_width / im_height
         if aspect_ratio_box > aspect_ratio_img
           # box is wider than image -> add space left and right
@@ -493,13 +607,13 @@ module Mcc2
           apos = tra
         end
 
-        cpos = apos.translate(mm(im_width), mm(im_height))
-        # drawing.composite(apos.x.round, apos.y.round, (cpos.x - apos.x).round, (cpos.y - apos.y).round, go_image)
-        # body.image(go_image, mm(im_width), mm(im_height))
-        pngdata = go_image.to_blob do |i|
-          i.format = "PNG"
+        image_attrs = {x: apos.x.round, y: apos.y.round, width: mm(im_width), height: mm(im_height)}
+        if image.is_a?(String)
+          drawing.image(**image_attrs, href: image)
+        else
+          image_attrs.each { |name, value| image[name.to_s] = value.to_s }
+          drawing.parent.add_child(image)
         end
-        drawing.image(x: apos.x.round, y: apos.y.round, width: mm(im_width), height: mm(im_height), "href": "data:image/png;base64,#{[pngdata].pack("m")}")
       else
         raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "The image '%{path}' could not be found.", path: )
       end
