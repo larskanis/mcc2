@@ -114,20 +114,22 @@ module Mcc2
           end
         end
 
-        # Create an SVG document with all the objects on it
-        if @context.target.is_a?(Cairo::PDFSurface)
-          # TODO where comes the factor 0.8 from?
-          svg_attrs = {width: "#{page_width*0.8}mm", height: "#{page_height*0.8}mm"}
-          # Add the page label with a postfix " " to bypass cairos numerification in split_label():
-          # https://gitlab.freedesktop.org/cairo/cairo/-/blob/master/src/cairo-pdf-interchange.c?ref_type=heads#L1426
-          @context.target.set_page_label(page_label+" ") unless page_label.empty?
-        end
-        svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}", **(svg_attrs || {})) do |svg|
+        draw_objects = lambda do |svg|
           tra = Transformation.new
           draw(svg, tra.translate(mm(draw_pos_x).round, mm(draw_pos_y).round), layout_file, false, nil, row, page_nr)
         end
-        svg_handle = RSVG::Handle.new_from_data(svg_data)
-        @context.render_rsvg_handle(svg_handle)
+
+        if @context.target.is_a?(Cairo::PDFSurface)
+          # Add the page label with a postfix " " to bypass cairos numerification in split_label():
+          # https://gitlab.freedesktop.org/cairo/cairo/-/blob/master/src/cairo-pdf-interchange.c?ref_type=heads#L1426
+          @context.target.set_page_label(page_label+" ") unless page_label.empty?
+          draw_page(@context, mm_to_pt(page_width), mm_to_pt(page_height), image_width, image_height, &draw_objects)
+        else
+          # Create an SVG document with all the objects on it
+          svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}", &draw_objects)
+          svg_handle = RSVG::Handle.new_from_data(svg_data)
+          @context.render_rsvg_handle(svg_handle)
+        end
 
         @last_documentName = documentName
       end

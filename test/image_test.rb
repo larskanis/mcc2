@@ -4,6 +4,7 @@ require "fileutils"
 require "mcc2"
 require "cairo"
 require "gdk_pixbuf2"
+require "poppler"
 require "rmagick"
 
 class ImageTest < Minitest::Test
@@ -209,5 +210,152 @@ class ImageTest < Minitest::Test
   def test_broken_image
     File.binwrite(@png, File.binread(@png)[0, 60])
     assert_raises(Magick::ImageMagickError) { print_image(@png, rmagick: true) }
+  end
+
+  # Create a layout for PDF output with 254 dpi
+  def create_layout(filename = "test.mcc2", width: 80, height: 50)
+    lf = LayoutFile.create_xml(File.join(@dir, filename))
+    {S_PRINTERTYPE => "FilePrinter", S_BARCODE_DPI => 254, S_FILEPRINTER_DPI => 254,
+     S_WIDTH => width, S_HEIGHT => height,
+     S_FILEPRINTER_SAVE_AS => File.join(@dir, "out.pdf")}.each { |k, v| lf.set_attr_value(k, v) }
+    lf
+  end
+
+  def add_object(lf, typ, **attrs)
+    go = lf.add_object(typ)
+    attrs.each { |k, v| go[Mcc2.const_get("GOA_#{k}")] = v }
+  end
+
+  # Print the layout several times to a PDF file and return the unique images as [width, encoding]
+  def print_pdf(lf, count = 1)
+    printer = lf.build_printer_instance
+    count.times { printer.print_card(lf, nil) }
+    printer.close
+    data = File.binread(File.join(@dir, "out.pdf"))
+    data.scan(/<<(?:(?!>>).)*\/Subtype \/Image(?:(?!>>).)*>>/m).map do |dict|
+      [dict[/\/Width (\d+)/, 1].to_i, dict[/\/Filter \/(\w+)/, 1]]
+    end
+  end
+
+  # Return the page of the printed PDF file as pixbuf with 254 dpi
+  def render_page(page = 0)
+    png = File.join(@dir, "page.png")
+    pdf_page = Poppler::Document.new(path: File.join(@dir, "out.pdf")).get_page(page)
+    width, height = pdf_page.size
+    surface = Cairo::ImageSurface.new(Cairo::FORMAT_ARGB32, (width / 72 * 254).round, (height / 72 * 254).round)
+    Cairo::Context.new(surface) do |cr|
+      cr.scale(254 / 72.0, 254 / 72.0)
+      pdf_page.render(cr)
+    end
+    surface.write_to_png(png)
+    GdkPixbuf::Pixbuf.new(file: png)
+  end
+
+  RED = [255, 0, 0, 255]
+  BLUE = [0, 0, 255, 255]
+
+  def test_pdf_output_stores_image_once
+    {@png => "FlateDecode", convert("jpeg") => "DCTDecode", convert("bmp") => "FlateDecode"}.each do |image, encoding|
+      lf = create_layout
+      add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: image)
+      add_object(lf, PICTUREOBJECT, X: 30, Y: 0, WIDTH: 40, HEIGHT: 20, SAMPLE_DATA: image)
+      assert_equal [[40, encoding]], print_pdf(lf, 3), image
+      assert_image render_page(2), 200, 100
+    end
+  end
+
+  def test_pdf_output_stores_evicted_image_once
+    lf = create_layout
+    add_object(lf, PICTUREOBJECT, SAMPLE_DATA: @png)
+    printer = lf.build_printer_instance
+    2.times do
+      printer.print_card(lf, nil)
+      printer.instance_variable_get(:@cairo_image_cache).clear
+    end
+    printer.close
+    assert_equal 1, File.binread(File.join(@dir, "out.pdf")).scan("/Subtype /Image").size
+  end
+
+  def test_pdf_output_decodes_cmyk_jpeg
+    # Cairo would write inverted colors, if the JPEG data is used
+    fname = File.join(@dir, "cmyk.jpg")
+    image = Magick::Image.read(@png).first
+    image.colorspace = Magick::CMYKColorspace
+    image.write(fname)
+    lf = create_layout
+    add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: fname)
+    refute_includes print_pdf(lf).map(&:last), "DCTDecode"
+    assert_image render_page, 200, 100
+  end
+
+  def test_pdf_output_retains_text_of_pdf_images
+    lf = create_layout
+    add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: create_pdf)
+    assert_empty print_pdf(lf, 2)
+    assert_image render_page(1), 200, 100
+    text = Poppler::Document.new(path: File.join(@dir, "out.pdf")).get_page(1).text
+    assert_includes text, "Text"
+  end
+
+  def test_pdf_output_retains_drawing_order
+    lf = create_layout
+    # Each object covers the left part of the previous one
+    add_object(lf, BOXOBJECT, X: 0, Y: 0, WIDTH: 40, HEIGHT: 10, FILL_COLOR: "00ff00ff", BORDER_WIDTH: 0, CORNER_RADIUS: 0)
+    add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: @png)
+    add_object(lf, BOXOBJECT, X: 0, Y: 0, WIDTH: 5, HEIGHT: 10, FILL_COLOR: "00ff00ff", BORDER_WIDTH: 0, CORNER_RADIUS: 0)
+    print_pdf(lf)
+    out = render_page
+    {25 => [0, 255, 0], 75 => RED, 150 => BLUE, 300 => [0, 255, 0]}.each do |x, color|
+      assert_pixel color, out, x, 50
+    end
+  end
+
+  def test_pdf_output_with_rotation
+    lf = create_layout
+    add_object(lf, PICTUREOBJECT, X: 30, Y: 10, WIDTH: 20, HEIGHT: 10, ROTATION: 90, SAMPLE_DATA: @png)
+    print_pdf(lf)
+    out = render_page
+    assert_pixel RED, out, 250, 150
+    assert_pixel BLUE, out, 250, 250
+    assert_pixel [0, 0, 0, 0], out, 350, 150
+  end
+
+  def test_pdf_output_mirrored
+    lf = create_layout
+    lf.set_attr_value(S_FRONT_FLIP, S_TRUE)
+    add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: @png)
+    print_pdf(lf)
+    out = render_page
+    assert_pixel BLUE, out, 650, 50
+    assert_pixel RED, out, 750, 50
+  end
+
+  def test_cups_printer_stores_image_once
+    lf = create_layout
+    lf.set_attr_value(S_PRINTERTYPE, "LinuxCupsPrinter")
+    lf.set_attr_value(S_LINUX_CUPS_DPI, 254)
+    lf.set_attr_value(S_LINUX_CUPS_OPTIONS, "{}")
+    lf.set_attr_value(S_DUPLEX, S_TRUE)
+    # The back side is turned by default
+    lf.set_attr_value(S_BACK_FLIP, S_FALSE)
+    lf.set_attr_value(S_BACK_FLOP, S_FALSE)
+    2.times do |page|
+      add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, PAGE_NR: page, SAMPLE_DATA: @png)
+    end
+    begin
+      printer = lf.build_printer_instance
+    rescue LoadError
+      skip "CUPS is not available"
+    end
+    out = File.join(@dir, "out.pdf")
+    cups = Object.new
+    cups.define_singleton_method(:print_file) { |fname, *| FileUtils.cp(fname, out) }
+    orig = Cups::Printer.method(:get_destination)
+    Cups::Printer.define_singleton_method(:get_destination) { |*| cups }
+    printer.print_card(lf, nil)
+    assert_equal 1, File.binread(out).scan("/Subtype /Image").size
+    2.times { |page| assert_image render_page(page), 200, 100 }
+  ensure
+    Cups::Printer.define_singleton_method(:get_destination, orig) if orig
   end
 end

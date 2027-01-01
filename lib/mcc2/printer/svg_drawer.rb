@@ -1,6 +1,7 @@
 require "i18n"
 require "ttfunk"
 require "pango"
+require "cairo"
 require "gdk_pixbuf2"
 require "stringio"
 
@@ -9,6 +10,8 @@ using Mcc2::CompatMatchDataByteOffsets
 module Mcc2
   module Printer
   module SvgDrawer
+    include CairoImages
+
     class ObjRectangle
       def initialize(v1, v2, v3, v4, obj_id)
         @v1 = v1
@@ -468,10 +471,10 @@ module Mcc2
       "data:#{mime_type};base64,#{[data].pack("m")}"
     end
 
-    # Returns [data_uri, width, height] with the unchanged file content
+    # Returns [mime_type, data, width, height] with the unchanged file content
     # or nil if the image can not be drawn natively
     def load_native_image(path, image_page)
-      return if image_page != 0 || File.size(path) > MAX_NATIVE_IMAGE_SIZE
+      return if image_page != 0
 
       format, = GdkPixbuf::Pixbuf.get_file_info(path)
       mime_type = NATIVE_IMAGE_TYPES[format&.name]
@@ -479,18 +482,14 @@ module Mcc2
 
       # Decode the image, since librsvg silently omits broken images
       pixbuf = GdkPixbuf::Pixbuf.new(file: path)
-      [image_data_uri(mime_type, File.binread(path)), pixbuf.width, pixbuf.height]
+      [mime_type, File.binread(path), pixbuf.width, pixbuf.height]
     rescue GLib::ErrorInfo
       # Let rmagick try to read the image or raise a proper error
       nil
     end
 
-    # Draw a PDF page per poppler to a cairo surface
-    #
-    # The page is embedded as vector graphic if possible.
-    # Returns [svg_element or data_uri, width, height] with the size in pixels
-    # or nil if the file is no PDF or the page can not be read
-    def load_pdf_page(path, image_page)
+    # Returns the Poppler::Page or nil if the file is no PDF or the page can not be read
+    def open_pdf_page(path, image_page)
       return unless File.binread(path, 1024).to_s.include?("%PDF-")
 
       require "poppler"
@@ -500,12 +499,22 @@ module Mcc2
       image_page += document.n_pages if image_page < 0
       return unless (0...document.n_pages).cover?(image_page)
 
-      page = document.get_page(image_page)
-      width, height = page.size
-      [pdf_page_to_svg(page) || pdf_page_to_png(page), pt(width), pt(height)]
+      document.get_page(image_page)
     rescue GLib::ErrorInfo
       # Let rmagick try to read the file or raise a proper error
       nil
+    end
+
+    # Draw a PDF page per poppler to a cairo surface
+    #
+    # The page is embedded as vector graphic if possible.
+    # Returns [svg_element or data_uri, width, height] with the size in pixels
+    def load_pdf_page(path, image_page)
+      page = open_pdf_page(path, image_page)
+      return unless page
+
+      width, height = page.size
+      [pdf_page_to_svg(page) || pdf_page_to_png(page), pt(width), pt(height)]
     end
 
     # SVG features which are drawn by librsvg as bitmap with only 72 dpi, when the output is a PDF file
@@ -573,7 +582,17 @@ module Mcc2
       pngdata = go_image.to_blob do |i|
         i.format = "PNG"
       end
-      [image_data_uri("image/png", pngdata), go_image.columns, go_image.rows]
+      ["image/png", pngdata, go_image.columns, go_image.rows]
+    end
+
+    # Returns [svg_element or data_uri, width, height] to be embedded into the SVG document
+    def load_image_for_svg(path, image_page)
+      image = load_pdf_page(path, image_page)
+      return image if image
+
+      mime_type, data, width, height = load_native_image(path, image_page) if File.size(path) <= MAX_NATIVE_IMAGE_SIZE
+      mime_type, data, width, height = load_image_per_rmagick(path, image_page) unless data
+      [image_data_uri(mime_type, data), width, height]
     end
 
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)
@@ -581,9 +600,12 @@ module Mcc2
         # no image name given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
         image_page = go[GOA_IMAGE_PAGE].to_i - 1
-        image, columns, rows = load_pdf_page(path, image_page) ||
-          load_native_image(path, image_page) ||
-          load_image_per_rmagick(path, image_page)
+        if @cairo_images
+          image = load_image_for_cairo(path, image_page)
+          columns, rows = image.columns, image.rows
+        else
+          image, columns, rows = load_image_for_svg(path, image_page)
+        end
 
         # if object size is not given, print one image pixel per device pixel
         im_width = go_width == 0 ? px_to_mm(columns.to_f) : go_width
@@ -608,7 +630,11 @@ module Mcc2
         end
 
         image_attrs = {x: apos.x.round, y: apos.y.round, width: mm(im_width), height: mm(im_height)}
-        if image.is_a?(String)
+        if @cairo_images
+          # Only a placeholder, which is replaced in CairoImages#draw_page
+          drawing.image(**image_attrs, CairoImages::PLACEHOLDER => @cairo_images.size)
+          @cairo_images << image
+        elsif image.is_a?(String)
           drawing.image(**image_attrs, href: image)
         else
           image_attrs.each { |name, value| image[name.to_s] = value.to_s }

@@ -1,0 +1,200 @@
+require "cairo"
+require "digest"
+require "nokogiri"
+require "rsvg2"
+require "stringio"
+
+module Mcc2
+  module Printer
+    # Draw images directly to a cairo PDF surface instead of embedding them into the SVG document
+    #
+    # This way cairo stores each image only once per PDF file, even if it's used on several pages.
+    # JPEG images are stored in their original compression and PDF images retain text and vector graphics.
+    module CairoImages
+      # Attribute of the SVG element with the index of the image to be drawn
+      PLACEHOLDER = "data-mcc2-image"
+
+      # Number of images kept in memory to avoid loading them for each page
+      MAX_CACHED_IMAGES = 10
+
+      # columns and rows are the size in pixels, whereas width and height are in units of the surface
+      CairoImage = Data.define(:surface, :width, :height, :columns, :rows)
+
+      # Draw a page to the cairo context of a PDF surface
+      #
+      # Page size is in points and image size in pixels.
+      # The block has to draw the page to the yielded SVG builder.
+      def draw_page(context, page_width, page_height, image_width, image_height)
+        # TODO where comes the factor 0.8 from?
+        svg_attrs = {width: "#{page_width / 72.0 * 25.4 * 0.8}mm", height: "#{page_height / 72.0 * 25.4 * 0.8}mm"}
+        @cairo_images = []
+        svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}", **svg_attrs) { |svg| yield svg }
+
+        # Same as the default of preserveAspectRatio in SVG
+        scale = [page_width / image_width, page_height / image_height].min
+        offset_x = (page_width - image_width * scale) / 2
+        offset_y = (page_height - image_height * scale) / 2
+
+        split_svg(Nokogiri::XML(svg_data, &:huge).root) do |svg, placeholder, transforms|
+          context.save do
+            if svg
+              context.render_rsvg_handle(RSVG::Handle.new_from_data(svg.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)))
+            else
+              context.translate(offset_x, offset_y)
+              context.scale(scale, scale)
+              transforms.each { |transform| apply_svg_transform(context, transform) }
+              draw_cairo_image(context, placeholder)
+            end
+          end
+        end
+      ensure
+        @cairo_images = nil
+      end
+
+      private
+
+      # Split the SVG document at the image placeholders
+      #
+      # Yields either a SVG element with all objects up to the next image
+      # or nil, the placeholder and the transformations of all its parents.
+      # This retains the order in which the objects are drawn.
+      def split_svg(root, &block)
+        parts = [shallow_copy(root)]
+        split_svg_children(root, parts, &block)
+        yield_svg_part(parts, &block)
+      end
+
+      # parts is the path from the root element to the current element of the SVG to be yielded next
+      def split_svg_children(node, parts, &block)
+        node.children.to_a.each do |child|
+          if child[PLACEHOLDER]
+            yield_svg_part(parts, &block)
+            yield nil, child, parts.filter_map { |part| part["transform"] }
+
+            # Continue with empty copies of all parents
+            parts.map! { |part| shallow_copy(part) }
+            parts.each_cons(2) { |parent, part| parent.add_child(part) }
+          elsif child.at_xpath("descendant::*[@#{PLACEHOLDER}]")
+            part = shallow_copy(child)
+            parts.last.add_child(part)
+            parts.push(part)
+            split_svg_children(child, parts, &block)
+            parts.pop
+          else
+            parts.last.add_child(child)
+          end
+        end
+      end
+
+      def yield_svg_part(parts)
+        # Omit if there are no objects other than empty groups
+        yield parts.first if parts.first.at_xpath("descendant::*[local-name() != 'g']")
+      end
+
+      def shallow_copy(node)
+        copy = node.document.create_element(node.name)
+        copy.default_namespace = "http://www.w3.org/2000/svg"
+        node.attribute_nodes.each { |attr| copy[attr.name] = attr.value }
+        copy
+      end
+
+      # Apply the SVG transformations used by SvgDrawer
+      def apply_svg_transform(context, transform)
+        transform.scan(/(\w+)\(([^)]*)\)/) do |name, args|
+          args = args.split(/[\s,]+/).map(&:to_f)
+          case name
+          when "translate" then context.translate(*args)
+          when "scale" then context.scale(*args)
+          when "rotate" then context.rotate(args[0] * Math::PI / 180)
+          else raise "unsupported SVG transformation #{name.inspect}"
+          end
+        end
+      end
+
+      def draw_cairo_image(context, placeholder)
+        image = @cairo_images[placeholder[PLACEHOLDER].to_i]
+        context.translate(placeholder["x"].to_f, placeholder["y"].to_f)
+        context.scale(placeholder["width"].to_f / image.width, placeholder["height"].to_f / image.height)
+        context.set_source(image.surface, 0, 0)
+        context.paint
+      end
+
+      def load_image_for_cairo(path, image_page)
+        # Cairo stores images with equal ID only once per PDF file
+        id = "#{Digest::SHA256.file(path).hexdigest}-#{image_page}-#{dpi}"
+        @cairo_image_cache ||= {}
+        image = @cairo_image_cache.delete(id) || begin
+          load_pdf_page_for_cairo(path, image_page) || load_bitmap_for_cairo(path, image_page)
+        end
+        image.surface.set_mime_data(Cairo::MimeType::UNIQUE_ID, id)
+        # Move to the end and drop the least recently used image
+        @cairo_image_cache[id] = image
+        @cairo_image_cache.shift if @cairo_image_cache.size > MAX_CACHED_IMAGES
+        image
+      end
+
+      def load_pdf_page_for_cairo(path, image_page)
+        page = open_pdf_page(path, image_page)
+        return unless page
+
+        width, height = page.size
+        surface = Cairo::RecordingSurface.new(0, 0, width, height, Cairo::CONTENT_COLOR_ALPHA)
+        Cairo::Context.new(surface) { |context| page.render(context) }
+        CairoImage.new(surface, width, height, pt(width), pt(height))
+      end
+
+      def load_bitmap_for_cairo(path, image_page)
+        mime_type, data, width, height = load_native_image(path, image_page)
+        unless mime_type == "image/png" || jpeg_for_cairo?(mime_type, data)
+          # Let librsvg decode the other formats
+          surface = decode_per_rsvg(mime_type, data, width, height) if data && data.bytesize <= SvgDrawer::MAX_NATIVE_IMAGE_SIZE
+          mime_type, data, width, height = load_image_per_rmagick(path, image_page) unless surface
+        end
+
+        surface ||= if mime_type == "image/jpeg"
+          # Cairo writes the JPEG data only, so that there's no need to decode the image
+          Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, width, height).tap do |sf|
+            sf.set_mime_data(Cairo::MimeType::JPEG, data)
+          end
+        else
+          Cairo::ImageSurface.from_png(StringIO.new(data))
+        end
+        CairoImage.new(surface, width, height, width, height)
+      end
+
+      def decode_per_rsvg(mime_type, data, width, height)
+        svg_data = svg_builder(width: width, height: height) do |svg|
+          svg.image(width: width, height: height, href: image_data_uri(mime_type, data))
+        end
+        surface = Cairo::ImageSurface.new(Cairo::FORMAT_ARGB32, width, height)
+        Cairo::Context.new(surface) { |context| context.render_rsvg_handle(RSVG::Handle.new_from_data(svg_data)) }
+        surface
+      end
+
+      # Is it a baseline or progressive JPEG image with 8 bit grayscale or RGB colors?
+      #
+      # CMYK images can not be passed through, since cairo ignores that their colors are usually inverted.
+      def jpeg_for_cairo?(mime_type, data)
+        return false unless mime_type == "image/jpeg"
+
+        pos = 2
+        while data.getbyte(pos) == 0xff
+          marker = data.getbyte(pos + 1)
+          if marker == 0xff # fill byte
+            pos += 1
+            next
+          end
+          length = data.byteslice(pos + 2, 2).unpack1("n")
+          return false unless length
+
+          # Start Of Frame, but not DHT, JPG and DAC
+          if (0xc0..0xcf).cover?(marker) && ![0xc4, 0xc8, 0xcc].include?(marker)
+            return marker <= 0xc2 && data.getbyte(pos + 4) == 8 && [1, 3].include?(data.getbyte(pos + 9))
+          end
+          pos += 2 + length
+        end
+        false
+      end
+    end
+  end
+end

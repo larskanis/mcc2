@@ -18,6 +18,7 @@ module Mcc2
 
   module Printer
     autoload :Base, "mcc2/printer/base"
+    autoload :CairoImages, "mcc2/printer/cairo_images"
     autoload :CardPrinter, "mcc2/printer/card_printer"
     autoload :CardPrinting, "mcc2/printer/card_printer"
     autoload :GdiPrinter, "mcc2/printer/gdi_printer"
