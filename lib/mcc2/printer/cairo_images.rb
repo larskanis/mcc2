@@ -1,5 +1,6 @@
 require "cairo"
 require "digest"
+require "gdk_pixbuf2"
 require "nokogiri"
 require "rsvg2"
 require "stringio"
@@ -20,6 +21,11 @@ module Mcc2
 
       # columns and rows are the size in pixels, whereas width and height are in units of the surface
       CairoImage = Data.define(:surface, :width, :height, :columns, :rows)
+
+      # Bitmap formats to be loaded per gdk-pixbuf
+      #
+      # It also supports vector formats like SVG, but not in the resolution of the printer.
+      BITMAP_FORMATS = %w[png jpeg gif bmp tiff webp]
 
       # librsvg rejects attribute values above 10 MB, which is exceeded by the base64 encoding of larger files
       MAX_RSVG_IMAGE_SIZE = 7_000_000
@@ -159,17 +165,42 @@ module Mcc2
       end
 
       def load_bitmap(path, image_page)
-        mime_type, data, width, height = load_native_image(path, image_page)
-        if @use_jpeg_data && jpeg_for_cairo?(mime_type, data)
-          surface = Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, width, height)
-          surface.set_mime_data(Cairo::MimeType::JPEG, data)
-        elsif data && mime_type != "image/png" && data.bytesize <= MAX_RSVG_IMAGE_SIZE
-          surface = decode_per_rsvg(mime_type, data, width, height)
+        surface = load_bitmap_per_pixbuf(path) if image_page == 0
+        # Other formats, further pages of multi-page files and broken files, to get a proper error
+        surface ||= Cairo::ImageSurface.from_png(StringIO.new(load_image_per_rmagick(path, image_page)))
+        CairoImage.new(surface, surface.width, surface.height, surface.width, surface.height)
+      end
+
+      # Returns the first page of the image as cairo surface or nil if it can not be loaded
+      def load_bitmap_per_pixbuf(path)
+        data = File.binread(path)
+        format = bitmap_format(path, data)
+        return unless BITMAP_FORMATS.include?(format)
+
+        # Decode the image in any case, since librsvg silently omits broken images
+        pixbuf = GdkPixbuf::Pixbuf.new(file: path)
+        if format == "png"
+          Cairo::ImageSurface.from_png(StringIO.new(data))
+        elsif @use_jpeg_data && format == "jpeg" && jpeg_for_cairo?(data)
+          Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, pixbuf.width, pixbuf.height).tap do |surface|
+            surface.set_mime_data(Cairo::MimeType::JPEG, data)
+          end
+        elsif %w[jpeg gif].include?(format) && data.bytesize <= MAX_RSVG_IMAGE_SIZE
+          # This is faster than the conversion to PNG
+          decode_per_rsvg("image/#{format}", data, pixbuf.width, pixbuf.height)
         else
-          mime_type, data, width, height = load_image_per_rmagick(path, image_page) unless mime_type == "image/png"
-          surface = Cairo::ImageSurface.from_png(StringIO.new(data))
+          Cairo::ImageSurface.from_png(StringIO.new(pixbuf.save("png", compression: "1")))
         end
-        CairoImage.new(surface, width, height, width, height)
+      rescue GLib::ErrorInfo
+        nil
+      end
+
+      def bitmap_format(path, data)
+        # TIFF is not recognized by get_file_info of some gdk-pixbuf versions
+        return "tiff" if data.start_with?("II*\0".b, "MM\0*".b)
+
+        format, = GdkPixbuf::Pixbuf.get_file_info(path)
+        format&.name
       end
 
       def decode_per_rsvg(mime_type, data, width, height)
@@ -184,9 +215,7 @@ module Mcc2
       # Is it a baseline or progressive JPEG image with 8 bit grayscale or RGB colors?
       #
       # CMYK images can not be passed through, since cairo ignores that their colors are usually inverted.
-      def jpeg_for_cairo?(mime_type, data)
-        return false unless mime_type == "image/jpeg"
-
+      def jpeg_for_cairo?(data)
         pos = 2
         while data.getbyte(pos) == 0xff
           marker = data.getbyte(pos + 1)

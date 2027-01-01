@@ -1,7 +1,6 @@
 require "i18n"
 require "ttfunk"
 require "pango"
-require "gdk_pixbuf2"
 
 using Mcc2::CompatMatchDataByteOffsets
 
@@ -453,30 +452,6 @@ module Mcc2
       return 0, 0, 1, 1
     end
 
-    # Image formats which are loaded without conversion per RMagick
-    NATIVE_IMAGE_TYPES = {
-      "png" => "image/png",
-      "jpeg" => "image/jpeg",
-      "gif" => "image/gif"
-    }
-
-    # Returns [mime_type, data, width, height] with the unchanged file content
-    # or nil if the image can not be drawn natively
-    def load_native_image(path, image_page)
-      return if image_page != 0
-
-      format, = GdkPixbuf::Pixbuf.get_file_info(path)
-      mime_type = NATIVE_IMAGE_TYPES[format&.name]
-      return unless mime_type
-
-      # Decode the image, since librsvg silently omits broken images
-      pixbuf = GdkPixbuf::Pixbuf.new(file: path)
-      [mime_type, File.binread(path), pixbuf.width, pixbuf.height]
-    rescue GLib::ErrorInfo
-      # Let rmagick try to read the image or raise a proper error
-      nil
-    end
-
     # Returns the Poppler::Page or nil if the file is no PDF or the page can not be read
     def open_pdf_page(path, image_page)
       return unless File.binread(path, 1024).to_s.include?("%PDF-")
@@ -494,7 +469,7 @@ module Mcc2
       nil
     end
 
-    # Convert other formats (TIFF, BMP, ...) and further pages of multi-page files to PNG
+    # Convert an image to PNG, if it's not supported otherwise
     def load_image_per_rmagick(path, image_page)
       require "rmagick"
 
@@ -512,10 +487,9 @@ module Mcc2
         end
       end
 
-      pngdata = go_image.to_blob do |i|
+      go_image.to_blob do |i|
         i.format = "PNG"
       end
-      ["image/png", pngdata, go_image.columns, go_image.rows]
     end
 
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)

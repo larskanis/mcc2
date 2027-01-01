@@ -173,8 +173,37 @@ class ImageTest < Minitest::Test
     assert_raises(Magick::ImageMagickError, RuntimeError) { print_image(fname, rmagick: true) }
   end
 
+  def write_per_rmagick(filename, &block)
+    File.join(@dir, filename).tap do |fname|
+      image = Magick::Image.read(@png).first
+      image.image_type = Magick::TrueColorType
+      image.write(fname, &block)
+    end
+  end
+
+  def test_formats_loaded_per_pixbuf
+    assert_image print_image(convert("bmp")), 200, 100
+    assert_image print_image(write_per_rmagick("image.tif")), 200, 100
+    # WebP needs an additional package on some systems
+    webp = GdkPixbuf::Pixbuf.formats.any? { |format| format.name == "webp" }
+    assert_image print_image(write_per_rmagick("image.webp") { |i| i.quality = 100 }, rmagick: !webp), 200, 100
+  end
+
   def test_other_formats_use_rmagick
-    assert_image print_image(convert("bmp"), rmagick: true), 200, 100
+    assert_image print_image(write_per_rmagick("image.psd"), rmagick: true), 200, 100
+  end
+
+  def test_tiff_pages
+    fname = File.join(@dir, "pages.tif")
+    first = Magick::Image.read(@png).first
+    first.image_type = Magick::TrueColorType
+    images = Magick::ImageList.new
+    images << first << first.flop
+    images.write(fname)
+    assert_image print_image(fname), 200, 100
+    out = print_image(fname, page: 2, rmagick: true)
+    assert_pixel BLUE, out, 50, 50
+    assert_pixel RED, out, 150, 50
   end
 
   def test_missing_page
