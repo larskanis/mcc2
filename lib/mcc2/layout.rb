@@ -18,6 +18,8 @@ module Mcc2
     # +parent+:: parent-fx-window
     def initialize(parent, mdititle, filename: nil, xpath_changes: {}, new_file: false)
       @parent = parent
+      @app = parent.app
+      @closed = false
       @mdititle = mdititle
       begin
         require "ruby-zint"
@@ -29,17 +31,8 @@ module Mcc2
       @preview = nil
 
       @undo_list = FXUndoList.new
-      # forward events from MDIClient to @undolist
-      [SEL_COMMAND, SEL_UPDATE].each do |msg_type|
-        @parent.connect(msg_type) do |sender, sel, ptr|
-          case FXSELID(sel)
-          when FXUndoList::ID_UNDO, FXUndoList::ID_REDO
-            @undo_list.handle(sender, sel, ptr)
-          else
-            0 # return 0 so unhandled messages continue routing normally
-          end
-        end
-      end
+      # Changes are recorded only after the layout file is loaded completely
+      @recording = false
 
       close_dataman
 
@@ -89,7 +82,12 @@ module Mcc2
       end
 
       @parent.connect(SEL_CLOSE) do |sender, selector, data|
-        can_close? ? 0 : 1
+        if can_close?
+          stop_background_work
+          0 # let FOX close and delete the window
+        else
+          1
+        end
       end
 
       if new_file
@@ -164,6 +162,7 @@ module Mcc2
         @layout_file.filename = fn
       end
       @layout_file.save
+      @undo_list.mark
       set_title
     end
 
@@ -182,6 +181,25 @@ module Mcc2
       end
     end
 
+    # Close the window without asking to save changes
+    def close
+      stop_background_work
+      @parent.close
+    end
+
+    # The widgets are deleted when the window is closed, but the preview or printing thread can still be running.
+    # So they must use this method to access widgets. The block is not executed after closing.
+    def run_on_ui_thread
+      @app.runOnUiThread do
+        yield unless @closed
+      end
+    end
+
+    private def stop_background_work
+      @closed = true
+      @preview.stop
+    end
+
     def load_from_xml(filename, xpath_changes)
       lf = LayoutFile.load_from_xml(filename, xpath_changes)
       self.layout_file = lf
@@ -197,12 +215,18 @@ module Mcc2
     end
 
     def layout_file=(layout_file)
+      @recording = false
       @layout_file = layout_file
       @preview.layout_file = layout_file
       @layoutview.layout_file = layout_file
       @dataview.layout_file = layout_file
       @printerview.layout_file = layout_file
       open_dataman
+
+      @undo_list.clear
+      @undo_list.mark unless @layout_file.changed?
+      @xml_snapshot = @layout_file.snapshot
+      @recording = true
     end
 
     def selected_object_ids=(ids)
@@ -216,9 +240,7 @@ module Mcc2
     end
 
     def add_object(typ)
-      commit_change("Add #{typ}") do
-        @layoutview.manage_objects(ADD, typ)
-      end
+      @layoutview.manage_objects(ADD, typ)
     end
 
     def move_selected(x, y, modifier)
@@ -309,25 +331,87 @@ module Mcc2
       end
     end
 
-    def commit_change(label)
-      old_xml = @layout_file.to_state
-      yield
-      new_xml = @layout_file.to_state
-      return if new_xml == old_xml
+    MAX_UNDO_STEPS = 200
 
-      cmd = LayoutChange.new(self, old_xml, new_xml, label: label)
-      @undo_list.add(cmd)
-      @undo_list.trimSize(5 * 1024 * 1024)
+    # Executes the block and records all changes it makes to the layout file as one step in the undo list.
+    # Nothing is recorded if the block doesn't change the layout file.
+    #
+    # Every user visible action that modifies the layout file must be wrapped by this method.
+    # Nested calls are recorded as part of the outer one.
+    # ==== Parameter
+    # +label+::     human readable description of the change
+    # +merge_key+:: Subsequent changes with equal merge_key are merged to one step.
+    #               This is to not record each single key press.
+    def commit_change(label, merge_key: nil)
+      return yield unless @recording
+
+      revision = @layout_file.revision
+      before = LayoutChange::State.new(@xml_snapshot, selected_object_ids)
+      begin
+        @recording = false
+        res = yield
+      ensure
+        @recording = true
+      end
+
+      if @layout_file.revision != revision
+        @xml_snapshot = @layout_file.snapshot
+        after = LayoutChange::State.new(@xml_snapshot, selected_object_ids)
+        @undo_list.add(LayoutChange.new(self, before, after, label:, merge_key:))
+        @undo_list.trimCount(MAX_UNDO_STEPS)
+      end
+      res
     end
 
-    def current_xml_state
-      @layout_file.to_state
+    def undo
+      finish_undo_redo if @recording && @undo_list.undo
     end
 
-    def apply_xml_state(xml_string)
-      @layout_file.apply_state(xml_string)
-      @layoutview.selected_object_ids = []
-      draw_preview(true)
+    def redo
+      finish_undo_redo if @recording && @undo_list.redo
+    end
+
+    # Description of the next undo step or nil if there's nothing to undo
+    def undo_name
+      @undo_list.undoName
+    end
+
+    # Description of the next redo step or nil if there's nothing to redo
+    def redo_name
+      @undo_list.redoName
+    end
+
+    # Called by LayoutChange to switch to another state of the layout file
+    def apply_state(state)
+      # Updating the widgets must not be recorded as a new change
+      @recording = false
+      printer_attrs = @printerview.printer_attributes
+      @xml_snapshot = state.xml_doc
+      @layout_file.restore_snapshot(@xml_snapshot)
+
+      @layoutview.refresh(state.selected_object_ids)
+      @dataview.layout_file = @layout_file
+      @preview.layout_file = @layout_file
+      # Refreshing the printer settings is expensive, since it queries the printer driver
+      @printerview.refresh if @printerview.printer_attributes != printer_attrs
+      changed_attributes
+    ensure
+      @recording = true
+    end
+
+    private def finish_undo_redo
+      # Back at the state of the last load or save?
+      @layout_file.unchanged! if @undo_list.marked?
+      set_title
+      if @fxtabbook.current == 2
+        @dataview.update_preview
+      else
+        draw_preview(true)
+      end
+    end
+
+    private def selected_object_ids
+      @layoutview.selected_object_ids.dup
     end
   end
 end

@@ -51,9 +51,7 @@ en:
   datasource_type_dbf: DBF file
   datasource_type_none: no data - static layout
   delete_button: "&Delete"
-  delete_object_confirmation: |-
-    Do you really want to delete %{count} %{nameslist}?
-    This action cannot be undone!
+  delete_object_confirmation: Do you really want to delete %{count} %{nameslist}?
   dialogbox_dataview:
     button_datasource_text: "..."
     button_datasource_tipText: Load CSV file via file selection dialog
@@ -427,6 +425,8 @@ en:
     mcmd_paste_text: _Insert
     mcmd_picture_accelText: Ctrl+i
     mcmd_picture_text: Image
+    mcmd_redo_accelText: Ctrl-Y
+    mcmd_redo_text: Redo
     mcmd_rs_text: _српски
     mcmd_save_accelText: Ctrl+S
     mcmd_save_as_accelText: Shift-Ctrl-S
@@ -435,6 +435,8 @@ en:
     mcmd_text_accelText: Ctrl+T
     mcmd_text_text: _Text
     mcmd_textstyle_text: _Text style
+    mcmd_undo_accelText: Ctrl-Z
+    mcmd_undo_text: Undo
     mcmd_vertical_text: _Vertical
     menutitle_datei_text: _File
     menutitle_edit_text: _Edit
@@ -500,6 +502,7 @@ en:
 
     %{e}
   question_dialog_caption: Mode selection (please press the underlined letter)
+  redo_name: 'Redo: %{label}'
   save_layout_file_dialog_caption: Save
   save_layout_file_dialog_question:
   - Save file
@@ -510,6 +513,17 @@ en:
   tab_layout_header: "&Layout"
   tab_printer_header: P&rinter
   text_color_dialog_caption: Text color
+  undo_add_object: "Add %{typ}"
+  undo_copy_objects: Copy objects
+  undo_cut_objects: Cut
+  undo_delete_objects: Delete objects
+  undo_layout_property: Change layout setting
+  undo_move_objects: Move
+  undo_name: 'Undo: %{label}'
+  undo_object_property: Change object property
+  undo_paste_objects: Insert
+  undo_printer_property: Change printer setting
+  undo_reorder_objects: Change order
   unknwon_error_message: |-
     Unfortunately an error happend:
 

@@ -72,12 +72,10 @@ module Mcc2
       connect_with_accel(@mcmd_copy) { clipboard_action(:copy) }
       connect_with_accel(@mcmd_paste) { clipboard_action(:paste) }
 
-      # connect_with_accel(@mcmd_undo) { layout_undo }
-      # connect_with_accel(@mcmd_redo) { layout_redo }
-      @mcmd_undo.target = @mdiclient
-      @mcmd_undo.selector = FXUndoList::ID_UNDO
-      @mcmd_redo.target = @mdiclient
-      @mcmd_redo.selector = FXUndoList::ID_REDO
+      connect_with_accel(@mcmd_undo) { active_layout&.undo }
+      connect_with_accel(@mcmd_redo) { active_layout&.redo }
+      connect_undo_update(@mcmd_undo) { active_layout&.undo_name }
+      connect_undo_update(@mcmd_redo) { active_layout&.redo_name }
 
       connect_with_accel(@mcmd_text) { new_object(TEXTOBJECT) }
       connect_with_accel(@mcmd_barcode) { new_object(BARCODEOBJECT) }
@@ -127,6 +125,22 @@ module Mcc2
       button.connect(SEL_COMMAND, &block)
 
       @topwin.accelTable.addAccel(fxparseAccel(button.accelText), block)
+    end
+
+    # Enable the menu entry only if the block returns a description of the undo/redo step and show it
+    private def connect_undo_update(button)
+      default_text = button.text
+      button.connect(SEL_UPDATE) do
+        name = yield
+        text = name || default_text
+        button.text = text if button.text != text
+        name ? button.enable : button.disable
+        1
+      end
+    end
+
+    private def active_layout
+      @mdiclient.activeChild&.userData
     end
 
     def add_xpath_value(param)
@@ -219,7 +233,7 @@ module Mcc2
     def close_layout
       child = @mdiclient.activeChild
       if child && child.userData.can_close?
-        child.close
+        child.userData.close
       end
     end
 

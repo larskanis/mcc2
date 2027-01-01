@@ -20,6 +20,8 @@ module Mcc2
     attr_accessor :filename
     attr_reader :warnings
     attr_reader :xpath_changes
+    # is incremented with each change
+    attr_reader :revision
 
     def self.load_from_xml(*args)
       o = new
@@ -37,6 +39,7 @@ module Mcc2
 
     def initialize
       @changed = true
+      @revision = 0
       @xml_doc = nil
       @attributes = {}
       add_attr(S_DUPLEX, String, false)
@@ -163,14 +166,15 @@ PRINT 1
       changed!
     end
 
-    # For storing in undo list
-    def to_state
-      @xml_doc.to_xml(indent: 2)
+    # Copy of the XML document for storing in the undo list
+    def snapshot
+      @xml_doc.dup
     end
 
-    # For restore from undo list
-    def apply_state(xml_string)
-      @xml_doc = Nokogiri::XML(xml_string)
+    # Restore the XML document from the undo list
+    def restore_snapshot(xml_doc)
+      # The snapshot can be used several times, so don't modify it
+      @xml_doc = xml_doc.dup
       changed!
     end
 
@@ -826,7 +830,13 @@ PRINT 1
     end
 
     def changed!
+      @revision += 1
       @changed = true
+    end
+
+    # The content is equal to the file on disk
+    def unchanged!
+      @changed = false
     end
   end
 end

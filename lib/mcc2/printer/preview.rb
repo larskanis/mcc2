@@ -11,6 +11,9 @@ module Mcc2
       def initialize(parent, layout)
         super()
         @parent = parent
+        # The render thread must not access @parent, since it is deleted when the layout is closed
+        @app = parent.app
+        @stopped = false
         @layout = layout
         @selected_object_ids = []
         @render_queue = nil
@@ -33,8 +36,10 @@ module Mcc2
           @textfield_barcode_dpi = FXTextField.new(frame1, 4) do |tf|
             tf.tipText = I18n.t(:preview_optimize_barcodes_tip, default: "DPI des Druckers")
             tf.connect(SEL_COMMAND) do
-              @layout_file.set_attr_value(S_BARCODE_DPI, @textfield_barcode_dpi.text.to_f)
-              @layout.changed_attributes
+              @layout.commit_change(I18n.t(:undo_layout_property, default: "Layout-Einstellung ändern")) do
+                @layout_file.set_attr_value(S_BARCODE_DPI, @textfield_barcode_dpi.text.to_f)
+                @layout.changed_attributes
+              end
               draw_preview(true, @row)
             end
           end
@@ -151,13 +156,19 @@ module Mcc2
         start_preview_timer
       end
 
+      # Stop drawing and end the render thread. Must be called before the widgets are deleted.
+      def stop
+        @stopped = true
+        @render_queue&.push(nil)
+      end
+
       def start_preview_timer
-        return unless @draw_preview_at
+        return if @stopped || !@draw_preview_at
 
         @render_queue ||= Queue.new
         @render_thread ||= Thread.new do
           loop do
-            @render_queue.pop
+            break unless @render_queue.pop
 
             # require 'ruby-prof'
             # result = RubyProf::Profile.profile do
@@ -169,15 +180,15 @@ module Mcc2
             @render_running = false
             # requeue preview generation, when something was changed
             # while the thread was running.
-            @parent.runOnUiThread do
+            @layout.run_on_ui_thread do
               start_preview_timer
             end
           end
         end
 
         delay = @draw_preview_at - Time.now
-        @parent.app.addTimeout((delay > 0) ? delay * 1000 : 0) do
-          if @draw_preview_at && !@render_running
+        @app.addTimeout((delay > 0) ? delay * 1000 : 0) do
+          if @draw_preview_at && !@render_running && !@stopped
             if Time.now >= @draw_preview_at
               @draw_preview_at = nil
               @render_running = true
@@ -232,7 +243,7 @@ module Mcc2
         context = Cairo::Context.new(surface)
         context.render_rsvg_handle(svg_handle)
 
-        fx_image = FXImage.new(@parent.app, nil, 0, image_width, image_height)
+        fx_image = FXImage.new(@app, nil, 0, image_width, image_height)
         argb = surface.data
         # Cairo uses BGRA pixel data memory layout, but FXRuby uses RGBA.
         argb.reverse! # make ARGB, works together with "rotate(180) translate(..)" above
@@ -240,26 +251,22 @@ module Mcc2
         argb << "\0" # add the missing but ignored alpha byte to make RGBA
         fx_image.pixels = argb
 
-        @parent.runOnUiThread do
+        @layout.run_on_ui_thread do
           enable_error_view(false)
           @rect_list = rect_list
           fx_image.create
-          begin
-            @image_view.image = fx_image
-            @image_view.show
-            @image_view.recalc
-          rescue RuntimeError => e
-            raise unless /already released/.match?(e.to_s)
-          end
+          @image_view.image = fx_image
+          @image_view.show
+          @image_view.recalc
         end
       rescue Printer::Base::PrintError => e
-        @parent.runOnUiThread do
+        @layout.run_on_ui_thread do
           enable_error_view(*I18n.t(:preview_error_printing_object, default: [["Fehler beim Erstellen eines Grafikobjekts", "%{e}"]], e: e.to_s))
         end
         @printing = false
       rescue => e
         DebugTools.write_exception("draw_preview_thread", e)
-        @parent.runOnUiThread do
+        @layout.run_on_ui_thread do
           enable_error_view(*I18n.t(:preview_error_printing_exception, default: [["Fehler beim Erstellen der Layoutvorschau", "%{e}"]], e: DebugTools.unkown_error_message(e)))
         end
       end

@@ -19,8 +19,10 @@ module Mcc2
       # alle Aktionen definieren
 
       @textfield_datasource.connect(SEL_COMMAND) do
-        @layout_file.set_attr_value(S_DATASOURCE, @textfield_datasource.text)
-        changed_attributes
+        @layout.commit_change(I18n.t(:undo_layout_property, default: "Layout-Einstellung ändern")) do
+          @layout_file.set_attr_value(S_DATASOURCE, @textfield_datasource.text)
+          changed_attributes
+        end
       end
       # Button für das Auswählen einer Datenquelle an Textfeld knüpfen
       @layout.connect_filebutton_to_textfield(@button_datasource, @textfield_datasource,
@@ -266,11 +268,13 @@ module Mcc2
         [@iconlist_data.getItemData(i), i]
       end
 
+      # @parent is deleted when the layout is closed while printing
+      app = @parent.app
       Thread.new do
         printer = @layout_file.build_printer_instance
 
         marked_items.each do |item, itemidx|
-          @parent.runOnUiThread do
+          @layout.run_on_ui_thread do
             @iconlist_data.makeItemVisible(itemidx)
             @iconlist_data.setFocus
             @iconlist_data.setCurrentItem(itemidx, true)
@@ -278,15 +282,11 @@ module Mcc2
 
           erg = printer.print_card(layout_file, item)
 
-          @parent.runOnUiThread do
+          @layout.run_on_ui_thread do
             @parent.app.show_on_statusline I18n.t(:dataman_records_printed, default: "%{recno} von %{of} Datensätzen gedruckt", recno: itemidx + 1, of: marked_items.length)
             # den aktuellen Datensatz deselektieren, wenn er erfolgreich gedruckt wurde
-            begin
-              @iconlist_data.deselectItem(itemidx) if erg
-              @iconlist_data.repaint
-            rescue RuntimeError => e
-              raise unless /already released/.match?(e.to_s)
-            end
+            @iconlist_data.deselectItem(itemidx) if erg
+            @iconlist_data.repaint
           end
 
           if !erg || !@printing
@@ -298,17 +298,17 @@ module Mcc2
         printer.close
 
       rescue Printer::Base::PrintError => e
-        @parent.runOnUiThread do
-          FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:dataman_error_printing_object, default: [["Fehler beim Erstellen eines Grafikobjekts", "%{e}"]], e: e.to_s))
+        app.runOnUiThread do
+          FXMessageBox.error(app, MBOX_OK, *I18n.t(:dataman_error_printing_object, default: [["Fehler beim Erstellen eines Grafikobjekts", "%{e}"]], e: e.to_s))
         end
       rescue Exception => e
         DebugTools.write_exception("print_card_thread", e)
-        @parent.runOnUiThread do
-          FXMessageBox.error(@parent.app, MBOX_OK, *I18n.t(:dataman_error_printing_exception, default: [["Fehler beim Erstellen des Druckbildes", "%{e}"]], e: DebugTools.unkown_error_message(e)))
+        app.runOnUiThread do
+          FXMessageBox.error(app, MBOX_OK, *I18n.t(:dataman_error_printing_exception, default: [["Fehler beim Erstellen des Druckbildes", "%{e}"]], e: DebugTools.unkown_error_message(e)))
         end
       ensure
         @printing = false
-        @parent.runOnUiThread do
+        @layout.run_on_ui_thread do
           enable_all_buttons
           enable_disable_print_select_button
           @button_stop_printing.enabled = false
