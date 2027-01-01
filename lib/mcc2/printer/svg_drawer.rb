@@ -452,46 +452,6 @@ module Mcc2
       return 0, 0, 1, 1
     end
 
-    # Returns the Poppler::Page or nil if the file is no PDF or the page can not be read
-    def open_pdf_page(path, image_page)
-      return unless File.binread(path, 1024).to_s.include?("%PDF-")
-
-      require "poppler"
-
-      document = Poppler::Document.new(path: File.expand_path(path))
-      # Page 0 selects the last page, like with other formats
-      image_page += document.n_pages if image_page < 0
-      return unless (0...document.n_pages).cover?(image_page)
-
-      document.get_page(image_page)
-    rescue GLib::ErrorInfo
-      # Let rmagick try to read the file or raise a proper error
-      nil
-    end
-
-    # Convert an image to PNG, if it's not supported otherwise
-    def load_image_per_rmagick(path, image_page)
-      require "rmagick"
-
-      self_dpi = dpi
-      go_image = Magick::ImageList.new(path) { |img|
-        # use view DPI for vector-graphics (PDF)
-        img.density = self_dpi
-      }[image_page]
-      raise "image page #{image_page + 1} not found in file #{path.inspect}" unless go_image
-
-      # workaround: ImageMagick uses wrong colors when inserting into RVG
-      if defined?(Magick::ColorSeparationMatteType)
-        if [Magick::ColorSeparationType, Magick::ColorSeparationMatteType].include?(go_image.image_type)
-          go_image.image_type = Magick::TrueColorMatteType
-        end
-      end
-
-      go_image.to_blob do |i|
-        i.format = "PNG"
-      end
-    end
-
     def draw_pictureobject(drawing, tra, go, go_width, go_height, data)
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
         # no image name given -> ignore this object

@@ -386,6 +386,8 @@ rs:
   gdi_printer_driver_load_caption: Виндоусов интерфејс за штампач
   gdi_printer_error_at_setup: Грешка при подешавању штампача
   image_not_found: Слика '%{path}' није пронађена.
+  image_not_loaded: 'Слика ''%{path}'' није могла да се учита: %{e}'
+  image_page_not_found: Страница %{page} слике '%{path}' није пронађена.
   language_change:
   - Пажња
   - |

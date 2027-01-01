@@ -377,6 +377,8 @@ de:
   gdi_printer_driver_load_caption: die Windows-Druckerschnittstelle
   gdi_printer_error_at_setup: Fehler beim Einrichten des Druckers
   image_not_found: Das Bild '%{path}' konnte nicht gefunden werden.
+  image_not_loaded: 'Das Bild ''%{path}'' konnte nicht geladen werden: %{e}'
+  image_page_not_found: Die Seite %{page} des Bildes '%{path}' konnte nicht gefunden werden.
   language_change:
   - Achtung
   - |-

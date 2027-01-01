@@ -22,11 +22,6 @@ module Mcc2
       # columns and rows are the size in pixels, whereas width and height are in units of the surface
       CairoImage = Data.define(:surface, :width, :height, :columns, :rows)
 
-      # Bitmap formats to be loaded per gdk-pixbuf
-      #
-      # It also supports vector formats like SVG, but not in the resolution of the printer.
-      BITMAP_FORMATS = %w[png jpeg gif bmp tiff webp]
-
       # librsvg rejects attribute values above 10 MB, which is exceeded by the base64 encoding of larger files
       MAX_RSVG_IMAGE_SIZE = 7_000_000
 
@@ -78,7 +73,7 @@ module Mcc2
         id = "#{Digest::SHA256.file(path).hexdigest}-#{image_page}-#{dpi}"
         key = [id, @use_jpeg_data]
         @cairo_image_cache ||= {}
-        image = @cairo_image_cache.delete(key) || load_pdf_page(path, image_page) || load_bitmap(path, image_page)
+        image = @cairo_image_cache.delete(key) || load_image_file(path, image_page)
         image.surface.set_mime_data(Cairo::MimeType::UNIQUE_ID, id)
         # Move to the end and drop the least recently used image
         @cairo_image_cache[key] = image
@@ -154,53 +149,57 @@ module Mcc2
         context.paint
       end
 
-      def load_pdf_page(path, image_page)
-        page = open_pdf_page(path, image_page)
-        return unless page
+      def load_image_file(path, image_page)
+        data = File.binread(path)
+        # The PDF header is not necessarily at the beginning
+        if data.byteslice(0, 1024).include?("%PDF-")
+          load_pdf_page(path, image_page)
+        else
+          load_bitmap(path, data, image_page)
+        end
+      rescue GLib::ErrorInfo => err
+        raise Base::PrintError, I18n.t(:image_not_loaded, default: "The image '%{path}' could not be loaded: %{e}", path: path, e: err.message)
+      end
 
+      def load_pdf_page(path, image_page)
+        require "poppler"
+
+        document = Poppler::Document.new(path: File.expand_path(path))
+        # Page 0 selects the last page
+        image_page += document.n_pages if image_page < 0
+        raise_page_not_found(path, image_page) unless (0...document.n_pages).cover?(image_page)
+
+        page = document.get_page(image_page)
         width, height = page.size
         surface = Cairo::RecordingSurface.new(0, 0, width, height, Cairo::CONTENT_COLOR_ALPHA)
         Cairo::Context.new(surface) { |context| page.render(context) }
         CairoImage.new(surface, width, height, pt(width), pt(height))
       end
 
-      def load_bitmap(path, image_page)
-        surface = load_bitmap_per_pixbuf(path) if image_page == 0
-        # Other formats, further pages of multi-page files and broken files, to get a proper error
-        surface ||= Cairo::ImageSurface.from_png(StringIO.new(load_image_per_rmagick(path, image_page)))
-        CairoImage.new(surface, surface.width, surface.height, surface.width, surface.height)
-      end
-
-      # Returns the first page of the image as cairo surface or nil if it can not be loaded
-      def load_bitmap_per_pixbuf(path)
-        data = File.binread(path)
-        format = bitmap_format(path, data)
-        return unless BITMAP_FORMATS.include?(format)
+      def load_bitmap(path, data, image_page)
+        # gdk-pixbuf loads the first page only
+        raise_page_not_found(path, image_page) if image_page > 0
 
         # Decode the image in any case, since librsvg silently omits broken images
         pixbuf = GdkPixbuf::Pixbuf.new(file: path)
-        if format == "png"
+        width, height = pixbuf.width, pixbuf.height
+        surface = if data.start_with?("\x89PNG".b)
           Cairo::ImageSurface.from_png(StringIO.new(data))
-        elsif @use_jpeg_data && format == "jpeg" && jpeg_for_cairo?(data)
-          Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, pixbuf.width, pixbuf.height).tap do |surface|
-            surface.set_mime_data(Cairo::MimeType::JPEG, data)
+        elsif @use_jpeg_data && jpeg_for_cairo?(data)
+          Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, width, height).tap do |sf|
+            sf.set_mime_data(Cairo::MimeType::JPEG, data)
           end
-        elsif %w[jpeg gif].include?(format) && data.bytesize <= MAX_RSVG_IMAGE_SIZE
+        elsif data.start_with?("\xFF\xD8".b) && data.bytesize <= MAX_RSVG_IMAGE_SIZE
           # This is faster than the conversion to PNG
-          decode_per_rsvg("image/#{format}", data, pixbuf.width, pixbuf.height)
+          decode_per_rsvg("image/jpeg", data, width, height)
         else
           Cairo::ImageSurface.from_png(StringIO.new(pixbuf.save("png", compression: "1")))
         end
-      rescue GLib::ErrorInfo
-        nil
+        CairoImage.new(surface, width, height, width, height)
       end
 
-      def bitmap_format(path, data)
-        # TIFF is not recognized by get_file_info of some gdk-pixbuf versions
-        return "tiff" if data.start_with?("II*\0".b, "MM\0*".b)
-
-        format, = GdkPixbuf::Pixbuf.get_file_info(path)
-        format&.name
+      def raise_page_not_found(path, image_page)
+        raise Base::PrintError, I18n.t(:image_page_not_found, default: "Page %{page} of the image '%{path}' could not be found.", page: image_page + 1, path: path)
       end
 
       def decode_per_rsvg(mime_type, data, width, height)
@@ -216,6 +215,8 @@ module Mcc2
       #
       # CMYK images can not be passed through, since cairo ignores that their colors are usually inverted.
       def jpeg_for_cairo?(data)
+        return false unless data.start_with?("\xFF\xD8".b)
+
         pos = 2
         while data.getbyte(pos) == 0xff
           marker = data.getbyte(pos + 1)

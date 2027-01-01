@@ -61,12 +61,11 @@ class ImageTest < Minitest::Test
 
   # Print the image to a PNG file and return it as pixbuf
   def print_image(image, **opts)
-    rmagick = opts.delete(:rmagick) || false
-    print_images([{image: image, **opts}], rmagick: rmagick)
+    print_images([{image: image, **opts}])
     GdkPixbuf::Pixbuf.new(file: File.join(@dir, "out.png"))
   end
 
-  def print_images(images, filename: "out.png", rmagick: false)
+  def print_images(images, filename: "out.png")
     lf = LayoutFile.create_xml(File.join(@dir, "test.mcc2"))
     lf.set_attr_value(S_PRINTERTYPE, "FilePrinter")
     lf.set_attr_value(S_BARCODE_DPI, 254)
@@ -79,14 +78,8 @@ class ImageTest < Minitest::Test
        GOA_IMAGE_PAGE => opts[:page], GOA_SAMPLE_DATA => opts[:image]}.each { |k, v| go[k] = v }
     end
     printer = lf.build_printer_instance
-    used = false
-    printer.define_singleton_method(:load_image_per_rmagick) do |*args|
-      used = true
-      super(*args)
-    end
     printer.print_card(lf, nil)
     printer.close
-    assert_equal rmagick, used, "use of rmagick"
   end
 
   def assert_pixel(expected, pixbuf, x, y)
@@ -136,7 +129,8 @@ class ImageTest < Minitest::Test
       assert_pixel [0, 0, 255, 255], out, 50, 80
       assert_pixel [255, 0, 0, 255], out, 150, 80
     end
-    assert_raises(RuntimeError) { print_image(pdf, page: 3, rmagick: true) }
+    err = assert_raises(Printer::Base::PrintError) { print_image(pdf, page: 3) }
+    assert_includes err.message, "Page 3"
   end
 
   def test_pdf_is_embedded_as_vector_graphic
@@ -170,7 +164,8 @@ class ImageTest < Minitest::Test
   def test_broken_pdf
     fname = File.join(@dir, "broken.pdf")
     File.write(fname, "%PDF-1.7\nbroken")
-    assert_raises(Magick::ImageMagickError, RuntimeError) { print_image(fname, rmagick: true) }
+    err = assert_raises(Printer::Base::PrintError) { print_image(fname) }
+    assert_includes err.message, fname
   end
 
   def write_per_rmagick(filename, &block)
@@ -181,16 +176,13 @@ class ImageTest < Minitest::Test
     end
   end
 
-  def test_formats_loaded_per_pixbuf
+  def test_other_formats
     assert_image print_image(convert("bmp")), 200, 100
     assert_image print_image(write_per_rmagick("image.tif")), 200, 100
     # WebP needs an additional package on some systems
-    webp = GdkPixbuf::Pixbuf.formats.any? { |format| format.name == "webp" }
-    assert_image print_image(write_per_rmagick("image.webp") { |i| i.quality = 100 }, rmagick: !webp), 200, 100
-  end
-
-  def test_other_formats_use_rmagick
-    assert_image print_image(write_per_rmagick("image.psd"), rmagick: true), 200, 100
+    if GdkPixbuf::Pixbuf.formats.any? { |format| format.name == "webp" }
+      assert_image print_image(write_per_rmagick("image.webp") { |i| i.quality = 100 }), 200, 100
+    end
   end
 
   def test_tiff_pages
@@ -201,13 +193,12 @@ class ImageTest < Minitest::Test
     images << first << first.flop
     images.write(fname)
     assert_image print_image(fname), 200, 100
-    out = print_image(fname, page: 2, rmagick: true)
-    assert_pixel BLUE, out, 50, 50
-    assert_pixel RED, out, 150, 50
+    # Only the first page is supported
+    assert_raises(Printer::Base::PrintError) { print_image(fname, page: 2) }
   end
 
   def test_missing_page
-    assert_raises(RuntimeError) { print_image(@png, page: 2, rmagick: true) }
+    assert_raises(Printer::Base::PrintError) { print_image(@png, page: 2) }
   end
 
   def test_large_png
@@ -218,7 +209,8 @@ class ImageTest < Minitest::Test
 
   def test_broken_image
     File.binwrite(@png, File.binread(@png)[0, 60])
-    assert_raises(Magick::ImageMagickError) { print_image(@png, rmagick: true) }
+    err = assert_raises(Printer::Base::PrintError) { print_image(@png) }
+    assert_includes err.message, @png
   end
 
   # Create a layout for PDF output with 254 dpi
