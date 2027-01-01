@@ -86,7 +86,8 @@ class FontTest < Minitest::Test
     outer = LayoutFile.create_xml(File.join(@dir, "outer.mcc2"))
     outer.save
     assert_empty LayoutFile.load_from_xml(outer.filename).warnings
-    outer.add_object(EMBEDOBJECT)[GOA_DATA] = "%D/inner.mcc2"
+    # Embedding the same layout several times gives only one warning
+    2.times { outer.add_object(EMBEDOBJECT)[GOA_DATA] = "%D/inner.mcc2" }
     # A layout embedding itself must not recurse endless
     outer.add_object(EMBEDOBJECT)[GOA_DATA] = "%D/outer.mcc2"
     outer.save
@@ -94,8 +95,14 @@ class FontTest < Minitest::Test
     refute lf.changed?
     warnings = lf.warnings
     assert_equal 1, warnings.size
-    assert_includes warnings[0], "TextObject#0 (inner.mcc2)"
+    assert_match(/\Ainner\.mcc2:\n.*'#{missing_font}' -> .*: TextObject#0$/m, warnings[0])
     assert_equal inner_xml, File.read(inner)
+
+    # Other warnings of embedded layouts are reported as well
+    File.write(inner, inner_xml.sub(/version="\d+"/, 'version="3"'))
+    warnings = LayoutFile.load_from_xml(outer.filename).warnings
+    assert_equal 2, warnings.size
+    assert_match(/\Ainner\.mcc2:\n.*MCC2 version < 1\.5\.0/, warnings[0])
   end
 
   def test_mcc2print_prints_all_warnings
