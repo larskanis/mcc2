@@ -18,6 +18,7 @@ module Mcc2
       @parent = parent
       @layout_file = nil
       @selected_object_ids = []
+      @edited_textfield = nil
 
       @lf = Dialogbox_layoutview.new parent
       @lf.splitter_layoutview.reparent parent, nil
@@ -49,6 +50,14 @@ module Mcc2
       # Objektliste
       @lf.iconlist_objects.connect(SEL_SELECTED) { object_selected }
       @lf.iconlist_objects.connect(SEL_DESELECTED) { object_selected }
+      @lf.iconlist_objects.connect(SEL_KEYPRESS) do |sender, sel, event|
+        if [KEY_Delete, KEY_KP_Delete].include?(event.code)
+          manage_objects(DELETE)
+          1
+        else
+          0 # let the list handle all other keys
+        end
+      end
 
       # die allgemeinen Objektattribute
       @lf.textfield_name.connect(SEL_COMMAND) { obj_attr_changed(GOA_NAME, @lf.textfield_name.text) }
@@ -107,10 +116,10 @@ module Mcc2
       end
 
       # die Auswahl auf welche Seite das Objekt soll
-      @lf.spinner_seiten_nr.connect(SEL_COMMAND) { obj_attr_changed(GOA_PAGE_NR, @lf.spinner_seiten_nr.value - 1) }
+      @lf.spinner_seiten_nr.connect(SEL_COMMAND) { obj_attr_changed(GOA_PAGE_NR, @lf.spinner_seiten_nr.value - 1, merge: true) }
       @lf.spinner_seiten_nr.range = (1..999)
-      @lf.spinner_layer.connect(SEL_COMMAND) { obj_attr_changed(GOA_LAYER, @lf.spinner_layer.value) }
-      @lf.spinner_image_page.connect(SEL_COMMAND) { obj_attr_changed(GOA_IMAGE_PAGE, @lf.spinner_image_page.value) }
+      @lf.spinner_layer.connect(SEL_COMMAND) { obj_attr_changed(GOA_LAYER, @lf.spinner_layer.value, merge: true) }
+      @lf.spinner_image_page.connect(SEL_COMMAND) { obj_attr_changed(GOA_IMAGE_PAGE, @lf.spinner_image_page.value, merge: true) }
       @lf.spinner_image_page.range = (1..999)
 
       # der Checkbutton für die Einstellung Simplex/Duplex
@@ -208,18 +217,12 @@ module Mcc2
       @lf.listbox_barcode_typ.connect(SEL_COMMAND) { |sender, sel, event| sel_list_box_changed(sender) }
       [1, 2, 3].each do |optx|
         @lf.send("spinner_barcode_option_#{optx}").connect(SEL_COMMAND) do
-          changed_attributes if @layout_file.set_object_by_ids(@selected_object_ids, Mcc2.const_get("GOA_BARCODE_OPTION_#{optx}"), @lf.send("spinner_barcode_option_#{optx}").value)
+          obj_attr_changed(Mcc2.const_get("GOA_BARCODE_OPTION_#{optx}"), @lf.send("spinner_barcode_option_#{optx}").value, merge: true)
         end
       end
-      @lf.spinner_barcode_height.connect(SEL_COMMAND) do
-        changed_attributes if @layout_file.set_object_by_ids(@selected_object_ids, GOA_BARCODE_HEIGHT, @lf.spinner_barcode_height.value)
-      end
-      @lf.checkbutton_barcode_optimized.connect(SEL_COMMAND) do
-        changed_attributes if @layout_file.set_object_by_ids(@selected_object_ids, GOA_BARCODE_OPTIMIZED, @lf.checkbutton_barcode_optimized.checked?)
-      end
-      @lf.checkbutton_justify.connect(SEL_COMMAND) do
-        changed_attributes if @layout_file.set_object_by_ids(@selected_object_ids, GOA_JUSTIFICATION_BLOCK, @lf.checkbutton_justify.checked?)
-      end
+      @lf.spinner_barcode_height.connect(SEL_COMMAND) { obj_attr_changed(GOA_BARCODE_HEIGHT, @lf.spinner_barcode_height.value, merge: true) }
+      @lf.checkbutton_barcode_optimized.connect(SEL_COMMAND) { obj_attr_changed(GOA_BARCODE_OPTIMIZED, @lf.checkbutton_barcode_optimized.checked?) }
+      @lf.checkbutton_justify.connect(SEL_COMMAND) { obj_attr_changed(GOA_JUSTIFICATION_BLOCK, @lf.checkbutton_justify.checked?) }
 
       # Register the drag type for copy and paste by the clipboard
       @drag_type = @parent.app.registerDragType(DRAG_TYPE_NAME)
@@ -287,7 +290,27 @@ module Mcc2
 
     def layout_file= file
       @layout_file = file
+      fill_widgets
+      draw_preview(true)
+    end
 
+    # Update all widgets after undo or redo
+    # ==== Parameter
+    # +object_ids+:: the objects to be selected
+    def refresh(object_ids)
+      tab = @lf.tabbook_objectattributes.current if object_ids == @selected_object_ids
+      # Setting the text moves the cursor, which is annoying when the user is just typing there.
+      # Don't use FXApp#focusWindow here, since it can access freed widgets after another layout was closed.
+      cursor_pos = @edited_textfield.cursorPos if @edited_textfield&.hasFocus?
+
+      fill_widgets
+      @layout.selected_object_ids = object_ids.dup
+
+      @lf.tabbook_objectattributes.current = tab if tab
+      @edited_textfield.cursorPos = [cursor_pos, @edited_textfield.text.bytesize].min if cursor_pos
+    end
+
+    private def fill_widgets
       # füllt die Liste mit der Übersicht über die graphischen Objekte
       fill_objectlist
 
@@ -305,13 +328,11 @@ module Mcc2
       @lf.textfield_spur1.text = mag_attrs[S_MSSPUR1]
       @lf.textfield_spur2.text = mag_attrs[S_MSSPUR2]
       @lf.textfield_spur3.text = mag_attrs[S_MSSPUR3]
-
-      draw_preview(true)
     end
 
     def data_edit_text_style(menubutton, textfield)
       menupane = menubutton.menu
-      menupane.each_child { |ch| menupane.removeChild(ch) }
+      menupane.each_child(&:delete)
       styles = @layout_file.sorted_graphic_object_list.select{|go| go.is_a?(LayoutObject::TextStyle) }
       styles.each do |style|
         col = style[GOA_NAME]
@@ -344,9 +365,7 @@ module Mcc2
     # +sender+::    das Objekt, welches das Ereignis gesendet hat
     # +attr_name+:: der Name des Attributs
     def change_chkbtn(sender, attr_name)
-      if @layout_file.set_attr_value attr_name, sender.state.to_s
-        changed_attributes
-      end
+      attr_changed(attr_name, sender.state.to_s)
     end
     #---------------------------------------------------------------------------------------------------------
 
@@ -356,6 +375,12 @@ module Mcc2
     # ==== Parameter
     # +dest+:: die Richtung (UP, oder DOWN)
     def object_move_up_down(dest)
+      @layout.commit_change(I18n.t(:undo_reorder_objects, default: "Reihenfolge ändern")) do
+        reorder_selected_objects(dest)
+      end
+    end
+
+    private def reorder_selected_objects(dest)
       # erst einmal eine sortierte Liste aller ID's der Grafikobjekte holen
       obj_arr = @layout_file.sorted_id_list
 
@@ -413,16 +438,20 @@ module Mcc2
       end
     end
 
-    def attr_changed(attr, value)
-      if @layout_file.set_attr_value(attr, value)
-        changed_attributes
+    def attr_changed(attr, value, base: S_LAYOUT, merge: false)
+      label = I18n.t(:undo_layout_property, default: "Layout-Einstellung ändern")
+      @layout.commit_change(label, merge_key: merge ? [base, attr] : nil) do
+        changed_attributes if @layout_file.set_attr_value(attr, value, base)
       end
     end
 
-    def obj_attr_changed(attr, value)
-      if @layout_file.set_object_by_ids(@selected_object_ids, attr, value.to_s)
-        changed_attributes
-        fill_objectlist if [GOA_NAME, GOA_TYP].include?(attr)
+    def obj_attr_changed(attr, value, merge: false)
+      label = I18n.t(:undo_object_property, default: "Objekteigenschaft ändern")
+      @layout.commit_change(label, merge_key: merge ? [@selected_object_ids.dup, attr] : nil) do
+        if @layout_file.set_object_by_ids(@selected_object_ids, attr, value.to_s)
+          changed_attributes
+          fill_objectlist if [GOA_NAME, GOA_TYP].include?(attr)
+        end
       end
     end
     #---------------------------------------------------------------------------------------------------------
@@ -433,23 +462,21 @@ module Mcc2
     # +sender+::    das Objekt, welches das Ereignis gesendet hat
     # +attr_name+:: der Name des Attributs
     def textfield_exit(sender, attr_name)
-      changed = if attr_name == S_CHIPPARAMS
+      @edited_textfield = sender
+      if attr_name == S_CHIPPARAMS
         # aus dem Namen des Textfeldes die ID ermitteln (sind durchnummeriert)
         id = sender.wdg_name.split("_")[-1].to_i
 
         # den entsprechenden Parameter suchen
-        attr_name = "#{S_PARAM}_#{id + 1}"
-        @layout_file.set_attr_value(attr_name, sender.text, S_CHIP)
+        attr_changed("#{S_PARAM}_#{id + 1}", sender.text, base: S_CHIP, merge: true)
       elsif [S_X_OFFSET, S_Y_OFFSET, S_WIDTH, S_HEIGHT].include?(attr_name)
-        @layout_file.set_attr_value(attr_name, sender.text)
+        attr_changed(attr_name, sender.text, merge: true)
       elsif [S_MSSPUR1, S_MSSPUR2, S_MSSPUR3].include?(attr_name)
-        @layout_file.set_attr_value(attr_name, sender.text, S_MAGSTRIPEPARAMS)
+        attr_changed(attr_name, sender.text, base: S_MAGSTRIPEPARAMS, merge: true)
       else
         # in diesem Zweig werden alle Graphik-Objekte bearbeitet
-        # das Attribut suchen
-        @layout_file.set_object_by_ids(@selected_object_ids, attr_name, sender.text)
+        obj_attr_changed(attr_name, sender.text, merge: true)
       end
-      changed_attributes if changed
     end
 
     # deaktivieren der Anzeige der Objektattribute, wenn kein Objekt selektiert ist
@@ -648,17 +675,16 @@ module Mcc2
     def sel_list_box_changed(sender)
       # ~ obj[GOA_FONT_HEIGHT] = (fontdesc.size.to_f/10).to_s
 
-      changed = if sender.wdg_name == "listbox_fonts"
+      if sender.wdg_name == "listbox_fonts"
         font = @lf.listbox_fonts.getItemData(@lf.listbox_fonts.currentItem)
         @lf.textfield_font_file.enabled = font == "from_file"
-        @layout_file.set_object_by_ids(@selected_object_ids, GOA_FONT_TYP, font)
+        obj_attr_changed(GOA_FONT_TYP, font)
       elsif sender.wdg_name == "listbox_barcode_typ"
         bc = @lf.listbox_barcode_typ.getItemText(@lf.listbox_barcode_typ.currentItem)
-        @layout_file.set_object_by_ids(@selected_object_ids, GOA_BARCODE_TYP, bc)
+        obj_attr_changed(GOA_BARCODE_TYP, bc)
       else
         raise "unknown sender. Programmers fault. :-("
       end
-      changed_attributes if changed
     end
     #---------------------------------------------------------------------------------------------------------
 
@@ -757,10 +783,18 @@ module Mcc2
     end
 
     def clipboard_action(action)
+      label = if action == :cut
+        I18n.t(:undo_cut_objects, default: "Ausschneiden")
+      else
+        I18n.t(:undo_paste_objects, default: "Einfügen")
+      end
+      @layout.commit_change(label) { execute_clipboard_action(action) }
+    end
+
+    private def execute_clipboard_action(action)
       if [:cut, :copy].include?(action)
         if @parent.acquireClipboard([@drag_type])
           @clipboard_xml_frag, changed = @layout_file.send("clipboard_#{action}", @selected_object_ids - [JobSetupObjID])
-          @selected_object_ids = [] if action == :cut
         end
 
       elsif [:paste].include?(action)
@@ -772,7 +806,8 @@ module Mcc2
         changed_attributes
         fill_objectlist
 
-        self.selected_object_ids = new_ids if new_ids
+        # The object ids have changed, so that the preview must get the new selection, too
+        @layout.selected_object_ids = new_ids || []
       end
     end
 
@@ -780,23 +815,25 @@ module Mcc2
     # ==== Parameter
     # +typ+:: der Typ des Objekts (Bild, Text, Barcode)
     def manage_objects(action, typ = nil)
+      label = case action
+      when ADD then I18n.t(:undo_add_object, default: "%{typ} hinzufügen", typ:)
+      when COPY then I18n.t(:undo_copy_objects, default: "Objekte kopieren")
+      when DELETE then I18n.t(:undo_delete_objects, default: "Objekte löschen")
+      end
+      @layout.commit_change(label) { execute_manage_objects(action, typ) }
+    end
+
+    private def execute_manage_objects(action, typ)
       if action == ADD
         @layout_file.add_object(typ)
         changed_attributes
         num_objs = 1
       elsif action == DELETE
-        names = @selected_object_ids.map do |id|
-          obj = @layout_file.find_graphic_object_by_id(id)
-          "'#{obj[GOA_NAME]}'"
-        end
-        nn = names.join(", ")
-        s = I18n.t(:delete_object_confirmation, default: "Wollen Sie wirklich %{count} %{nameslist} löschen?\nDieser Vorgang lässt sich nicht rückgängig machen!", count: names.size, nameslist: nn)
-        error_WahlMessage = FXSelectionDialog.new(@parent.app, s, [I18n.t(:delete_button, default: "&Löschen"), I18n.t(:cancel_button, default: "&Abbrechen")])
-        error_WahlMessage.execute
-        if error_WahlMessage.selection == 0
-          @layout_file.delete_objects(@selected_object_ids)
-          changed_attributes
-        end
+        ids = @selected_object_ids - [JobSetupObjID]
+        return if ids.empty?
+
+        @layout_file.delete_objects(ids)
+        changed_attributes
       elsif action == COPY
         @layout_file.copy_objects(@selected_object_ids)
         changed_attributes
@@ -813,6 +850,9 @@ module Mcc2
         (@lf.iconlist_objects.numItems - num_objs..@lf.iconlist_objects.numItems - 1).each do |pos|
           @lf.iconlist_objects.selectItem(pos, notify)
         end
+      elsif action == DELETE
+        # The ids of the remaining objects have changed, so that the preview must forget the old selection
+        @layout.selected_object_ids = []
       end
 
       draw_preview(true)
@@ -873,14 +913,17 @@ module Mcc2
       else
         1
       end
-      @selected_object_ids.each do |id|
-        next if id < 0
-        go = @layout_file.find_graphic_object_by_id(id)
-        go[GOA_X] = go[GOA_X].to_f + x * step
-        go[GOA_Y] = go[GOA_Y].to_f + y * step
-      end
+      label = I18n.t(:undo_move_objects, default: "Verschieben")
+      @layout.commit_change(label, merge_key: [:move, @selected_object_ids.dup]) do
+        @selected_object_ids.each do |id|
+          next if id < 0
+          go = @layout_file.find_graphic_object_by_id(id)
+          go[GOA_X] = go[GOA_X].to_f + x * step
+          go[GOA_Y] = go[GOA_Y].to_f + y * step
+        end
 
-      changed_attributes if x != 0 || y != 0
+        changed_attributes if x != 0 || y != 0
+      end
       @layout.set_focus(:preview)
     end
 

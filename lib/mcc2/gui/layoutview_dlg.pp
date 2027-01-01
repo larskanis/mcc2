@@ -236,7 +236,7 @@
                   "text="=>"löschen",
                   "textColor="=>"0, 0, 0, 255",
                   "tipText="=>
-                   "Löscht das selektierte Objekt nach Bestätigung einer Sicherheistabfrage.",
+                   "Löscht die selektierten Objekte (Taste Entf)",
                   "width="=>67,
                   "x="=>2,
                   "y="=>74},

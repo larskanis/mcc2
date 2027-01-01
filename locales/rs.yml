@@ -12,7 +12,6 @@ rs:
     Молимо вас да проверите да ли су параметри везе тачни.
 
     %{e}
-  cancel_button: Откажи
   chipparam_label: Параметар %{i}
   columns_object_list:
   - - Име
@@ -50,10 +49,6 @@ rs:
   datasource_type_database: База података
   datasource_type_dbf: DBF датотека
   datasource_type_none: нема података – статични распоред
-  delete_button: "&Обриши"
-  delete_object_confirmation: |-
-    Да li zaista želite da obrišete %{count} %{nameslist}?
-    Ova radnja se ne može opozvati!
   dialogbox_dataview:
     button_datasource_text: "..."
     button_datasource_tipText: Учитај ЦСВ датотеку преко дијалога за избор датотеке
@@ -86,7 +81,7 @@ rs:
     button_copy_text: копирај
     button_copy_tipText: копира изабрани објекат и преузима сва својства осим имена
     button_delete_text: обриши
-    button_delete_tipText: Брише изабрани објекат након потврде сигурносног упита.
+    button_delete_tipText: Брише изабране објекте (тастер Del)
     button_down_text: доле v
     button_down_tipText: Оvo dugme pomera objekat za jednu liniju nagore.
     button_fontfile_select_text: "..."
@@ -427,6 +422,8 @@ rs:
     mcmd_paste_text: Убаци
     mcmd_picture_accelText: Ctrl+i
     mcmd_picture_text: Слика
+    mcmd_redo_accelText: Ctrl-Y
+    mcmd_redo_text: Понови
     mcmd_rs_text: _српски
     mcmd_save_accelText: Ctrl+S
     mcmd_save_as_accelText: Shift-Ctrl-S
@@ -435,6 +432,8 @@ rs:
     mcmd_text_accelText: Ctrl+T
     mcmd_text_text: _Текст
     mcmd_textstyle_text: _Стил текста
+    mcmd_undo_accelText: Ctrl-Z
+    mcmd_undo_text: Опозови
     mcmd_vertical_text: _Векторац
     menutitle_datei_text: _Датотека
     menutitle_edit_text: Уреди
@@ -500,6 +499,7 @@ rs:
 
     %{e}
   question_dialog_caption: Избор режима (молимо притисните подвучено слово)
+  redo_name: 'Понови: %{label}'
   save_layout_file_dialog_caption: Сачувај
   save_layout_file_dialog_question:
   - Сачувај датотеку
@@ -510,6 +510,17 @@ rs:
   tab_layout_header: "&Распоред"
   tab_printer_header: Штампач
   text_color_dialog_caption: Боја текста
+  undo_add_object: "Додај %{typ}"
+  undo_copy_objects: Копирај објекте
+  undo_cut_objects: Исеци
+  undo_delete_objects: Обриши објекте
+  undo_layout_property: Промени подешавање изгледа
+  undo_move_objects: Помери
+  undo_name: 'Опозови: %{label}'
+  undo_object_property: Промени својство објекта
+  undo_paste_objects: Убаци
+  undo_printer_property: Промени подешавање штампача
+  undo_reorder_objects: Промени редослед
   unknwon_error_message: |-
     Нажалост, дошло је до грешке:
 

@@ -5,7 +5,7 @@ module Mcc2
     def variable_insertion_button_clicked(menubutton, textfield)
       if (dm = @layout.dataman)
         menupane = menubutton.menu
-        menupane.each_child { |ch| menupane.removeChild(ch) }
+        menupane.each_child(&:delete)
         [dm.data_headers, dm.meta_headers].each_with_index do |headers, idx|
           FXMenuSeparator.new(menupane) if idx > 0
           headers.each do |col|

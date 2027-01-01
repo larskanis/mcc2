@@ -7,6 +7,7 @@ module Mcc2
   autoload :GeneratePreview, "mcc2/generate_preview"
   autoload :LayoutFile, "mcc2/layout_file"
   autoload :Layout, "mcc2/layout"
+  autoload :LayoutChange, "mcc2/layout_change"
   autoload :Layoutview, "mcc2/layoutview"
   autoload :Locales, "mcc2/locales"
   autoload :Mcc2Gui, "mcc2/mcc2gui"
@@ -174,6 +175,9 @@ module Mcc2
   S_CHIPPARAMS = "chipparams"
   S_PRINTERTYPE = "printertype"
 
+  # Printer attributes
+  # In lib/mcc2/printerview.rb they are grepped by
+  # PRINTER_ATTRIBUTE_PATTERN = /printer|cups|cx320/
   S_FILEPRINTER_SAVE_AS = "fileprinter_save_as"
   S_FILEPRINTER_DPI = "fileprinter_dpi"
   S_FILEPRINTER_PAGE_LABEL = "fileprinter_page_label"
@@ -203,6 +207,7 @@ module Mcc2
   S_CX320_PRINTER_NR = "cx320_printer_nr"
   S_CX320_PARALLEL_PRINT = "cx320_parallel_print"
   S_CX320_CONFIG = "cx320_config"
+  # End of printer attributes
 
   S_FRONT_FLIP = "front_flip"
   S_FRONT_FLOP = "front_flop"

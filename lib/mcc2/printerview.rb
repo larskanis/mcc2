@@ -30,26 +30,26 @@ module Mcc2
 
       @combobox_printertype.connect(SEL_COMMAND) { combobox_printertype_changed }
       @textfield_file_save_as.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_FILEPRINTER_SAVE_AS, @textfield_file_save_as.text)
+        attr_changed(S_FILEPRINTER_SAVE_AS, @textfield_file_save_as.text, merge: true)
       }
       # Button für das Auswählen einer Datenquelle an Textfeld knüpfen
       @layout.connect_filebutton_to_textfield(@button_file_save_as, @textfield_file_save_as,
         filepatterns: ["JPEG 24 Bit (*.jpeg)", "Portable Netork Graphics 24 Bit (*.png)", "TIFF (*.tiff)"])
       @spinner_file_dpi.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_FILEPRINTER_DPI, @spinner_file_dpi.value.to_s)
+        attr_changed(S_FILEPRINTER_DPI, @spinner_file_dpi.value.to_s, merge: true)
       }
       @textfield_file_page_label.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_FILEPRINTER_PAGE_LABEL, @textfield_file_page_label.text)
+        attr_changed(S_FILEPRINTER_PAGE_LABEL, @textfield_file_page_label.text, merge: true)
       }
       @menubutton_file_page_label.connect(SEL_LEFTBUTTONPRESS) { variable_insertion_button_clicked(@menubutton_file_page_label, @textfield_file_page_label) }
 
       @combobox_linux_printer.connect(SEL_COMMAND) do
         prname = @combobox_linux_printer.getItemData(@combobox_linux_printer.currentItem)
         linux_cups_printer_changed(prname)
-        changed_attributes if @layout_file.set_attr_value(S_LINUX_CUPS_PRINTER, prname)
+        attr_changed(S_LINUX_CUPS_PRINTER, prname)
       end
       @spinner_linux_cups_dpi.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_LINUX_CUPS_DPI, @spinner_linux_cups_dpi.value.to_s)
+        attr_changed(S_LINUX_CUPS_DPI, @spinner_linux_cups_dpi.value.to_s, merge: true)
       }
       @combobox_gdi_printer.connect(SEL_COMMAND) { gdi_combobox_changed(@combobox_gdi_printer, S_GDIPRINTER_NAME, S_GDIPRINTER_INITDATA) }
       @button_gdi_printersetup.connect(SEL_COMMAND) { gdi_printersetup_pressed(@combobox_gdi_printer, S_GDIPRINTER_INITDATA) }
@@ -69,16 +69,16 @@ module Mcc2
         end
       end
       @textfield_cab_host.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_CABPRINTER_HOST, @textfield_cab_host.text)
+        attr_changed(S_CABPRINTER_HOST, @textfield_cab_host.text, merge: true)
       }
       @spinner_cab_port.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_CABPRINTER_PORT, @spinner_cab_port.value.to_s)
+        attr_changed(S_CABPRINTER_PORT, @spinner_cab_port.value.to_s, merge: true)
       }
       @spinner_cab_dpi.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_CABPRINTER_DPI, @spinner_cab_dpi.value.to_s)
+        attr_changed(S_CABPRINTER_DPI, @spinner_cab_dpi.value.to_s, merge: true)
       }
       @text_cab_page_commands.connect(SEL_CHANGED) {
-        changed_attributes if @layout_file.set_attr_value(S_CABPRINTER_PAGE_COMMANDS, @text_cab_page_commands.text)
+        attr_changed(S_CABPRINTER_PAGE_COMMANDS, @text_cab_page_commands.text, merge: true)
       }
       @button_cab_info.connect(SEL_COMMAND) { cab_send_command("\es\r\n") { |s| s.read(9) } }
       @button_cab_extended_info.connect(SEL_COMMAND) { cab_send_command("\ez\r\n") { |s| s.gets("\r") } }
@@ -87,23 +87,23 @@ module Mcc2
       @button_cab_cancel_jobs.connect(SEL_COMMAND) { cab_send_command("\et\r\n") }
 
       @textfield_epl_device.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_EPLPRINTER_DEVICE, @textfield_epl_device.text)
+        attr_changed(S_EPLPRINTER_DEVICE, @textfield_epl_device.text, merge: true)
       }
       @text_epl_page_commands.connect(SEL_CHANGED) {
-        changed_attributes if @layout_file.set_attr_value(S_EPLPRINTER_PAGE_COMMANDS, @text_epl_page_commands.text)
+        attr_changed(S_EPLPRINTER_PAGE_COMMANDS, @text_epl_page_commands.text, merge: true)
       }
       @spinner_epl_dpi.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_EPLPRINTER_DPI, @spinner_epl_dpi.value.to_s)
+        attr_changed(S_EPLPRINTER_DPI, @spinner_epl_dpi.value.to_s, merge: true)
       }
 
       @textfield_ttp343_device.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_TTP34XPRINTER_DEVICE, @textfield_ttp343_device.text)
+        attr_changed(S_TTP34XPRINTER_DEVICE, @textfield_ttp343_device.text, merge: true)
       }
       @text_ttp343_page_commands.connect(SEL_CHANGED) {
-        changed_attributes if @layout_file.set_attr_value(S_TTP34XPRINTER_PAGE_COMMANDS, @text_ttp343_page_commands.text)
+        attr_changed(S_TTP34XPRINTER_PAGE_COMMANDS, @text_ttp343_page_commands.text, merge: true)
       }
       @spinner_ttp343_dpi.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_TTP34XPRINTER_DPI, @spinner_ttp343_dpi.value.to_s)
+        attr_changed(S_TTP34XPRINTER_DPI, @spinner_ttp343_dpi.value.to_s, merge: true)
       }
 
       @combobox_cx320_driver.appendItem("LIBUSB", "CX320_USB")
@@ -111,7 +111,7 @@ module Mcc2
       @combobox_cx320_driver.appendItem("Simulation", "CX320_SIMU")
       @combobox_cx320_driver.connect(SEL_COMMAND) { combobox_changed(@combobox_cx320_driver, S_CX320_DRIVER) }
       @spinner_cx320_printer_nr.connect(SEL_COMMAND) {
-        changed_attributes if @layout_file.set_attr_value(S_CX320_PRINTER_NR, @spinner_cx320_printer_nr.value.to_s)
+        attr_changed(S_CX320_PRINTER_NR, @spinner_cx320_printer_nr.value.to_s, merge: true)
       }
       @combobox_cx320_parallel_print.appendItem(I18n.t(:on, default: "Ein"), "on")
       @combobox_cx320_parallel_print.appendItem(I18n.t(:off, default: "Aus"), "off")
@@ -159,17 +159,29 @@ module Mcc2
       end
     end
 
+    # Set an attribute in the layout file and record it for undo
+    def attr_changed(attr, value, merge: false)
+      commit_change(merge_key: merge ? attr : nil) do
+        changed_attributes if @layout_file.set_attr_value(attr, value)
+      end
+    end
+
+    private def commit_change(merge_key: nil, &)
+      @layout.commit_change(I18n.t(:undo_printer_property, default: "Druckereinstellung ändern"), merge_key:, &)
+    end
+
     def combobox_changed(combobox, attr)
       data = combobox.getItemData(combobox.currentItem)
-      if @layout_file.set_attr_value(attr, data)
-        changed_attributes
-      end
+      attr_changed(attr, data)
     end
 
     def gdi_combobox_changed(combobox, attr, attr_initdata)
       data = combobox.getItemData(combobox.currentItem)
-      @layout_file.set_attr_value(attr, data)
-      @layout_file.set_binary_attr(attr_initdata, "")
+      commit_change do
+        name_changed = @layout_file.set_attr_value(attr, data)
+        initdata_changed = @layout_file.set_binary_attr(attr_initdata, "")
+        changed_attributes if name_changed || initdata_changed
+      end
     end
 
     def combobox_printertype_changed
@@ -178,9 +190,7 @@ module Mcc2
       @tabbook_printers.childAtIndex(prdesc.tab_idx * 2).shown = true
 
       if @layout_file
-        if @layout_file.set_attr_value(S_PRINTERTYPE, prdesc.class_name)
-          changed_attributes
-        end
+        attr_changed(S_PRINTERTYPE, prdesc.class_name)
         send :"selected_#{prdesc.class_name}"
       end
 
@@ -222,7 +232,9 @@ module Mcc2
           FXMessageBox.error(@parent.app, MBOX_OK, I18n.t(:gdi_printer_error_at_setup, default: "Fehler beim Einrichten des Druckers"), e.to_s)
         end
         if devmod
-          changed_attributes if @layout_file.set_binary_attr(attr, devmod.pointer.read_bytes(devmod.pointer.size))
+          commit_change do
+            changed_attributes if @layout_file.set_binary_attr(attr, devmod.pointer.read_bytes(devmod.pointer.size))
+          end
         end
       end
     end
@@ -336,7 +348,7 @@ module Mcc2
         text = combo_val.text
         h[combo_key.text] = text unless text.empty?
       end
-      changed_attributes if @layout_file.set_attr_value(S_LINUX_CUPS_OPTIONS, JSON.dump(opts))
+      attr_changed(S_LINUX_CUPS_OPTIONS, JSON.dump(opts))
     end
 
     def selected_PrinterZebra
@@ -414,9 +426,7 @@ module Mcc2
         end
       end
 
-      @packer_cx320_config.children.each do |ch|
-        @packer_cx320_config.removeChild(ch)
-      end
+      @packer_cx320_config.each_child(&:delete)
 
       Fox::FXMatrix.new(@packer_cx320_config, 2, Fox::MATRIX_BY_COLUMNS) do |matrix|
         attrs.each do |attr, checked|
@@ -506,7 +516,7 @@ module Mcc2
       end
 
       if hash != config
-        changed_attributes if @layout_file.set_attr_value(S_CX320_CONFIG, hash.to_json)
+        attr_changed(S_CX320_CONFIG, hash.to_json)
       end
     end
 
@@ -527,9 +537,11 @@ module Mcc2
     end
 
     def cx320_set_defaults
-      if @layout_file.set_attr_value(S_CX320_CONFIG, "{}")
-        cx320_update_config_widgets
-        changed_attributes
+      commit_change do
+        if @layout_file.set_attr_value(S_CX320_CONFIG, "{}")
+          cx320_update_config_widgets
+          changed_attributes
+        end
       end
     end
 
@@ -551,11 +563,28 @@ module Mcc2
       combobox_printertype_changed if active
     end
 
+    PRINTER_ATTRIBUTE_PATTERN = /printer|cups|cx320/
+
+    # All settings shown in this view
+    def printer_attributes
+      @layout_file.attributes.keys.grep(PRINTER_ATTRIBUTE_PATTERN).to_h { |attr| [attr, @layout_file.get_attr_value(attr)] }
+    end
+
+    # Update all widgets after undo or redo
+    def refresh
+      fill_widgets(false)
+      combobox_printertype_changed
+    end
+
     attr_reader :layout_file
     def layout_file= file
       @layout_file = file
+      fill_widgets
+    end
+
+    private def fill_widgets(notify = true)
       pd = PrinterDescriptions.find { |d| @layout_file.get_attr_value(S_PRINTERTYPE) == d.class_name }
-      Layout.set_combobox_by_data(@combobox_printertype, pd)
+      Layout.set_combobox_by_data(@combobox_printertype, pd, notify)
 
       @textfield_file_save_as.text = @layout_file.get_attr_value(S_FILEPRINTER_SAVE_AS)
       @spinner_file_dpi.value = @layout_file.get_attr_value(S_FILEPRINTER_DPI).to_i

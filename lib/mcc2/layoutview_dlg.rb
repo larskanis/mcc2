@@ -98,7 +98,7 @@ class Dialogbox_layoutview
                 w_button_delete.width = 67
                 w_button_delete.height = 24
                 w_button_delete.text = I18n.t("button_delete_text", scope: "dialogbox_layoutview", default: "löschen")
-                w_button_delete.tipText = I18n.t("button_delete_tipText", scope: "dialogbox_layoutview", default: "Löscht das selektierte Objekt nach Bestätigung einer Sicherheistabfrage.")
+                w_button_delete.tipText = I18n.t("button_delete_tipText", scope: "dialogbox_layoutview", default: "Löscht die selektierten Objekte (Taste Entf)")
                 w_button_delete.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Matrix.new(@verticalframe_steuerung) { |w_matrix97|
