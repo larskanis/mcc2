@@ -13,7 +13,6 @@ module Mcc2
         @parent = parent
         # The render thread must not access @parent, since it is deleted when the layout is closed
         @app = parent.app
-        @stopped = false
         @layout = layout
         @selected_object_ids = []
         @render_queue = nil
@@ -156,14 +155,13 @@ module Mcc2
         start_preview_timer
       end
 
-      # Stop drawing and end the render thread. Must be called before the widgets are deleted.
+      # End the render thread. Must be called before the widgets are deleted.
       def stop
-        @stopped = true
         @render_queue&.push(nil)
       end
 
       def start_preview_timer
-        return if @stopped || !@draw_preview_at
+        return unless @draw_preview_at
 
         @render_queue ||= Queue.new
         @render_thread ||= Thread.new do
@@ -188,7 +186,7 @@ module Mcc2
 
         delay = @draw_preview_at - Time.now
         @app.addTimeout((delay > 0) ? delay * 1000 : 0) do
-          if @draw_preview_at && !@render_running && !@stopped
+          if @draw_preview_at && !@render_running && !@parent.deleted?
             if Time.now >= @draw_preview_at
               @draw_preview_at = nil
               @render_running = true

@@ -19,7 +19,6 @@ module Mcc2
     def initialize(parent, mdititle, filename: nil, xpath_changes: {}, new_file: false)
       @parent = parent
       @app = parent.app
-      @closed = false
       @mdititle = mdititle
       begin
         require "ruby-zint"
@@ -83,7 +82,7 @@ module Mcc2
 
       @parent.connect(SEL_CLOSE) do |sender, selector, data|
         if can_close?
-          stop_background_work
+          @preview.stop
           0 # let FOX close and delete the window
         else
           1
@@ -183,7 +182,7 @@ module Mcc2
 
     # Close the window without asking to save changes
     def close
-      stop_background_work
+      @preview.stop
       @parent.close
     end
 
@@ -191,13 +190,8 @@ module Mcc2
     # So they must use this method to access widgets. The block is not executed after closing.
     def run_on_ui_thread
       @app.runOnUiThread do
-        yield unless @closed
+        yield unless @parent.deleted?
       end
-    end
-
-    private def stop_background_work
-      @closed = true
-      @preview.stop
     end
 
     def load_from_xml(filename, xpath_changes)
@@ -343,7 +337,7 @@ module Mcc2
     # +merge_key+:: Subsequent changes with equal merge_key are merged to one step.
     #               This is to not record each single key press.
     def commit_change(label, merge_key: nil)
-      return yield unless @recording
+      return yield unless recording?
 
       revision = @layout_file.revision
       before = LayoutChange::State.new(@xml_snapshot, selected_object_ids)
@@ -364,11 +358,11 @@ module Mcc2
     end
 
     def undo
-      finish_undo_redo if @recording && @undo_list.undo
+      finish_undo_redo if recording? && @undo_list.undo
     end
 
     def redo
-      finish_undo_redo if @recording && @undo_list.redo
+      finish_undo_redo if recording? && @undo_list.redo
     end
 
     # Description of the next undo step or nil if there's nothing to undo
@@ -383,8 +377,6 @@ module Mcc2
 
     # Called by LayoutChange to switch to another state of the layout file
     def apply_state(state)
-      # Updating the widgets must not be recorded as a new change
-      @recording = false
       printer_attrs = @printerview.printer_attributes
       @xml_snapshot = state.xml_doc
       @layout_file.restore_snapshot(@xml_snapshot)
@@ -395,8 +387,11 @@ module Mcc2
       # Refreshing the printer settings is expensive, since it queries the printer driver
       @printerview.refresh if @printerview.printer_attributes != printer_attrs
       changed_attributes
-    ensure
-      @recording = true
+    end
+
+    # Updating the widgets while undo or redo must not be recorded as a new change
+    private def recording?
+      @recording && !@undo_list.busy?
     end
 
     private def finish_undo_redo

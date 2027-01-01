@@ -324,7 +324,7 @@ module Mcc2
 
     def data_edit_text_style(menubutton, textfield)
       menupane = menubutton.menu
-      menupane.each_child { |ch| menupane.removeChild(ch) }
+      menupane.each_child(&:delete)
       styles = @layout_file.sorted_graphic_object_list.select{|go| go.is_a?(LayoutObject::TextStyle) }
       styles.each do |style|
         col = style[GOA_NAME]

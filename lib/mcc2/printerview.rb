@@ -426,9 +426,7 @@ module Mcc2
         end
       end
 
-      @packer_cx320_config.children.each do |ch|
-        @packer_cx320_config.removeChild(ch)
-      end
+      @packer_cx320_config.each_child(&:delete)
 
       Fox::FXMatrix.new(@packer_cx320_config, 2, Fox::MATRIX_BY_COLUMNS) do |matrix|
         attrs.each do |attr, checked|
