@@ -447,6 +447,15 @@ en:
   'on': 'On'
   open_layout_file_dialog_caption: Open layout
   open_layout_file_warning: Warning while loading %{filename}
+  open_layout_font_substituted: |
+    The following fonts are not installed on this computer and are replaced by similar fonts with the same character widths:
+
+    %{fonts}
+
+    The new font is written to the layout file when it is saved.
+
+    Recommendation: Place a font file next to the layout file and select it as font "from font file".
+    Then the layout looks the same on every computer.
   open_layout_invalid_datasource_encoding: |
     The data source encoding set to '%{datasource_encoding}' is invalid.
 

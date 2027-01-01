@@ -65,8 +65,6 @@ module Mcc2
       height + card_margin_bottom + card_margin_top
     end
 
-    FontInfo = Data.define :font_family, :font_weight, :font_style, :font_stretch
-
     private def fontinfo_from_file(font_path)
       ttf = TTFunk::File.open(font_path)
 
@@ -134,24 +132,11 @@ module Mcc2
       end
       css_style = is_italic ? 'italic' : 'normal'
 
-      FontInfo.new(css_family, css_weight, css_style, css_width || '')
+      Fonts::FontInfo.new(css_family, css_weight, css_style, css_width || '')
     end
-
-    @@builtin_fonts = nil
-    def self.builtin_font_names
-      @@builtin_fonts ||= begin
-        fm = PangoCairo::FontMap.default
-        fm.families.flat_map do |f|
-          f.faces.map do |ff|
-            [ff.describe.to_s, FontInfo.new(f.name, ff.describe.weight.to_i, ff.describe.style.nick, ff.describe.stretch.nick)]
-          end
-        end.to_h.freeze
-      end
-    end
-    SvgDrawer.builtin_font_names
 
     def add_fonts_from_layout(layout_file)
-      @font_map ||= SvgDrawer.builtin_font_names.dup
+      @font_map ||= Fonts.installed.dup
       layout_file.sorted_id_list.each do |id|
         go = layout_file.find_graphic_object_by_id(id)
         font = go[GOA_FONT_TYP]

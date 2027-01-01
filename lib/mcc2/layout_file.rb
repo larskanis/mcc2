@@ -23,9 +23,9 @@ module Mcc2
     # is incremented with each change
     attr_reader :revision
 
-    def self.load_from_xml(*args)
+    def self.load_from_xml(*args, **opts)
       o = new
-      o.load_from_xml(*args)
+      o.load_from_xml(*args, **opts)
       o
     end
     #---------------------------------------------------------------------------------------------------------
@@ -181,7 +181,8 @@ PRINT 1
     # lädt das XML-File und initialisiert die entsprechenden Variablen und Objekte
     # ==== Parameter
     # +filename+:: der NAme des XML-Files in welchem die Layout-Spezifikation gespeichert werden soll
-    def load_from_xml(filename, xpath_changes = {})
+    # +parent_files+:: absolute paths of the layouts in which this one is embedded
+    def load_from_xml(filename, xpath_changes = {}, parent_files: [])
       return nil if filename == ""
 
       @filename = filename
@@ -288,6 +289,7 @@ PRINT 1
             end
             fontsize = go[GOA_FONT_HEIGHT].to_f
             begin
+              font = Fonts.substitute_name(font) || font
               font_info = get_font_info(font, go)
             rescue Printer::Base::ResourceNotFoundError
               # ignore font error in the migration because
@@ -388,6 +390,9 @@ PRINT 1
           end
         end
       end
+
+      substitute_missing_fonts
+      add_warnings_of_embedded_layouts(parent_files + [File.expand_path(filename)])
     end
 
     def ensure_magsripe_attrs
@@ -493,6 +498,8 @@ PRINT 1
     # Object [XML-Node]
     def add_object(typ)
       o = LayoutObject::Graphic.get_object_by_typ(typ)
+      # Use a font that is available on this computer
+      o.go_attributes[GOA_FONT_TYP]&.attr_value = Fonts.default_name
       id = get_new_id
       node = @xml_doc.at_xpath("//#{S_ROOT}/#{GRAPHICOBJECTS}")
       go = Nokogiri::XML::Node.new(GRAPHICOBJECT, @xml_doc)
@@ -795,6 +802,49 @@ PRINT 1
       end
       # Avoid deny of service by too many records
       [9999, max_pages].min
+    end
+
+    # Replace all fonts which are not installed by a similar font and add a warning about them
+    private def substitute_missing_fonts
+      substitutions = sorted_graphic_object_list.filter_map do |go|
+        font = go[GOA_FONT_TYP]
+        substitute = Fonts.substitute_name(font)
+        next unless substitute
+
+        go[GOA_FONT_TYP] = substitute
+        ["'#{font}' -> '#{substitute}'", go[GOA_NAME]]
+      end
+      return if substitutions.empty?
+
+      fonts = substitutions.group_by(&:first).map do |fonts_text, list|
+        "#{fonts_text}: #{list.map(&:last).join(", ")}"
+      end.join("\n")
+
+      @warnings << I18n.t(:open_layout_font_substituted, default: <<~EOT, fonts:)
+        Folgende Schriftarten sind auf diesem Computer nicht installiert und werden durch ähnliche Schriftarten mit gleicher Zeichenbreite ersetzt:
+
+        %{fonts}
+
+        Beim Speichern wird die neue Schriftart in die Layout-Datei übernommen.
+
+        Empfehlung: Legen Sie eine Font-Datei neben die Layout-Datei und wählen Sie diese als Schriftart "aus Font-Datei" aus.
+        Dann sieht das Layout auf jedem Computer gleich aus.
+      EOT
+    end
+
+    # +files+:: absolute paths of this layout and its parents, to not recurse endless
+    private def add_warnings_of_embedded_layouts(files)
+      paths = sorted_graphic_object_list.grep(LayoutObject::Embed).map { |go| expand_path(go[GOA_DATA].to_s) }
+      (paths.uniq - files).each do |path|
+        next unless FileTest.file?(path)
+
+        begin
+          warnings = LayoutFile.load_from_xml(path, xpath_changes, parent_files: files).warnings
+        rescue StandardError
+          next # Errors of embedded layouts are reported when they are drawn
+        end
+        @warnings.concat(warnings.map { |warning| "#{File.basename(path)}:\n#{warning}" })
+      end
     end
 
     def expand_non_path(path)

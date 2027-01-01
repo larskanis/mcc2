@@ -1,6 +1,7 @@
 module Mcc2
   autoload :DebugTools, "mcc2/debug_tools"
   autoload :Dataview, "mcc2/dataview"
+  autoload :Fonts, "mcc2/fonts"
   autoload :FXSelectionDialog, "mcc2/fxselection_dialog"
   autoload :FxColoredItem, "mcc2/fx_colored_item"
   autoload :FxHelpers, "mcc2/fx_helpers"
