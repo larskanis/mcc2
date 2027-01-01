@@ -786,7 +786,7 @@ module Mcc2
       label = if action == :cut
         I18n.t(:undo_cut_objects, default: "Cut")
       else
-        I18n.t(:undo_paste_objects, default: "Insert")
+        I18n.t(:undo_paste_objects, default: "Paste")
       end
       @layout.commit_change(label) { execute_clipboard_action(action) }
     end

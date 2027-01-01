@@ -10,11 +10,11 @@ module Mcc2
     end
 
     def self.unkown_error_message(e)
-      I18n.t(:unknwon_error_message, default: "Unfortunately an error happend:\n\n%{e} %{klass}", e:, klass: e.class)
+      I18n.t(:unknwon_error_message, default: "Unfortunately an error occurred:\n\n%{e} %{klass}", e:, klass: e.class)
     end
 
     def self.write_exception(source, e)
-      write_log_file(source, I18n.t(:unknwon_error_message_exc, default: "Unfortunately an error happend:\n\n%{e} (%{klass})\n%{backtrace}", e:, klass: e.class, backtrace: e.backtrace.join("\n")))
+      write_log_file(source, I18n.t(:unknwon_error_message_exc, default: "Unfortunately an error occurred:\n\n%{e} (%{klass})\n%{backtrace}", e:, klass: e.class, backtrace: e.backtrace.join("\n")))
     end
   end
 end

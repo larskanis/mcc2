@@ -105,7 +105,7 @@ class Dialogbox_dataview
                 w_textfield_search.width = 401
                 w_textfield_search.height = 21
                 w_textfield_search.numColumns = 10
-                w_textfield_search.tipText = I18n.t("textfield_search_tipText", scope: "dialogbox_dataview", default: "By entering a character string, all displayed fields\n are searched and highlighted. Pressing the Enter\n key multiple times jumps to the next match.")
+                w_textfield_search.tipText = I18n.t("textfield_search_tipText", scope: "dialogbox_dataview", default: "Enter a text to search for and highlight it in all displayed fields.\nPress the Enter key repeatedly to jump to the next match.")
               }
               FX::Label.new(@matrix_printbuttons) { |w_label_selected|
                 @label_selected = w_label_selected
@@ -136,7 +136,7 @@ class Dialogbox_dataview
                 w_button_select_all.width = 28
                 w_button_select_all.height = 23
                 w_button_select_all.text = I18n.t("button_select_all_text", scope: "dialogbox_dataview", default: "all")
-                w_button_select_all.tipText = I18n.t("button_select_all_tipText", scope: "dialogbox_dataview", default: "select all data sets")
+                w_button_select_all.tipText = I18n.t("button_select_all_tipText", scope: "dialogbox_dataview", default: "select all records")
               }
               FX::Button.new(@matrix18) { |w_button_deselect_all|
                 @button_deselect_all = w_button_deselect_all
@@ -183,7 +183,7 @@ class Dialogbox_dataview
                 w_button_stop_printing.width = 40
                 w_button_stop_printing.height = 23
                 w_button_stop_printing.text = I18n.t("button_stop_printing_text", scope: "dialogbox_dataview", default: "Stop")
-                w_button_stop_printing.tipText = I18n.t("button_stop_printing_tipText", scope: "dialogbox_dataview", default: "Stop printing according to the current map")
+                w_button_stop_printing.tipText = I18n.t("button_stop_printing_tipText", scope: "dialogbox_dataview", default: "Stop printing after the current card")
               }
             }
             FX::IconList.new(@verticalframe_datalist) { |w_iconlist_data|

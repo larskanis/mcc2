@@ -185,7 +185,7 @@ class MainWindow
                 w_mcmd_paste.width = 164
                 w_mcmd_paste.height = 19
                 w_mcmd_paste.accelText = I18n.t("mcmd_paste_accelText", scope: "mainWindow", default: "Ctrl+V")
-                w_mcmd_paste.text = I18n.t("mcmd_paste_text", scope: "mainWindow", default: "_Insert")
+                w_mcmd_paste.text = I18n.t("mcmd_paste_text", scope: "mainWindow", default: "_Paste")
                 w_mcmd_paste.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::MenuSeparator.new(@menupane_edit) { |w_menuseparator25|
@@ -310,7 +310,7 @@ class MainWindow
                 w_mcmd_embed.y = 97
                 w_mcmd_embed.width = 0
                 w_mcmd_embed.height = 19
-                w_mcmd_embed.text = I18n.t("mcmd_embed_text", scope: "mainWindow", default: "_Layout-X-fold")
+                w_mcmd_embed.text = I18n.t("mcmd_embed_text", scope: "mainWindow", default: "Embedded _layout")
                 w_mcmd_embed.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
             }

@@ -62,7 +62,7 @@ class Dialogbox_layoutview
                 w_button_down.width = 67
                 w_button_down.height = 24
                 w_button_down.text = I18n.t("button_down_text", scope: "dialogbox_layoutview", default: "down v")
-                w_button_down.tipText = I18n.t("button_down_tipText", scope: "dialogbox_layoutview", default: "This button moves the object up one line.")
+                w_button_down.tipText = I18n.t("button_down_tipText", scope: "dialogbox_layoutview", default: "This button moves the object down one line.")
                 w_button_down.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
               }
               FX::Packer.new(@verticalframe_steuerung) { |w_packer1|
@@ -131,7 +131,7 @@ class Dialogbox_layoutview
                   w_button_move_up.width = 17
                   w_button_move_up.height = 22
                   w_button_move_up.text = I18n.t("button_move_up_text", scope: "dialogbox_layoutview", default: "↑")
-                  w_button_move_up.tipText = I18n.t("button_move_up_tipText", scope: "dialogbox_layoutview", default: "move marked objects\nalso using cursor keys\n0.1mm with Shift key\n10mm with Ctrl key")
+                  w_button_move_up.tipText = I18n.t("button_move_up_tipText", scope: "dialogbox_layoutview", default: "move selected objects\nalso using arrow keys\n0.1mm with Shift key\n10mm with Ctrl key")
                   w_button_move_up.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Packer.new(@matrix97) { |w_packer75|
@@ -153,7 +153,7 @@ class Dialogbox_layoutview
                   w_button_move_left.width = 17
                   w_button_move_left.height = 22
                   w_button_move_left.text = I18n.t("button_move_left_text", scope: "dialogbox_layoutview", default: "←")
-                  w_button_move_left.tipText = I18n.t("button_move_left_tipText", scope: "dialogbox_layoutview", default: "move selected objects\nalso using cursor keys\n0.1mm with Shift key\n10mm with Ctrl key")
+                  w_button_move_left.tipText = I18n.t("button_move_left_tipText", scope: "dialogbox_layoutview", default: "move selected objects\nalso using arrow keys\n0.1mm with Shift key\n10mm with Ctrl key")
                   w_button_move_left.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Button.new(@matrix97) { |w_button_move_down|
@@ -312,7 +312,7 @@ class Dialogbox_layoutview
                   w_checkbutton_contactless.width = 17
                   w_checkbutton_contactless.height = 17
                   w_checkbutton_contactless.text = I18n.t("checkbutton_contactless_text", scope: "dialogbox_layoutview", default: "")
-                  w_checkbutton_contactless.tipText = I18n.t("checkbutton_contactless_tipText", scope: "dialogbox_layoutview", default: "Activate this box if a contactless chip is to be personalized for the card. ")
+                  w_checkbutton_contactless.tipText = I18n.t("checkbutton_contactless_tipText", scope: "dialogbox_layoutview", default: "Activate this box if a contactless chip is to be personalized on the card.")
                   w_checkbutton_contactless.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                 }
                 FX::Label.new(@matrix153) { |w_label_contact|
@@ -396,7 +396,7 @@ class Dialogbox_layoutview
                     w_textfield_page_width.width = 172
                     w_textfield_page_width.height = 22
                     w_textfield_page_width.numColumns = 10
-                    w_textfield_page_width.tipText = I18n.t("textfield_page_width_tipText", scope: "dialogbox_layoutview", default: "This value shifts the entire print image along the Y-axis.")
+                    w_textfield_page_width.tipText = I18n.t("textfield_page_width_tipText", scope: "dialogbox_layoutview", default: "Width of the page in mm.")
                     w_textfield_page_width.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::TextField.new(@horizontalframe719) { |w_textfield_page_height|
@@ -409,7 +409,7 @@ class Dialogbox_layoutview
                     w_textfield_page_height.width = 173
                     w_textfield_page_height.height = 22
                     w_textfield_page_height.numColumns = 10
-                    w_textfield_page_height.tipText = I18n.t("textfield_page_height_tipText", scope: "dialogbox_layoutview", default: "This value shifts the entire print image along the Y-axis.")
+                    w_textfield_page_height.tipText = I18n.t("textfield_page_height_tipText", scope: "dialogbox_layoutview", default: "Height of the page in mm.")
                     w_textfield_page_height.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@horizontalframe719) { |w_label_page_size_mm|
@@ -1119,7 +1119,7 @@ class Dialogbox_layoutview
                     w_textfield_y.width = 66
                     w_textfield_y.height = 22
                     w_textfield_y.numColumns = 10
-                    w_textfield_y.tipText = I18n.t("textfield_y_tipText", scope: "dialogbox_layoutview", default: "This value indicates the distance of the object from the top edge of the map, measured in mm.\nFor text fields, this value is measured from the top edge of the text.\nThe value can be set from a data source, for example: {posy[0,9]|5}")
+                    w_textfield_y.tipText = I18n.t("textfield_y_tipText", scope: "dialogbox_layoutview", default: "This value indicates the distance of the object from the top edge of the card, measured in mm.\nFor text fields, this value is measured from the top edge of the text.\nThe value can be set from a data source, for example: {posy[0,9]|5}")
                     w_textfield_y.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_posit_mm|
@@ -1168,7 +1168,7 @@ class Dialogbox_layoutview
                     w_textfield_height.width = 66
                     w_textfield_height.height = 22
                     w_textfield_height.numColumns = 10
-                    w_textfield_height.tipText = I18n.t("textfield_height_tipText", scope: "dialogbox_layoutview", default: "This value indicates the height of the object in mm.\nThe value can be set from a data source using, for example: {posx[0,9]|10}")
+                    w_textfield_height.tipText = I18n.t("textfield_height_tipText", scope: "dialogbox_layoutview", default: "The maximum height of the object.\nFor text, this can be left blank if the text should not be limited downwards.\nThe value can be set from a data source, for example: {objh[0,9]|20}")
                     w_textfield_height.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_size_empty|
@@ -1249,7 +1249,7 @@ class Dialogbox_layoutview
                     w_spinner_seiten_nr.width = 38
                     w_spinner_seiten_nr.height = 22
                     w_spinner_seiten_nr.numColumns = 3
-                    w_spinner_seiten_nr.tipText = I18n.t("spinner_seiten_nr_tipText", scope: "dialogbox_layoutview", default: "This value specifies which side of the object is to be printed. For cards, no. 1 is the front and no. 2 is the rear. Please note! If duplex printing is not set in the printer driver, 2 cards will be printed.")
+                    w_spinner_seiten_nr.tipText = I18n.t("spinner_seiten_nr_tipText", scope: "dialogbox_layoutview", default: "This value specifies the side on which the object is to be printed. For cards, no. 1 is the front and no. 2 is the rear. Please note! If duplex printing is not set in the printer driver, 2 cards will be printed.")
                     w_spinner_seiten_nr.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@matrix2) { |w_label_layer|
@@ -1651,7 +1651,7 @@ class Dialogbox_layoutview
                     w_spinner_barcode_option_1.width = 53
                     w_spinner_barcode_option_1.height = 22
                     w_spinner_barcode_option_1.numColumns = 3
-                    w_spinner_barcode_option_1.tipText = I18n.t("spinner_barcode_option_1_tipText", scope: "dialogbox_layoutview", default: "Symbol specific options.\nThis is for example:\nQR code: ECC level 1 to 4\n\nSee further description at: https://zint.org.uk/manual/chapter/6/\n")
+                    w_spinner_barcode_option_1.tipText = I18n.t("spinner_barcode_option_1_tipText", scope: "dialogbox_layoutview", default: "Symbol specific options.\nFor example:\nQR code: ECC level 1 to 4\n\nSee further description at: https://zint.org.uk/manual/chapter/6/\n")
                     w_spinner_barcode_option_1.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                   FX::Label.new(@horizontalframe134) { |w_label_barcode_option_2|
@@ -1739,7 +1739,7 @@ class Dialogbox_layoutview
                     w_spinner_barcode_height.width = 57
                     w_spinner_barcode_height.height = 22
                     w_spinner_barcode_height.numColumns = 3
-                    w_spinner_barcode_height.tipText = I18n.t("spinner_barcode_height_tipText", scope: "dialogbox_layoutview", default: "Relationship between barcode height and text height.")
+                    w_spinner_barcode_height.tipText = I18n.t("spinner_barcode_height_tipText", scope: "dialogbox_layoutview", default: "Ratio between barcode height and text height.")
                     w_spinner_barcode_height.shadowColor = Fox::FXRGBA(128, 128, 128, 255)
                   }
                 }
@@ -1889,7 +1889,7 @@ class Dialogbox_layoutview
                     w_label_box_corner_radius_mm.width = 24
                     w_label_box_corner_radius_mm.height = 20
                     w_label_box_corner_radius_mm.text = I18n.t("label_box_corner_radius_mm_text", scope: "dialogbox_layoutview", default: "mm")
-                    w_label_box_corner_radius_mm.tipText = I18n.t("label_box_corner_radius_mm_tipText", scope: "dialogbox_layoutview", default: "Do not scale the barcode, but\nadjust it to the printer resolution.\nIn the preview, the adjustment is made\nto the DPI specification above the preview.\nEnable for better readability.\n")
+                    w_label_box_corner_radius_mm.tipText = I18n.t("label_box_corner_radius_mm_tipText", scope: "dialogbox_layoutview", default: "Radius of the rounded corners in mm.")
                   }
                 }
               }

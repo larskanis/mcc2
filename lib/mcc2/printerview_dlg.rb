@@ -95,7 +95,7 @@ class Dialogbox_printerview
                   w_button_gdi_printersetup.width = 68
                   w_button_gdi_printersetup.height = 26
                   w_button_gdi_printersetup.text = I18n.t("button_gdi_printersetup_text", scope: "dialogbox_printerview", default: "Setup")
-                  w_button_gdi_printersetup.tipText = I18n.t("button_gdi_printersetup_tipText", scope: "dialogbox_printerview", default: "File selection")
+                  w_button_gdi_printersetup.tipText = I18n.t("button_gdi_printersetup_tipText", scope: "dialogbox_printerview", default: "Opens the setup dialog of the printer")
                 }
               }
             }
@@ -371,8 +371,8 @@ class Dialogbox_printerview
                   w_button_zebra_printersetup.y = 4
                   w_button_zebra_printersetup.width = 68
                   w_button_zebra_printersetup.height = 26
-                  w_button_zebra_printersetup.text = I18n.t("button_zebra_printersetup_text", scope: "dialogbox_printerview", default: "Setting up")
-                  w_button_zebra_printersetup.tipText = I18n.t("button_zebra_printersetup_tipText", scope: "dialogbox_printerview", default: "File selection")
+                  w_button_zebra_printersetup.text = I18n.t("button_zebra_printersetup_text", scope: "dialogbox_printerview", default: "Setup")
+                  w_button_zebra_printersetup.tipText = I18n.t("button_zebra_printersetup_tipText", scope: "dialogbox_printerview", default: "Opens the setup dialog of the printer")
                   w_button_zebra_printersetup.backColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_printersetup.baseColor = Fox::FXRGBA(226, 226, 226, 255)
                   w_button_zebra_printersetup.shadowColor = Fox::FXRGBA(180, 180, 180, 255)
@@ -877,7 +877,7 @@ class Dialogbox_printerview
                   w_label_cx320_driver.y = 4
                   w_label_cx320_driver.width = 46
                   w_label_cx320_driver.height = 22
-                  w_label_cx320_driver.text = I18n.t("label_cx320_driver_text", scope: "dialogbox_printerview", default: "Drivers")
+                  w_label_cx320_driver.text = I18n.t("label_cx320_driver_text", scope: "dialogbox_printerview", default: "Driver")
                 }
                 FX::ComboBox.new(@matrix_cx320_settings) { |w_combobox_cx320_driver|
                   @combobox_cx320_driver = w_combobox_cx320_driver

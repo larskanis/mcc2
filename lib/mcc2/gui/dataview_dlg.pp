@@ -254,9 +254,8 @@
                   "textColor="=>"0, 0, 0, 255",
                   "textFieldTextStyle="=>0,
                   "tipText="=>
-                   "By entering a character string, all displayed fields\n" +
-                   " are searched and highlighted. Pressing the Enter\n" +
-                   " key multiple times jumps to the next match.",
+                   "Enter a text to search for and highlight it in all displayed fields.\n" +
+                   "Press the Enter key repeatedly to jump to the next match.",
                   "width="=>401,
                   "x="=>71,
                   "y="=>28},
@@ -346,7 +345,7 @@
                   "state="=>false,
                   "text="=>"all",
                   "textColor="=>"0, 0, 0, 255",
-                  "tipText="=>"select all data sets",
+                  "tipText="=>"select all records",
                   "width="=>28,
                   "x="=>4,
                   "y="=>4},
@@ -474,7 +473,7 @@
                   "state="=>false,
                   "text="=>"Stop",
                   "textColor="=>"0, 0, 0, 255",
-                  "tipText="=>"Stop printing according to the current map",
+                  "tipText="=>"Stop printing after the current card",
                   "width="=>40,
                   "x="=>253,
                   "y="=>4},

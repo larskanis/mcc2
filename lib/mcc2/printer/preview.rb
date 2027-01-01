@@ -31,7 +31,7 @@ module Mcc2
             dial_zoom.value = @parent.app.reg.readRealEntry("settings", "preview_dpi", 90)
             dial_zoom.range = 1..1000
           end
-          FXLabel.new(frame1, I18n.t(:preview_optimize_barcodes, default: "Optimize barcodes to"))
+          FXLabel.new(frame1, I18n.t(:preview_optimize_barcodes, default: "Optimize barcodes for"))
           @textfield_barcode_dpi = FXTextField.new(frame1, 4) do |tf|
             tf.tipText = I18n.t(:preview_optimize_barcodes_tip, default: "DPI of the printer")
             tf.connect(SEL_COMMAND) do
@@ -43,7 +43,7 @@ module Mcc2
             end
           end
           FXLabel.new(frame1, "DPI")
-          @checkbutton_continous_update = FXCheckButton.new(frame1, I18n.t(:preview_keep_updated, default: "Update preview")) do |checkbutton|
+          @checkbutton_continous_update = FXCheckButton.new(frame1, I18n.t(:preview_keep_updated, default: "Keep preview updated")) do |checkbutton|
             checkbutton.tipText = I18n.t(:preview_keep_updated_tip, default: "If there are errors in the layout settings, the preview can be\nturned off to avoid multiple warnings.")
             checkbutton.connect(SEL_COMMAND) do
               draw_preview(true, @row) if checkbutton.checked?

@@ -187,7 +187,7 @@ module Mcc2
             I18n.t(:dataman_no_further_record, default: "no further record found") :
             I18n.t(:dataman_no_record, default: "no record found"))
       else
-        curr_text = I18n.t(:dataman_current_record, default: "current dataset: %{recno}", recno: @search_pos + 1) if @search_pos >= 0
+        curr_text = I18n.t(:dataman_current_record, default: "current record: %{recno}", recno: @search_pos + 1) if @search_pos >= 0
         @parent.app.show_on_statusline I18n.t(:dataman_found_n_records, default: "%{finding_count} records found \n- %{curr_text}", finding_count:, curr_text:)
       end
       enable_disable_print_select_button(finding_count > 0)

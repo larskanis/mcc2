@@ -143,7 +143,7 @@
                   "state="=>false,
                   "text="=>"down v",
                   "textColor="=>"0, 0, 0, 255",
-                  "tipText="=>"This button moves the object up one line.",
+                  "tipText="=>"This button moves the object down one line.",
                   "width="=>67,
                   "x="=>2,
                   "y="=>26},
@@ -319,8 +319,8 @@
                      "text="=>"↑",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "move marked objects\n" +
-                      "also using cursor keys\n" +
+                      "move selected objects\n" +
+                      "also using arrow keys\n" +
                       "0.1mm with Shift key\n" +
                       "10mm with Ctrl key",
                      "width="=>17,
@@ -381,7 +381,7 @@
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
                       "move selected objects\n" +
-                      "also using cursor keys\n" +
+                      "also using arrow keys\n" +
                       "0.1mm with Shift key\n" +
                       "10mm with Ctrl key",
                      "width="=>17,
@@ -810,7 +810,7 @@
                      "text="=>"",
                      "textColor="=>"0, 0, 0, 255",
                      "tipText="=>
-                      "Activate this box if a contactless chip is to be personalized for the card. ",
+                      "Activate this box if a contactless chip is to be personalized on the card.",
                      "width="=>17,
                      "x="=>92,
                      "y="=>56},
@@ -1025,8 +1025,7 @@
                         "text="=>"",
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>2097152,
-                        "tipText="=>
-                         "This value shifts the entire print image along the Y-axis.",
+                        "tipText="=>"Width of the page in mm.",
                         "width="=>172,
                         "x="=>0,
                         "y="=>0},
@@ -1058,8 +1057,7 @@
                         "text="=>"",
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>2097152,
-                        "tipText="=>
-                         "This value shifts the entire print image along the Y-axis.",
+                        "tipText="=>"Height of the page in mm.",
                         "width="=>173,
                         "x="=>172,
                         "y="=>0},
@@ -3067,7 +3065,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "This value indicates the distance of the object from the top edge of the map, measured in mm.\n" +
+                         "This value indicates the distance of the object from the top edge of the card, measured in mm.\n" +
                          "For text fields, this value is measured from the top edge of the text.\n" +
                          "The value can be set from a data source, for example: {posy[0,9]|5}",
                         "width="=>66,
@@ -3197,8 +3195,9 @@
                         "textColor="=>"0, 0, 0, 255",
                         "textFieldTextStyle="=>0,
                         "tipText="=>
-                         "This value indicates the height of the object in mm.\n" +
-                         "The value can be set from a data source using, for example: {posx[0,9]|10}",
+                         "The maximum height of the object.\n" +
+                         "For text, this can be left blank if the text should not be limited downwards.\n" +
+                         "The value can be set from a data source, for example: {objh[0,9]|20}",
                         "width="=>66,
                         "x="=>145,
                         "y="=>30},
@@ -3417,7 +3416,7 @@
                         "spinnerStyle="=>0,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "This value specifies which side of the object is to be printed. For cards, no. 1 is the front and no. 2 is the rear. Please note! If duplex printing is not set in the printer driver, 2 cards will be printed.",
+                         "This value specifies the side on which the object is to be printed. For cards, no. 1 is the front and no. 2 is the rear. Please note! If duplex printing is not set in the printer driver, 2 cards will be printed.",
                         "vSpacing="=>0,
                         "value="=>0,
                         "width="=>38,
@@ -4520,7 +4519,7 @@
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
                          "Symbol specific options.\n" +
-                         "This is for example:\n" +
+                         "For example:\n" +
                          "QR code: ECC level 1 to 4\n" +
                          "\n" +
                          "See further description at: https://zint.org.uk/manual/chapter/6/\n",
@@ -4744,7 +4743,7 @@
                         "spinnerStyle="=>0,
                         "textColor="=>"0, 0, 0, 255",
                         "tipText="=>
-                         "Relationship between barcode height and text height.",
+                         "Ratio between barcode height and text height.",
                         "vSpacing="=>0,
                         "value="=>0,
                         "width="=>57,
@@ -5202,12 +5201,7 @@
                         "shown="=>true,
                         "text="=>"mm",
                         "textColor="=>"0, 0, 0, 255",
-                        "tipText="=>
-                         "Do not scale the barcode, but\n" +
-                         "adjust it to the printer resolution.\n" +
-                         "In the preview, the adjustment is made\n" +
-                         "to the DPI specification above the preview.\n" +
-                         "Enable for better readability.\n",
+                        "tipText="=>"Radius of the rounded corners in mm.",
                         "width="=>24,
                         "x="=>156,
                         "y="=>86},

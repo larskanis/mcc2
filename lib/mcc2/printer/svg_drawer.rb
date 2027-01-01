@@ -687,7 +687,7 @@ module Mcc2
       raise "add_fonts_from_layout wasn't called" unless font_map
       font_info = font_map[font]
       unless font_info
-        raise Printer::Base::ResourceNotFoundError, I18n.t(:font_not_found, default: "The font '%{font}' in Object %{obj} could not be found.", font:, obj: obj[GOA_NAME].inspect )
+        raise Printer::Base::ResourceNotFoundError, I18n.t(:font_not_found, default: "The font '%{font}' in object %{obj} could not be found.", font:, obj: obj[GOA_NAME].inspect )
       end
       font_info
     end
