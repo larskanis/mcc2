@@ -1,4 +1,4 @@
-require "rmagick"
+require "mcc2_c_helper"
 require 'cairo'
 
 module Mcc2
@@ -48,16 +48,6 @@ module Mcc2
           end
         end
 
-        # Convert to ImageMagick image
-        # "BGRA" matches the byte ordering of Cairo's FORMAT_ARGB32
-        pic = Magick::Image.from_blob(surface.data) do |options|
-          options.format = 'BGRA'
-          options.size = "#{image_width}x#{image_height}"
-          options.depth = 8 # Bits per pixel channel
-        end.first
-        # The page is opaque and quantize can return a single color only, if there is an alpha channel
-        pic.alpha(Magick::OffAlphaChannel)
-
         page_commands.gsub!("\\e", "\e")
         page_commands.gsub!("\n", "\r\n")
         page_commands.gsub!("%PAGE_WIDTH_MM%", page_width.to_s)
@@ -70,21 +60,8 @@ module Mcc2
         page_commands.gsub!("%PAGE_OFFSET_Y_PX%", mm(draw_pos_y).to_i.to_s)
 
         page_commands.gsub!("%IMAGE_LEN_DATA_PCX%") do
-          pic = pic.quantize(2, Magick::RGBColorspace, false)
-          pic = pic.level2(Magick::QuantumRange / 2, Magick::QuantumRange / 2)
-          pic = pic.quantize(2, Magick::RGBColorspace, false)
-          pic = pic.level2(Magick::QuantumRange / 2, Magick::QuantumRange / 2)
-          pic.class_type = Magick::PseudoClass
-          pic.image_type = Magick::BilevelType
           # we have to invert the colors, since TTP apparently prints the negative !!!
-          pic_negate = pic.negate
-          data = pic_negate.to_blob do |image|
-            image.format = "pcx"
-          end
-
-          # pic_negate.display # please enable on LINUX ONLY
-          # File.write("TSC-TTP346M.pcx", data)
-
+          data = Mcc2CHelper.bgra_to_pcx(surface.data, image_width, image_height, negative: true)
           "#{data.bytesize},#{data}"
         end
 

@@ -5,7 +5,6 @@ require "mcc2"
 require "cairo"
 require "gdk_pixbuf2"
 require "poppler"
-require "rmagick"
 require "zlib"
 
 class ImageTest < Minitest::Test
@@ -236,30 +235,22 @@ class ImageTest < Minitest::Test
     assert_raises(Printer::Base::PrintError) { print_image(write_svg('width="40" height="20"'), page: 2) }
   end
 
-  def write_per_rmagick(filename, &block)
-    File.join(@dir, filename).tap do |fname|
-      image = Magick::Image.read(@png).first
-      image.image_type = Magick::TrueColorType
-      image.write(fname, &block)
-    end
+  # This image is red on the left and blue on the right side like the others
+  def fixture(filename)
+    File.join(__dir__, "images", filename)
   end
 
   def test_other_formats
     assert_image print_image(convert("bmp")), 200, 100
-    assert_image print_image(write_per_rmagick("image.tif")), 200, 100
+    assert_image print_image(convert("tiff")), 200, 100
     # WebP needs an additional package on some systems
-    if GdkPixbuf::Pixbuf.formats.any? { |format| format.name == "webp" }
-      assert_image print_image(write_per_rmagick("image.webp") { |i| i.quality = 100 }), 200, 100
+    if GdkPixbuf::Pixbuf.formats.any? { |format| format.name == "webp" && format.writable? }
+      assert_image print_image(convert("webp")), 200, 100
     end
   end
 
   def test_tiff_pages
-    fname = File.join(@dir, "pages.tif")
-    first = Magick::Image.read(@png).first
-    first.image_type = Magick::TrueColorType
-    images = Magick::ImageList.new
-    images << first << first.flop
-    images.write(fname)
+    fname = fixture("pages.tif")
     assert_image print_image(fname), 200, 100
     # Only the first page is supported
     assert_raises(Printer::Base::PrintError) { print_image(fname, page: 2) }
@@ -388,20 +379,14 @@ class ImageTest < Minitest::Test
   end
 
   def test_svg_output_decodes_cmyk_jpeg
-    fname = File.join(@dir, "cmyk.jpg")
-    image = Magick::Image.read(@png).first
-    image.colorspace = Magick::CMYKColorspace
-    image.write(fname)
+    fname = fixture("cmyk.jpg")
     print_images([{image: fname}], filename: "out.svg")
     assert_equal ["image/png"], svg_images.map(&:first)
   end
 
   def test_pdf_output_decodes_cmyk_jpeg
     # Cairo would write inverted colors, if the JPEG data is used
-    fname = File.join(@dir, "cmyk.jpg")
-    image = Magick::Image.read(@png).first
-    image.colorspace = Magick::CMYKColorspace
-    image.write(fname)
+    fname = fixture("cmyk.jpg")
     lf = create_layout
     add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: fname)
     refute_includes print_pdf(lf).map(&:last), "DCTDecode"

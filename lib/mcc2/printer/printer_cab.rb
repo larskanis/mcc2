@@ -1,5 +1,5 @@
 require "socket"
-require "rmagick"
+require "mcc2_c_helper"
 require 'cairo'
 
 module Mcc2
@@ -49,16 +49,6 @@ module Mcc2
           end
         end
 
-        # Convert to ImageMagick image
-        # "BGRA" matches the byte ordering of Cairo's FORMAT_ARGB32
-        pic = Magick::Image.from_blob(surface.data) do |options|
-          options.format = 'BGRA'
-          options.size = "#{image_width}x#{image_height}"
-          options.depth = 8 # Bits per pixel channel
-        end.first
-        # The page is opaque and quantize can return a single color only, if there is an alpha channel
-        pic.alpha(Magick::OffAlphaChannel)
-
         page_commands.gsub!("\\e", "\e")
         page_commands.gsub!("\n", "\r\n")
         page_commands.gsub!("%PAGE_WIDTH%", page_width.to_s)
@@ -67,18 +57,12 @@ module Mcc2
         page_commands.gsub!("%PAGE_OFFSET_Y%", draw_pos_y.to_s)
 
         page_commands.gsub!("%IMAGE_DATA_PNG%") do
-          pic = pic.quantize(2, Magick::RGBColorspace, false)
-          data = pic.to_blob do |image|
-            image.format = "png8"
-          end
+          data = Mcc2CHelper.bgra_to_png(surface.data, image_width, image_height)
           data.gsub("\e", "\e\e")
         end
 
         page_commands.gsub!("%IMAGE_DATA_PCX%") do
-          pic = pic.quantize(2, Magick::RGBColorspace, false)
-          data = pic.to_blob do |image|
-            image.format = "pcx"
-          end
+          data = Mcc2CHelper.bgra_to_pcx(surface.data, image_width, image_height, planes: 4)
           data.gsub("\e", "\e\e")
         end
 

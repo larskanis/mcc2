@@ -76,9 +76,4 @@ class FilePrinterTest < Minitest::Test
       refute File.exist?(File.join(@dir, fname))
     end
   end
-
-  def test_rmagick_is_not_used
-    script = 'require "mcc2"; Mcc2::Printer::FilePrinter; abort if $".grep(/rmagick/i).any?'
-    assert system(RbConfig.ruby, "-W0", "-I#{File.expand_path("../lib", __dir__)}", "-e", script)
-  end
 end
