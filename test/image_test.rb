@@ -411,6 +411,13 @@ class ImageTest < Minitest::Test
     2.times do |page|
       add_object(lf, PICTUREOBJECT, X: 0, Y: 0, WIDTH: 20, HEIGHT: 10, PAGE_NR: page, SAMPLE_DATA: @png)
     end
+    print_cups(lf)
+    assert_equal 1, File.binread(File.join(@dir, "out.pdf")).scan("/Subtype /Image").size
+    2.times { |page| assert_image render_page(page), 200, 100 }
+  end
+
+  # Write the PDF file to out.pdf instead of sending it to CUPS
+  def print_cups(lf)
     begin
       printer = lf.build_printer_instance
     rescue LoadError
@@ -422,10 +429,71 @@ class ImageTest < Minitest::Test
     orig = Cups::Printer.method(:get_destination)
     Cups::Printer.define_singleton_method(:get_destination) { |*| cups }
     printer.print_card(lf, nil)
-    assert_equal 1, File.binread(out).scan("/Subtype /Image").size
-    2.times { |page| assert_image render_page(page), 200, 100 }
   ensure
     Cups::Printer.define_singleton_method(:get_destination, orig) if orig
+  end
+
+  # Create a layout with a blue box and a red picture
+  def create_size_layout
+    lf = create_layout(width: 85.6, height: 53.98)
+    add_object(lf, BOXOBJECT, X: 40, Y: 10, WIDTH: 30, HEIGHT: 12, FILL_COLOR: "0000ff", BORDER_WIDTH: 0)
+    red = File.join(@dir, "red.png")
+    surface = Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, 40, 20)
+    Cairo::Context.new(surface) do |cr|
+      cr.set_source_rgb(1, 0, 0)
+      cr.paint
+    end
+    surface.write_to_png(red)
+    add_object(lf, PICTUREOBJECT, X: 10, Y: 30, WIDTH: 20, HEIGHT: 10, SAMPLE_DATA: red)
+    lf
+  end
+
+  # Check size and position of page, box and picture in mm
+  def assert_physical_size
+    page_size = Poppler::Document.new(path: File.join(@dir, "out.pdf")).get_page(0).size
+    [85.6, 53.98].zip(page_size) { |e, a| assert_in_delta e, a / 72 * 25.4, 0.01 }
+
+    page = render_page # has 10 pixels per mm
+    pixels = page.pixels.to_a
+    {[0, 0, 255] => [40, 10, 70, 22], [255, 0, 0] => [10, 30, 30, 40]}.each do |color, expected|
+      xs, ys = [], []
+      page.height.times do |y|
+        page.width.times do |x|
+          pos = y * page.rowstride + x * page.n_channels
+          next unless pixels[pos, 3] == color && pixels[pos + 3] > 127
+          xs << x
+          ys << y
+        end
+      end
+      refute_empty xs, color.to_s
+      actual = [xs.min, ys.min, xs.max + 1, ys.max + 1].map { |v| v / 10.0 }
+      expected.zip(actual) { |e, a| assert_in_delta e, a, 0.2, "#{color}: #{actual}" }
+    end
+  end
+
+  def test_physical_size_of_pdf_file
+    print_pdf(create_size_layout)
+    assert_physical_size
+  end
+
+  def test_physical_size_of_cups_printer
+    lf = create_size_layout
+    lf.set_attr_value(S_PRINTERTYPE, "LinuxCupsPrinter")
+    lf.set_attr_value(S_LINUX_CUPS_DPI, 254)
+    lf.set_attr_value(S_LINUX_CUPS_OPTIONS, "{}")
+    print_cups(lf)
+    assert_physical_size
+  end
+
+  def test_physical_size_is_independent_of_librsvg_resolution
+    orig = RSVG::Handle.method(:new_from_data)
+    RSVG::Handle.define_singleton_method(:new_from_data) do |data|
+      orig.call(data).tap { |handle| handle.set_dpi(200) }
+    end
+    print_pdf(create_size_layout)
+    assert_physical_size
+  ensure
+    RSVG::Handle.define_singleton_method(:new_from_data, orig)
   end
 
   # Check the drawn page only, but not the conversion to the printer specific format

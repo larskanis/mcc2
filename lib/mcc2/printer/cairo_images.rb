@@ -36,12 +36,10 @@ module Mcc2
       # origin is the coordinate of the upper left corner.
       # The block has to draw the page to the yielded SVG builder.
       def draw_page(context, image_width, image_height, page_size: nil, origin: 0)
-        # TODO where comes the factor 0.8 from?
-        svg_attrs = {width: "#{page_size[0] / 72.0 * 25.4 * 0.8}mm", height: "#{page_size[1] / 72.0 * 25.4 * 0.8}mm"} if page_size
         @cairo_images = []
         # PDF surfaces write the JPEG data only, so that there's no need to decode the image
         @use_jpeg_data = context.target.is_a?(Cairo::PDFSurface)
-        svg_data = svg_builder(viewBox: "#{origin} #{origin} #{image_width} #{image_height}", **(svg_attrs || {})) { |svg| yield svg }
+        svg_data = svg_builder(viewBox: "#{origin} #{origin} #{image_width} #{image_height}") { |svg| yield svg }
 
         # Same as the default of preserveAspectRatio in SVG
         page_width, page_height = page_size || [image_width, image_height]
@@ -52,7 +50,9 @@ module Mcc2
         split_svg(Nokogiri::XML(svg_data, &:huge).root) do |svg, placeholder, transforms|
           context.save do
             if svg
-              context.render_rsvg_handle(RSVG::Handle.new_from_data(svg.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML)))
+              # Scale to the page size independent of the resolution librsvg uses for absolute units
+              handle = RSVG::Handle.new_from_data(svg.to_xml(save_with: Nokogiri::XML::Node::SaveOptions::AS_XML))
+              handle.render_document(context, svg_viewport(page_width, page_height))
             else
               context.translate(offset_x, offset_y)
               context.scale(scale, scale)
