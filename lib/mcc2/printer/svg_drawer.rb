@@ -144,7 +144,7 @@ module Mcc2
           font_path = go.layout_file.expand_path(go[GOA_FONT_FILE])
 
           @font_map[font_path] ||= begin
-            PangoCairo::FontMap.default.add_font_file(font_path)
+            pango_font_map.add_font_file(font_path)
             fontinfo_from_file(font_path)
           end
         end
@@ -155,7 +155,7 @@ module Mcc2
       @font_map
     end
     def pango_font_map
-      PangoCairo::FontMap.default
+      Fonts.pango_font_map
     end
 
     def flip_flop_mirrors(svg, tra, layout_file, preview, page)

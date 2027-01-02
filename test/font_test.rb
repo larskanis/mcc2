@@ -115,4 +115,26 @@ class FontTest < Minitest::Test
     assert_includes err, "'#{missing_font}' -> "
     assert File.exist?(File.join(@dir, "out.png"))
   end
+
+  def font_maps
+    Fonts.instance_variable_get(:@font_maps)
+  end
+
+  def test_pango_font_map_is_not_garbage_collected
+    id = Fonts.pango_font_map.object_id
+    assert_includes font_maps.keys.map(&:object_id), id
+    GC.start
+    assert_equal id, Fonts.pango_font_map.object_id
+  end
+
+  def test_pango_font_maps_of_finished_threads_are_released
+    5.times do
+      id = Thread.new { Fonts.pango_font_map.object_id }.value
+      refute_equal Fonts.pango_font_map.object_id, id
+    end
+    # The font map is released after the native thread has ended, which can be a bit later
+    sleep 0.1
+    Thread.new { Fonts.pango_font_map }.join
+    assert_operator font_maps.size, :<=, 3
+  end
 end
