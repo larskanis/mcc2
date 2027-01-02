@@ -371,12 +371,15 @@ de:
     %f  - Name der aktuellen Layoutdatei ohne jegliche Dateierweiterungen
     ~   - Benutzerverzeichnis
     relativer Pfad - aktuelles Verzeichnis in dem MCC2 gestartet wurde
+  fileprinter_unknown_format: 'Dateien vom Typ ''%{type}'' können nicht geschrieben werden. Unterstützte Typen sind: %{supported}'
   font_not_found: Die Schriftart '%{font}' in Object %{obj} konnte nicht gefunden werden.
   font_selection_from_file: aus Font-Datei
   font_selection_please_select_entry: Bitte auswählen
   gdi_printer_driver_load_caption: die Windows-Druckerschnittstelle
   gdi_printer_error_at_setup: Fehler beim Einrichten des Druckers
   image_not_found: Das Bild '%{path}' konnte nicht gefunden werden.
+  image_not_loaded: 'Das Bild ''%{path}'' konnte nicht geladen werden: %{e}'
+  image_page_not_found: Die Seite %{page} des Bildes '%{path}' konnte nicht gefunden werden.
   language_change:
   - Achtung
   - |-

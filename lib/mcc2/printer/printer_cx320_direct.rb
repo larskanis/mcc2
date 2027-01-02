@@ -1,7 +1,6 @@
 require "json"
 require "libcx320"
-require "rmagick"
-require 'rsvg2'
+require "mcc2_c_helper"
 require 'cairo'
 
 module Mcc2
@@ -138,7 +137,8 @@ module Mcc2
         true
       end
 
-      def draw_rvg_image(layout_file, row, page, layers, x_offset, y_offset)
+      # Returns the image data with 4 bytes per pixel in the order BGRA
+      def draw_image_data(layout_file, row, page, layers, x_offset, y_offset)
         image_width, image_height = 1036, 664
         Cairo::ImageSurface.new(Cairo::FORMAT_RGB24, image_width, image_height) do |surface|
           surface.set_fallback_resolution(dpi, dpi)
@@ -146,62 +146,24 @@ module Mcc2
             context.set_source_rgb(1.0, 1.0, 1.0) # make white background
             context.paint
 
-            svg_data = svg_builder(viewBox: "0 0 #{image_width} #{image_height}") do |svg|
+            draw_page(context, image_width, image_height) do |svg|
               tra = Transformation.new
               draw(svg, tra.translate(mm(x_offset).round, mm(y_offset).round), layout_file, false, nil, row, page, layers: layers)
             end
-            svg_handle = RSVG::Handle.new_from_data(svg_data)
-            context.render_rsvg_handle(svg_handle)
           end
 
-          # Convert to ImageMagick image
-          # "BGRA" matches the byte ordering of Cairo's FORMAT_ARGB32
-          image = Magick::Image.from_blob(surface.data) do |options|
-            options.format = 'BGRA'
-            options.size = "#{image_width}x#{image_height}"
-            options.depth = 8 # Bits per pixel channel
-          end.first
-
-          return image
+          return surface.data
         end
       end
 
       def generate_image_planes(layout_file, row, page, layers, x_offset, y_offset)
         if layers.include?(0)
-          pic = draw_rvg_image(layout_file, row, page, [0], x_offset, y_offset)
-
-          # TODO: Convert this code to use mcc2_c_helper.gem instead of rmagick
-
-          # Convert RGB to CMY image by inversion of color values
-          gradient_pic = Magick::Image.new(256, 1)
-          gradient = 0.upto(255).map do |i|
-            a = (255 - i) / 255.0 * Magick::QuantumRange
-            [a, a, a]
-          end
-          gradient_pic.import_pixels(0, 0, 256, 1, "RGB", gradient.flatten)
-          pic = pic.clut_channel(gradient_pic)
-
-          data_c, data_m, data_y = ["R", "G", "B"].map do |color|
-            pic.export_pixels_to_str(0, 0, pic.columns, pic.rows, color, Magick::CharPixel)
-          end
+          bgra = draw_image_data(layout_file, row, page, [0], x_offset, y_offset)
+          data_c, data_m, data_y = Mcc2CHelper.bgra_to_cmy(bgra)
         end
 
-        if layers.include?(1)
-          pic = draw_rvg_image(layout_file, row, page, [1], x_offset, y_offset).negate
-          pic = pic.level2(Magick::QuantumRange / 2, Magick::QuantumRange / 2)
-          data_k = pic.export_pixels_to_str(0, 0, pic.columns, pic.rows, "R", Magick::CharPixel)
-        end
-
-        if layers.include?(2)
-          pic = draw_rvg_image(layout_file, row, page, [2], x_offset, y_offset).negate
-          pic = pic.level2(Magick::QuantumRange / 2, Magick::QuantumRange / 2)
-          data_uv = pic.export_pixels_to_str(0, 0, pic.columns, pic.rows, "R", Magick::CharPixel)
-        end
-
-        if layers.include?(3)
-          pic = draw_rvg_image(layout_file, row, page, [3], x_offset, y_offset).negate
-          pic = pic.level2(Magick::QuantumRange / 2, Magick::QuantumRange / 2)
-          data_peeloff = pic.export_pixels_to_str(0, 0, pic.columns, pic.rows, "R", Magick::CharPixel)
+        data_k, data_uv, data_peeloff = [1, 2, 3].map do |layer|
+          Mcc2CHelper.bgra_to_mask(draw_image_data(layout_file, row, page, [layer], x_offset, y_offset)) if layers.include?(layer)
         end
 
         [data_c, data_m, data_y, data_k, data_uv, data_peeloff].each do |data|

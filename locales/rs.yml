@@ -380,12 +380,15 @@ rs:
     %f - Назив тренутне датотеке распореда, без икаквих наставака датотеке
     ~  - Кориснички директоријум
     релативна путања - тренутни директоријум у којем је MCC2 покренут
+  fileprinter_unknown_format: 'Датотеке типа ''%{type}'' не могу да се запишу. Подржани типови су: %{supported}'
   font_not_found: Фонт „%{font}' у објекту %{obj} није пронађен.
   font_selection_from_file: из фајл фонта
   font_selection_please_select_entry: Молим вас изаберите
   gdi_printer_driver_load_caption: Виндоусов интерфејс за штампач
   gdi_printer_error_at_setup: Грешка при подешавању штампача
   image_not_found: Слика '%{path}' није пронађена.
+  image_not_loaded: 'Слика ''%{path}'' није могла да се учита: %{e}'
+  image_page_not_found: Страница %{page} слике '%{path}' није пронађена.
   language_change:
   - Пажња
   - |

@@ -7,6 +7,8 @@ using Mcc2::CompatMatchDataByteOffsets
 module Mcc2
   module Printer
   module SvgDrawer
+    include CairoImages
+
     class ObjRectangle
       def initialize(v1, v2, v3, v4, obj_id)
         @v1 = v1
@@ -378,7 +380,7 @@ module Mcc2
             if match_data[1].empty?
               go_style = go
             else
-              go_style = @layout_file.find_graphic_object_by_name(match_data[1])
+              go_style = go.layout_file.find_graphic_object_by_name(match_data[1])
               raise "object #{match_data[1]} not found" unless go_style
             end
             section_start = match_data.byteend(0) # no + 1 needed; byteend is already after '}'
@@ -454,28 +456,15 @@ module Mcc2
       if data.nil? || data.empty? || (data.tr("\\", "/") =~ /\/$/)
         # no image name given -> ignore this object
       elsif (path = go.layout_file.expand_path(data)) && FileTest.file?(path)
-        require "rmagick"
-
-        self_dpi = dpi
         image_page = go[GOA_IMAGE_PAGE].to_i - 1
-        go_image = Magick::ImageList.new(path) { |img|
-          # use view DPI for vector-graphics (PDF)
-          img.density = self_dpi
-        }[image_page]
-        raise "image page #{image_page + 1} not found in file #{path.inspect}" unless go_image
+        image = load_image(path, image_page)
+        columns, rows = image.columns, image.rows
 
-        # workaround: ImageMagick uses wrong colors when inserting into RVG
-        if defined?(Magick::ColorSeparationMatteType)
-          if [Magick::ColorSeparationType, Magick::ColorSeparationMatteType].include?(go_image.image_type)
-            go_image.image_type = Magick::TrueColorMatteType
-          end
-        end
+        # if object size is not given, print one image pixel per device pixel
+        im_width = go_width == 0 ? px_to_mm(columns.to_f) : go_width
+        im_height = go_height == 0 ? px_to_mm(rows.to_f) : go_height
 
-        # if object size is not given, try to determine object size based on the DPI of the image
-        im_width = (go_width == 0 && go_image.x_resolution > 0) ? go_image.columns / go_image.x_resolution * 25.4 : go_width
-        im_height = (go_height == 0 && go_image.y_resolution > 0) ? go_image.rows / go_image.y_resolution * 25.4 : go_height
-
-        aspect_ratio_img = go_image.columns.to_f / go_image.rows.to_f
+        aspect_ratio_img = columns.to_f / rows.to_f
         aspect_ratio_box = im_width / im_height
         if aspect_ratio_box > aspect_ratio_img
           # box is wider than image -> add space left and right
@@ -493,13 +482,7 @@ module Mcc2
           apos = tra
         end
 
-        cpos = apos.translate(mm(im_width), mm(im_height))
-        # drawing.composite(apos.x.round, apos.y.round, (cpos.x - apos.x).round, (cpos.y - apos.y).round, go_image)
-        # body.image(go_image, mm(im_width), mm(im_height))
-        pngdata = go_image.to_blob do |i|
-          i.format = "PNG"
-        end
-        drawing.image(x: apos.x.round, y: apos.y.round, width: mm(im_width), height: mm(im_height), "href": "data:image/png;base64,#{[pngdata].pack("m")}")
+        draw_image(drawing, image, apos.x.round, apos.y.round, mm(im_width), mm(im_height))
       else
         raise Printer::Base::ResourceNotFoundError, I18n.t(:image_not_found, default: "The image '%{path}' could not be found.", path: )
       end

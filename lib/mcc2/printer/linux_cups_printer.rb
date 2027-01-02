@@ -1,5 +1,4 @@
 require "ffi-cups"
-require 'rsvg2'
 require 'cairo'
 
 module Mcc2
@@ -75,17 +74,13 @@ module Mcc2
         image_width = mm(page_width).round
         image_height = mm(page_height).round
 
-        # create an image as RVG (vector graphic) on which all objects are placed
         selected_object_id = nil # is only used for display on the screen
         preview = false          # is only used for display on the screen
 
-        # TODO where comes the factor 0.8 from?
-        svg_data = svg_builder(width: "#{page_width*0.8}mm", height: "#{page_height*0.8}mm", viewBox: "0 0 #{image_width} #{image_height}") do |svg|
+        draw_page(context, image_width, image_height, page_size: [mm_to_pt(page_width), mm_to_pt(page_height)]) do |svg|
           tra = Transformation.new
           draw(svg, tra.translate(mm(draw_pos_x).round, mm(draw_pos_y).round), layout_file, preview, selected_object_id, row, page_nr)
         end
-        svg_handle = RSVG::Handle.new_from_data(svg_data)
-        context.render_rsvg_handle(svg_handle)
       end
     end
   end
